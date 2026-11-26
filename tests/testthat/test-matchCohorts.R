@@ -276,6 +276,63 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
   dropCreatedTables(cdm = cdm)
 })
 
+test_that("matching keeps cohorts with the same demographics separate", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:6L,
+        gender_concept_id = 8532L,
+        year_of_birth = 1980L,
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:6L,
+        person_id = 1:6L,
+        observation_period_start_date = as.Date("1990-01-01"),
+        observation_period_end_date = as.Date("2021-01-01"),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = c(10L, 20L, 20L, 20L),
+        subject_id = 1:4L,
+        cohort_start_date = as.Date(c("2000-01-01", rep("2010-01-01", 3))),
+        cohort_end_date = as.Date("2021-01-01")
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  for (matchDemographics in c(TRUE, FALSE)) {
+    matched <- matchCohorts(
+      cdm$cohort,
+      name = "new_cohort",
+      matchSex = matchDemographics,
+      matchYearOfBirth = matchDemographics,
+      ratio = Inf
+    )
+    controls <- matched |>
+      dplyr::collect() |>
+      dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
+      dplyr::filter(.data$match_status == "control")
+
+    first <- controls |> dplyr::filter(.data$target_cohort_id == 10L)
+    second <- controls |> dplyr::filter(.data$target_cohort_id == 20L)
+    expect_setequal(first$subject_id, 2:6L)
+    expect_setequal(second$subject_id, c(1L, 5L, 6L))
+    expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
+    expect_equal(second$cohort_start_date, rep(as.Date("2010-01-01"), 3))
+  }
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
 test_that("keepOriginalCohorts works" , {
   skip_on_cran()
 

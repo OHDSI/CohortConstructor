@@ -214,13 +214,14 @@ getNewCohort <- function(cohort, control, groupId) {
     dplyr::filter(
       .data$cohort_start_date == min(.data$cohort_start_date, na.rm = TRUE)
     ) |>
+    dplyr::ungroup() |>
     dplyr::compute(name = nm)
 
   cohortIds <- settings(cohort)$cohort_definition_id
   cohorts <- cohortIds|>
     purrr::map(\(id) {
       oneCohort |>
-        dplyr::mutate(cohort_deifnition_id = as.integer(!!id))
+        dplyr::mutate(cohort_definition_id = as.integer(!!id))
     })
   if (length(cohorts) == 1) {
     cohorts <- cohorts[[1]]
@@ -333,22 +334,25 @@ addRandPairId <- function(x) {
   x |>
     dplyr::mutate("id" = stats::runif(n = dplyr::n())) |>
     dplyr::arrange(.data$id) |>
-    dplyr::mutate("pair_id" = dplyr::row_number(), .by = "group_id") |>
+    dplyr::mutate(
+      "pair_id" = dplyr::row_number(),
+      .by = c("cohort_definition_id", "group_id")
+    ) |>
     dplyr::select(-"id") |>
     dplyr::compute(name = omopgenerics::tableName(x), logPrefix = "CohortConstructor_addRandPairId_")
 }
 addClusterId <- function(x, u) {
   x |>
-    dplyr::inner_join(u, by = c("pair_id", "group_id")) |>
+    dplyr::inner_join(u, by = c("cohort_definition_id", "pair_id", "group_id")) |>
     dplyr::select(-"pair_id", -"group_id") |>
     dplyr::compute(name = omopgenerics::tableName(x), temporary = FALSE,
                    logPrefix = "CohortConstructor_addClusterId_")
 }
 clusterId <- function(x) {
   x |>
-    dplyr::select("group_id", "pair_id") |>
+    dplyr::select("cohort_definition_id", "group_id", "pair_id") |>
     dplyr::distinct() |>
-    dplyr::arrange(.data$group_id, .data$pair_id) |>
+    dplyr::arrange(.data$cohort_definition_id, .data$group_id, .data$pair_id) |>
     dplyr::mutate("cluster_id" = dplyr::row_number())
 }
 infiniteMatching <- function(cdm, target, control) {
@@ -360,12 +364,12 @@ infiniteMatching <- function(cdm, target, control) {
     dplyr::inner_join(
       # Calculate the maximum number of cases per group
       cdm[[target]] |>
-        dplyr::group_by(.data$group_id) |>
+        dplyr::group_by(.data$cohort_definition_id, .data$group_id) |>
         dplyr::summarise(
           "max_id" = max(.data$pair_id, na.rm = TRUE),
           .groups = "drop"
         ),
-      by = c("group_id")
+      by = c("cohort_definition_id", "group_id")
     ) |>
     # Calculate the maximum ratio per group
     dplyr::mutate("pair_id" = ((.data$pair_id - 1) %% .data$max_id) + 1) |>
