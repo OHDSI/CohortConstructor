@@ -70,6 +70,8 @@ matchCohorts <- function(cohort,
   tablePrefix <- omopgenerics::tmpPrefix()
   target <- omopgenerics::uniqueTableName(tablePrefix)
   control <- omopgenerics::uniqueTableName(tablePrefix)
+  matchIds <- omopgenerics::uniqueTableName(tablePrefix)
+
   if (keepOriginalCohorts) {
     keep <- omopgenerics::uniqueTableName(tablePrefix)
     cdm[[keep]] <- subsetCohorts(cohort, cohortId, name = keep)
@@ -93,23 +95,22 @@ matchCohorts <- function(cohort,
   )
 
   # get target cohort id
-  cohortId <- cdm[[target]] |> settings() |> dplyr::pull("cohort_definition_id")
   cli::cli_inform(c("*" = "{length(cohortId)} cohort{?s} to be matched."))
+
+  # get matched tables
+  groupId <- getMatchGroupId(matchSex, matchYearOfBirth, cdm, matchIds)
 
   # Create match cohort
   cli::cli_inform(c("i" = "Creating controls cohorts."))
-  cdm[[control]] <- getNewCohort(cdm[[target]], cohortId, control)
+  cdm[[control]] <- getNewCohort(cdm[[target]], control, groupId)
 
   # Exclude cases from controls
   cli::cli_inform(c("i" = "Excluding cases from controls"))
   cdm[[control]] <- excludeCases(cdm, target, control)
 
-  # get matched tables
-  matchCols <- getMatchCols(matchSex, matchYearOfBirth)
-
   # Exclude individuals without any match
-  cli::cli_inform(c("*" = "Matching by {matchCols}"))
-  cdm <- excludeNoMatchedIndividuals(cdm, target, control, matchCols, tablePrefix)
+  cli::cli_inform(c("*" = "Matching target and control"))
+  cdm <- excludeNoMatchedIndividuals(cdm, target, control, groupId)
 
   # Match as ratio was infinite
   cdm <- infiniteMatching(cdm, target, control)
@@ -198,49 +199,55 @@ matchCohorts <- function(cohort,
   return(cdm[[name]])
 }
 
-getNewCohort <- function(cohort, cohortId, control) {
+getNewCohort <- function(cohort, control, groupId) {
   cdm <- omopgenerics::cdmReference(cohort)
-  # Create controls cohort
-  temp_name <- omopgenerics::uniqueTableName()
-  cdm <- omopgenerics::insertTable(
-    cdm = cdm,
-    name = temp_name,
-    table = dplyr::tibble("cohort_definition_id" = cohortId)
-  )
-  controls <- cdm[[temp_name]] |>
-    dplyr::cross_join(
-      cdm[["person"]] |>
-        dplyr::select("subject_id" = "person_id") |>
-        dplyr::inner_join(
-          cdm[["observation_period"]] |>
-            dplyr::select(
-              "subject_id" = "person_id",
-              "cohort_start_date" = "observation_period_start_date",
-              "cohort_end_date" = "observation_period_end_date"
-            ) |>
-            dplyr::group_by(.data$subject_id) |>
-            dplyr::filter(
-              .data$cohort_start_date == min(.data$cohort_start_date, na.rm = TRUE)
-            ) |>
-            dplyr::ungroup(),
-          by = "subject_id"
-        )
-    ) |>
-    dplyr::compute(name = control, temporary = FALSE,
-                   logPrefix = "CohortConstructor_matchCohorts_control_")
-  cdm <- omopgenerics::dropSourceTable(cdm, temp_name)
 
-  controls <- controls |>
+  # Create controls cohort
+  nm <- omopgenerics::uniqueTableName()
+  oneCohort <- cdm[["observation_period"]] |>
+    dplyr::select(
+      "subject_id" = "person_id",
+      "cohort_start_date" = "observation_period_start_date",
+      "cohort_end_date" = "observation_period_end_date"
+    ) |>
+    dplyr::group_by(.data$subject_id) |>
+    dplyr::filter(
+      .data$cohort_start_date == min(.data$cohort_start_date, na.rm = TRUE)
+    ) |>
+    dplyr::compute(name = nm)
+
+  cohortIds <- settings(cohort)$cohort_definition_id
+  cohorts <- cohortIds|>
+    purrr::map(\(id) {
+      oneCohort |>
+        dplyr::mutate(cohort_deifnition_id = as.integer(!!id))
+    })
+  if (length(cohorts) == 1) {
+    cohorts <- cohorts[[1]]
+  } else {
+    cohorts <- cohorts |>
+      purrr::reduce(dplyr::union_all)
+  }
+
+  if (is.null(groupId)) {
+    cohorts <- cohorts |>
+      dplyr::mutate(group_id = 1L)
+  } else {
+    cohorts <- cohorts |>
+      dplyr::inner_join(groupId, by = "subject_id")
+  }
+
+  cohorts <- cohorts |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
+    dplyr::compute(name = control) |>
     omopgenerics::newCohortTable(
       cohortSetRef = settings(cohort) |>
+        dplyr::select("cohort_definition_id", "cohort_name") |>
         dplyr::mutate("cohort_name" = paste0(.data$cohort_name, "_matched")),
       cohortAttritionRef = dplyr::tibble(
-        "cohort_definition_id" = as.integer(cohortId),
-        "number_records" = controls |> dplyr::tally() |> dplyr::pull() |> as.integer(),
-        "number_subjects" = controls |>
-          dplyr::summarise(dplyr::n_distinct(.data$subject_id)) |>
-          dplyr::pull() |> as.integer(),
+        "cohort_definition_id" = cohortIds,
+        "number_records" = omopgenerics::numberRecords(oneCohort),
+        "number_subjects" = omopgenerics::numberSubjects(oneCohort),
         "reason_id" = 1L,
         "reason" = "First observation per person",
         "excluded_records" = 0L,
@@ -250,80 +257,74 @@ getNewCohort <- function(cohort, cohortId, control) {
       .softValidation = TRUE
     )
 
-  return(controls)
+  cdm <- omopgenerics::dropSourceTable(cdm, nm)
+
+  return(cohorts)
 }
 
 excludeCases <- function(cdm, target, control) {
   cdm[[control]] |>
     dplyr::anti_join(cdm[[target]], by = c("subject_id", "cohort_definition_id")) |>
-    dplyr::compute(name = control, temporary = FALSE,
-                   logPrefix = "CohortConstructor_excludeCases_") |>
+    dplyr::compute(name = control, logPrefix = "CohortConstructor_excludeCases_") |>
     omopgenerics::recordCohortAttrition("Exclude cases from controls")
 }
 
-getMatchCols <- function(matchSex, matchYearOfBirth) {
+getMatchGroupId <- function(matchSex, matchYearOfBirth, cdm, matchIds) {
   # Obtain matched columns
-  matchCols <- c()
-  if (matchSex) {
-    matchCols <- append(matchCols, "gender_concept_id")
+  matchCols <- c("gender_concept_id"[matchSex], "year_of_birth"[matchYearOfBirth])
+
+  if (length(matchCols) == 0) {
+    groupId <- NULL
+  } else {
+    groupId <- cdm$person |>
+      dplyr::select(dplyr::all_of(c("person_id", matchCols))) |>
+      dplyr::inner_join(
+        cdm$person |>
+          dplyr::select(dplyr::all_of(matchCols)) |>
+          dplyr::distinct() |>
+          dplyr::arrange(dplyr::across(dplyr::all_of(matchCols))) |>
+          dplyr::mutate(group_id = as.integer(dplyr::row_number())),
+        by = matchCols
+      ) |>
+      dplyr::select("subject_id" = "person_id", "group_id") |>
+      dplyr::compute(name = matchIds)
   }
-  if (matchYearOfBirth) {
-    matchCols <- append(matchCols, "year_of_birth")
-  }
-  return(matchCols)
+
+  return(groupId)
 }
 
-addMatchCols <- function(x, matchCols) {
-  x |>
-    dplyr::left_join(
-      omopgenerics::cdmReference(x)[["person"]] |>
-        dplyr::select("subject_id" = "person_id", dplyr::all_of(matchCols)),
-      by = c("subject_id")
-    ) |>
-    dplyr::compute(name = omopgenerics::tableName(x), temporary = FALSE,
-                   logPrefix = "CohortConstructor_addMatchCols_")
-}
-excludeIndividualsWithNoMatch <- function(cohort, groups, matchCols) {
-  cohort |>
-    dplyr::inner_join(groups, by = c("cohort_definition_id", matchCols)) |>
-    dplyr::select(!dplyr::all_of(matchCols)) |>
-    dplyr::compute(name = tableName(cohort), temporary = FALSE,
-                   logPrefix = "CohortConstructor_excludeIndividualsWithNoMatch_") |>
-    omopgenerics::recordCohortAttrition("Exclude individuals that do not have any match")
-}
 excludeNoMatchedIndividuals <- function(cdm,
                                         target,
                                         control,
-                                        matchCols,
-                                        tablePrefix) {
-  # add columns to match
-  cdm[[target]] <- cdm[[target]] |> addMatchCols(matchCols)
-  cdm[[control]] <- cdm[[control]] |> addMatchCols(matchCols)
+                                        groupId) {
+  # add group_id to
+  if (is.null(groupId)) {
+    cdm[[target]] <- cdm[[target]] |>
+      dplyr::mutate(group_id = 1L)
+  } else {
+    cdm[[target]] <- cdm[[target]] |>
+      dplyr::inner_join(groupId, by = "subject_id")
+  }
 
-  # create groups
-  groups <- cdm[[target]] |>
-    dplyr::select("cohort_definition_id", dplyr::all_of(matchCols)) |>
-    dplyr::distinct() |>
+  # Exclude individuals in target that do not have any match in control
+  cdm[[target]] <- cdm[[target]] |>
     dplyr::inner_join(
       cdm[[control]] |>
-        dplyr::select("cohort_definition_id", dplyr::all_of(matchCols)) |>
-        dplyr::distinct(),
-      by = c("cohort_definition_id", matchCols)
+        dplyr::distinct(.data$cohort_definition_id, .data$group_id),
+      by = c("cohort_definition_id", "group_id")
     ) |>
-    dplyr::arrange(dplyr::across(dplyr::all_of(c(
-      "cohort_definition_id", matchCols
-    )))) |>
-    dplyr::mutate("group_id" = dplyr::row_number()) |>
-    dplyr::arrange() |>
-    dplyr::compute(name = omopgenerics::uniqueTableName(tablePrefix),
-                   temporary = FALSE,
-                   logPrefix = "CohortConstructor_excludeNoMatchedIndividuals_")
+    dplyr::compute(name = target) |>
+    omopgenerics::recordCohortAttrition("Exclude individuals that do not have any match")
 
-  # Exclude individuals that do not have any match
-  cdm[[target]] <- cdm[[target]] |>
-    excludeIndividualsWithNoMatch(groups, matchCols)
+  # Exclude individuals in control that do not have any match in target
   cdm[[control]] <- cdm[[control]] |>
-    excludeIndividualsWithNoMatch(groups, matchCols)
+    dplyr::inner_join(
+      cdm[[target]] |>
+        dplyr::distinct(.data$cohort_definition_id, .data$group_id),
+      by = c("cohort_definition_id", "group_id")
+    ) |>
+    dplyr::compute(name = control) |>
+    omopgenerics::recordCohortAttrition("Exclude individuals that do not have any match")
 
   return(cdm)
 }
@@ -334,8 +335,7 @@ addRandPairId <- function(x) {
     dplyr::arrange(.data$id) |>
     dplyr::mutate("pair_id" = dplyr::row_number(), .by = "group_id") |>
     dplyr::select(-"id") |>
-    dplyr::compute(name = omopgenerics::tableName(x), temporary = FALSE,
-                   logPrefix = "CohortConstructor_addRandPairId_")
+    dplyr::compute(name = omopgenerics::tableName(x), logPrefix = "CohortConstructor_addRandPairId_")
 }
 addClusterId <- function(x, u) {
   x |>
