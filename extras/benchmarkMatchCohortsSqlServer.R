@@ -1,6 +1,8 @@
 # Source this file in the R session containing cdm$prev_cohorts. Keep
-# matchCohortsSqlServerCandidate.R beside it. No devtools, Git checkout, or
-# development CohortConstructor installation is needed; CRAN 0.6.3 is supported.
+# matchCohortsSqlServerCandidate.R beside it, plus
+# matchCohortsSqlServerPopulation.R for the population_first experiment.
+# No devtools, Git checkout, or development CohortConstructor installation is
+# needed; CRAN 0.6.3 is supported.
 #
 # source("extras/benchmarkMatchCohortsSqlServer.R")
 # benchmarkMatchCohortsSqlServer(cdm, ratio = 1, outputDir = "matching-profile")
@@ -13,6 +15,12 @@
 # experiment. Index construction is included in its elapsed time:
 # benchmarkMatchCohortsSqlServer(cdm, variants = c("optimized", "indexed"),
 #                              outputDir = "matching-profile")
+# To avoid writing the expanded control population three times, test:
+# benchmarkMatchCohortsSqlServer(cdm, variants = "population_first", ratio = 1,
+#                              outputDir = "matching-profile")
+# This preserves the matching rules and attrition steps. It restricts controls
+# to target demographic groups and excludes cases before the large table write.
+# Its SQL Server speed must be measured; it is not enabled by default.
 # Retained tables (keepTables = TRUE), or leftovers after restarting R, can be
 # removed with cleanupMatchCohortsSqlServerBenchmark(cdm, "matching-profile").
 # Set repetitions = 2 to repeat in reverse order and assess cache/load effects.
@@ -50,14 +58,15 @@ benchmarkMatchCohortsSqlServer <- local({
            repetitions = 1L,
            outputDir = paste0("matchCohorts-sqlserver-", format(Sys.time(), "%Y%m%d-%H%M%S")),
            candidateFile = candidateDefault, keepTables = FALSE,
-           checkResults = TRUE, allowOtherBackend = FALSE) {
+           checkResults = TRUE, allowOtherBackend = FALSE,
+           populationFile = file.path(dirname(candidateFile), "matchCohortsSqlServerPopulation.R")) {
     packages <- c("CohortConstructor", "omopgenerics", "CDMConnector", "DBI",
                   "dplyr", "dbplyr", "rlang")
     for (package in packages) {
       if (!requireNamespace(package, quietly = TRUE)) stop("Install ", package, ".")
     }
     stopifnot(length(variants) > 0L, !anyDuplicated(variants),
-              all(variants %in% c("cran", "optimized", "indexed")),
+              all(variants %in% c("cran", "optimized", "indexed", "population_first")),
               length(repetitions) == 1L, is.finite(repetitions),
               repetitions >= 1L, repetitions == as.integer(repetitions))
     cohort <- cdm[["prev_cohorts"]]
@@ -83,6 +92,9 @@ benchmarkMatchCohortsSqlServer <- local({
     }
     if (any(variants != "cran") && !file.exists(candidateFile)) {
       stop("Candidate file not found: ", candidateFile)
+    }
+    if ("population_first" %in% variants && !file.exists(populationFile)) {
+      stop("Population-first file not found: ", populationFile)
     }
     dir.create(outputDir, recursive = TRUE, showWarnings = FALSE)
     outputDir <- normalizePath(outputDir, mustWork = TRUE)
@@ -121,6 +133,9 @@ benchmarkMatchCohortsSqlServer <- local({
               "configuration.csv")
     if (any(variants != "cran")) {
       file.copy(candidateFile, file.path(outputDir, paste0("candidate-", stamp, ".R")))
+    }
+    if ("population_first" %in% variants) {
+      file.copy(populationFile, file.path(outputDir, paste0("population-", stamp, ".R")))
     }
     operations <- loadCsv("operations.csv")
     runs <- loadCsv("runs.csv")
@@ -249,6 +264,7 @@ benchmarkMatchCohortsSqlServer <- local({
             if (is.function(fun) && identical(environment(fun), ns)) assign(name, fun, private)
           }
           if (variant != "cran") sys.source(candidateFile, envir = private)
+          if (variant == "population_first") sys.source(populationFile, envir = private)
           for (name in ls(private, all.names = TRUE)) {
             fun <- get(name, private)
             body(fun) <- rewrite(body(fun))
@@ -306,6 +322,7 @@ benchmarkMatchCohortsSqlServer <- local({
           private$.bench_bind <- function(...) timed("bind", "bind", omopgenerics::bind(...))
           private$.bench_validate <- function(...) timed("validation", "validateCohortArgument", omopgenerics::validateCohortArgument(...))
           stages <- c("subsetCohorts", "getNewCohort", "getMatchGroupId", "excludeCases",
+                      "prepareMatchPopulation", "matchPopulationCounts",
                       "excludeNoMatchedIndividuals", "infiniteMatching", "observationControl",
                       "observationTarget", "checkRatio", "addIndex")
           for (name in intersect(stages, ls(private))) {
