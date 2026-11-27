@@ -21,6 +21,11 @@
 # This preserves the matching rules and attrition steps. It restricts controls
 # to target demographic groups and excludes cases before the large table write.
 # Its SQL Server speed must be measured; it is not enabled by default.
+# Before another long population-first run, exercise the count types and
+# attrition round-trip using two synthetic rows (no clinical table scans):
+# benchmarkMatchCohortsSqlServer(cdm, variants = "population_first",
+#   preflightOnly = TRUE, outputDir = "matching-population-preflight")
+# This check also runs automatically before a full population-first benchmark.
 # Retained tables (keepTables = TRUE), or leftovers after restarting R, can be
 # removed with cleanupMatchCohortsSqlServerBenchmark(cdm, "matching-profile").
 # Set repetitions = 2 to repeat in reverse order and assess cache/load effects.
@@ -59,7 +64,8 @@ benchmarkMatchCohortsSqlServer <- local({
            outputDir = paste0("matchCohorts-sqlserver-", format(Sys.time(), "%Y%m%d-%H%M%S")),
            candidateFile = candidateDefault, keepTables = FALSE,
            checkResults = TRUE, allowOtherBackend = FALSE,
-           populationFile = file.path(dirname(candidateFile), "matchCohortsSqlServerPopulation.R")) {
+           populationFile = file.path(dirname(candidateFile), "matchCohortsSqlServerPopulation.R"),
+           preflightOnly = FALSE) {
     packages <- c("CohortConstructor", "omopgenerics", "CDMConnector", "DBI",
                   "dplyr", "dbplyr", "rlang")
     for (package in packages) {
@@ -69,6 +75,10 @@ benchmarkMatchCohortsSqlServer <- local({
               all(variants %in% c("cran", "optimized", "indexed", "population_first")),
               length(repetitions) == 1L, is.finite(repetitions),
               repetitions >= 1L, repetitions == as.integer(repetitions))
+    stopifnot(is.logical(preflightOnly), length(preflightOnly) == 1L, !is.na(preflightOnly))
+    if (preflightOnly && !identical(variants, "population_first")) {
+      stop("preflightOnly requires variants = 'population_first'.")
+    }
     cohort <- cdm[["prev_cohorts"]]
     if (is.null(cohort)) stop("cdm$prev_cohorts must exist.")
     cohortId <- omopgenerics::validateCohortIdArgument({{ cohortId }}, cohort)
@@ -124,6 +134,7 @@ benchmarkMatchCohortsSqlServer <- local({
                           keepOriginalCohorts = keepOriginalCohorts,
                           .softValidation = .softValidation, variants = variants,
                           repetitions = repetitions, checkResults = checkResults,
+                          preflightOnly = preflightOnly,
                           useIndexes = getOption("CohortConstructor.use_indexes"))
     saveRDS(configuration, file.path(outputDir, paste0("configuration-", stamp, ".rds")))
     appendCsv(data.frame(invocation = stamp, cohort_ids = paste(cohortId, collapse = ";"),
@@ -136,6 +147,16 @@ benchmarkMatchCohortsSqlServer <- local({
     }
     if ("population_first" %in% variants) {
       file.copy(populationFile, file.path(outputDir, paste0("population-", stamp, ".R")))
+      preflight <- tryCatch(.checkMatchPopulationCountTypes(cdm, populationFile),
+        error = function(e) data.frame(check = "count_type_roundtrip", status = "error",
+                                       error = conditionMessage(e)))
+      appendCsv(cbind(invocation = stamp, preflight), "population-preflight.csv")
+      if (any(preflight$status != "ok")) {
+        stop("Population-first count/attrition preflight failed: ", preflight$error[[1]],
+             ". No matching run was started.")
+      }
+      message("Population-first count/attrition preflight passed.")
+      if (preflightOnly) return(invisible(preflight))
     }
     operations <- loadCsv("operations.csv")
     runs <- loadCsv("runs.csv")
@@ -391,6 +412,51 @@ benchmarkMatchCohortsSqlServer <- local({
     invisible(runs)
   }
 })
+
+.checkMatchPopulationCountTypes <- function(cdm, populationFile) {
+  candidate <- new.env(parent = asNamespace("CohortConstructor"))
+  sys.source(populationFile, envir = candidate)
+  con <- CDMConnector::cdmCon(cdm)
+  # Exercise the driver's actual BIGINT representation, not just an R integer.
+  initial <- DBI::dbGetQuery(con, paste(
+    "SELECT CAST(17649004 AS BIGINT) AS number_records,",
+    "CAST(17649004 AS INT) AS number_subjects"
+  ))
+  cases <- DBI::dbGetQuery(con, paste(
+    "SELECT CAST(1 AS INT) AS cohort_definition_id,",
+    "CAST(1 AS BIGINT) AS number_records, CAST(1 AS INT) AS number_subjects"
+  ))
+  final <- cases
+  final$number_records <- 17649002L
+  final$number_subjects <- 17649002L
+  attrition <- candidate$matchPopulationAttrition(initial, initial, cases, final, 1L)
+  countColumns <- c("number_records", "number_subjects", "excluded_records", "excluded_subjects")
+  stopifnot(all(vapply(attrition[countColumns], is.integer, logical(1))),
+            identical(attrition$excluded_records, c(0L, 1L, 1L)))
+
+  prefix <- omopgenerics::uniqueTableName("ccmb_type_")
+  on.exit({
+    owned <- omopgenerics::listSourceTables(cdm)
+    owned <- owned[startsWith(owned, prefix)]
+    if (length(owned)) omopgenerics::dropSourceTable(cdm, name = owned)
+  }, add = TRUE)
+  name <- paste0(prefix, "_cohort")
+  cdm <- omopgenerics::insertTable(cdm, name = name, table = dplyr::tibble(
+    cohort_definition_id = 1L, subject_id = 1:2,
+    cohort_start_date = as.Date("2000-01-01"), cohort_end_date = as.Date("2000-01-02")
+  ))
+  probe <- omopgenerics::newCohortTable(cdm[[name]],
+    cohortSetRef = dplyr::tibble(cohort_definition_id = 1L, cohort_name = "count_type_check"),
+    cohortAttritionRef = attrition, .softValidation = TRUE)
+  # This is the same metadata write/read/subtraction path that failed in the
+  # reported observationControl stage, executed here on two synthetic rows.
+  probe <- omopgenerics::recordCohortAttrition(probe, "Synthetic count type check")
+  last <- omopgenerics::attrition(probe) |>
+    dplyr::filter(.data$reason_id == 4L)
+  stopifnot(nrow(last) == 1L, last$number_records == 2L, last$number_subjects == 2L,
+            last$excluded_records == 17649000L, last$excluded_subjects == 17649000L)
+  data.frame(check = "count_type_roundtrip", status = "ok", error = "")
+}
 
 cleanupMatchCohortsSqlServerBenchmark <- function(cdm, outputDir) {
   runs <- utils::read.csv(file.path(outputDir, "runs.csv"), stringsAsFactors = FALSE)

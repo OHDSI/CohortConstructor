@@ -222,30 +222,9 @@ prepareMatchPopulation <- function(cdm, target, control, groupId) {
     ) |>
     dplyr::collect()
 
-  # Preserve all three original attrition steps even though the intermediate
-  # expanded tables no longer exist. Only aggregate counts leave the database.
-  ids <- cohortSet$cohort_definition_id
-  caseRecords <- cases$number_records[match(ids, cases$cohort_definition_id)]
-  caseSubjects <- cases$number_subjects[match(ids, cases$cohort_definition_id)]
-  finalRecords <- finalCounts$number_records[match(ids, finalCounts$cohort_definition_id)]
-  finalSubjects <- finalCounts$number_subjects[match(ids, finalCounts$cohort_definition_id)]
-  caseRecords[is.na(caseRecords)] <- 0L
-  caseSubjects[is.na(caseSubjects)] <- 0L
-  finalRecords[is.na(finalRecords)] <- 0L
-  finalSubjects[is.na(finalSubjects)] <- 0L
-  afterCasesRecords <- populationCounts$number_records - caseRecords
-  afterCasesSubjects <- populationCounts$number_subjects - caseSubjects
-  attrition <- dplyr::tibble(
-    cohort_definition_id = rep(ids, 3),
-    number_records = c(rep(initial$number_records, length(ids)), afterCasesRecords, finalRecords),
-    number_subjects = c(rep(initial$number_subjects, length(ids)), afterCasesSubjects, finalSubjects),
-    reason_id = rep(1:3, each = length(ids)),
-    reason = rep(c("First observation per person", "Exclude cases from controls",
-                   "Exclude individuals that do not have any match"), each = length(ids)),
-    excluded_records = c(rep(0L, length(ids)), initial$number_records - afterCasesRecords,
-                         afterCasesRecords - finalRecords),
-    excluded_subjects = c(rep(0L, length(ids)), initial$number_subjects - afterCasesSubjects,
-                          afterCasesSubjects - finalSubjects)
+  # Preserve all three attrition steps without writing intermediate controls.
+  attrition <- matchPopulationAttrition(
+    initial, populationCounts, cases, finalCounts, cohortSet$cohort_definition_id
   )
   cdm[[control]] <- controls |>
     omopgenerics::newCohortTable(
@@ -271,5 +250,52 @@ matchPopulationCounts <- function(x) {
     dplyr::summarise(
       number_records = dplyr::n(), number_subjects = dplyr::n_distinct(.data$subject_id)
     ) |>
-    dplyr::collect()
+    dplyr::collect() |>
+    matchPopulationIntegerCounts()
+}
+
+# COUNT_BIG results can be integer64 (or character with some drivers). Coerce
+# before subtraction or concatenation: mixing integer64 and ordinary integers
+# with c() can discard the integer64 class and silently corrupt the counts.
+# Cohort attrition uses R integers, matching omopgenerics::numberRecords().
+matchPopulationIntegerCounts <- function(x) {
+  for (column in c("number_records", "number_subjects")) {
+    values <- suppressWarnings(as.numeric(x[[column]]))
+    if (anyNA(values) || any(!is.finite(values)) ||
+        any(values < 0 | values > .Machine$integer.max | values != floor(values))) {
+      stop("Unsupported ", column, ": cohort attrition requires non-negative counts up to ",
+           .Machine$integer.max, ".", call. = FALSE)
+    }
+    x[[column]] <- as.integer(values)
+  }
+  x
+}
+
+matchPopulationAttrition <- function(initial, populationCounts, cases, finalCounts, ids) {
+  initial <- matchPopulationIntegerCounts(initial)
+  populationCounts <- matchPopulationIntegerCounts(populationCounts)
+  cases <- matchPopulationIntegerCounts(cases)
+  finalCounts <- matchPopulationIntegerCounts(finalCounts)
+  caseRecords <- cases$number_records[match(ids, cases$cohort_definition_id)]
+  caseSubjects <- cases$number_subjects[match(ids, cases$cohort_definition_id)]
+  finalRecords <- finalCounts$number_records[match(ids, finalCounts$cohort_definition_id)]
+  finalSubjects <- finalCounts$number_subjects[match(ids, finalCounts$cohort_definition_id)]
+  caseRecords[is.na(caseRecords)] <- 0L
+  caseSubjects[is.na(caseSubjects)] <- 0L
+  finalRecords[is.na(finalRecords)] <- 0L
+  finalSubjects[is.na(finalSubjects)] <- 0L
+  afterCasesRecords <- populationCounts$number_records - caseRecords
+  afterCasesSubjects <- populationCounts$number_subjects - caseSubjects
+  dplyr::tibble(
+    cohort_definition_id = rep(ids, 3),
+    number_records = c(rep(initial$number_records, length(ids)), afterCasesRecords, finalRecords),
+    number_subjects = c(rep(initial$number_subjects, length(ids)), afterCasesSubjects, finalSubjects),
+    reason_id = rep(1:3, each = length(ids)),
+    reason = rep(c("First observation per person", "Exclude cases from controls",
+                   "Exclude individuals that do not have any match"), each = length(ids)),
+    excluded_records = c(rep(0L, length(ids)), initial$number_records - afterCasesRecords,
+                         afterCasesRecords - finalRecords),
+    excluded_subjects = c(rep(0L, length(ids)), initial$number_subjects - afterCasesSubjects,
+                          afterCasesSubjects - finalSubjects)
+  )
 }
