@@ -218,7 +218,7 @@ getNewCohort <- function(cohort, control, groupId) {
     dplyr::compute(name = nm)
 
   cohortIds <- settings(cohort)$cohort_definition_id
-  cohorts <- cohortIds|>
+  cohorts <- cohortIds |>
     purrr::map(\(id) {
       oneCohort |>
         dplyr::mutate(cohort_definition_id = as.integer(!!id))
@@ -333,7 +333,7 @@ excludeNoMatchedIndividuals <- function(cdm,
 addMatchRandomId <- function(x) {
   # SQL Server's unseeded RAND() is constant across rows in a statement.
   # NEWID() provides a separate ordering key for every row instead.
-  if (omopgenerics::sourceType(omopgenerics::tableSource(x)) == "sql server") {
+  if (omopgenerics::sourceType(x) == "sql server") {
     return(x |> dplyr::mutate("id" = !!dplyr::sql("NEWID()")))
   }
   x |> dplyr::mutate("id" = stats::runif(n = dplyr::n()))
