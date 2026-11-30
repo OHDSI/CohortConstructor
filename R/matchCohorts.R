@@ -330,43 +330,43 @@ excludeNoMatchedIndividuals <- function(cdm,
   return(cdm)
 }
 
+addMatchRandomId <- function(x) {
+  # SQL Server's unseeded RAND() is constant across rows in a statement.
+  # NEWID() provides a separate ordering key for every row instead.
+  if (omopgenerics::sourceType(omopgenerics::tableSource(x)) == "sql server") {
+    return(x |> dplyr::mutate("id" = !!dplyr::sql("NEWID()")))
+  }
+  x |> dplyr::mutate("id" = stats::runif(n = dplyr::n()))
+}
+
 addRandPairId <- function(x) {
   x |>
-    dplyr::mutate("id" = stats::runif(n = dplyr::n())) |>
+    addMatchRandomId() |>
     dplyr::arrange(.data$id) |>
     dplyr::mutate(
       "pair_id" = dplyr::row_number(),
       .by = c("cohort_definition_id", "group_id")
     ) |>
-    dplyr::select(-"id") |>
-    dplyr::compute(name = omopgenerics::tableName(x), logPrefix = "CohortConstructor_addRandPairId_")
-}
-addClusterId <- function(x, u) {
-  x |>
-    dplyr::inner_join(u, by = c("cohort_definition_id", "pair_id", "group_id")) |>
-    dplyr::select(-"pair_id", -"group_id") |>
-    dplyr::compute(name = omopgenerics::tableName(x), temporary = FALSE,
-                   logPrefix = "CohortConstructor_addClusterId_")
-}
-clusterId <- function(x) {
-  x |>
-    dplyr::select("cohort_definition_id", "group_id", "pair_id") |>
-    dplyr::distinct() |>
-    dplyr::arrange(.data$cohort_definition_id, .data$group_id, .data$pair_id) |>
-    dplyr::mutate("cluster_id" = dplyr::row_number())
+    dplyr::arrange() |>
+    dplyr::select(-"id")
 }
 infiniteMatching <- function(cdm, target, control) {
-  # Create pair id to perform a random match
-  cdm[[target]] <- cdm[[target]] |> addRandPairId()
-  cdm[[control]] <- cdm[[control]] |> addRandPairId()
+  # Materialise the random target assignments once so every join uses the same
+  # pairs. A cluster identifies one target record across all cohorts.
+  cdm[[target]] <- cdm[[target]] |>
+    addRandPairId() |>
+    dplyr::mutate("cluster_id" = dplyr::row_number()) |>
+    dplyr::compute(name = target,
+                   logPrefix = "CohortConstructor_infiniteMatching_target_")
 
   cdm[[control]] <- cdm[[control]] |>
+    addRandPairId() |>
     dplyr::inner_join(
       # Calculate the maximum number of cases per group
       cdm[[target]] |>
         dplyr::group_by(.data$cohort_definition_id, .data$group_id) |>
         dplyr::summarise(
-          "max_id" = max(.data$pair_id, na.rm = TRUE),
+          "max_id" = dplyr::n(),
           .groups = "drop"
         ),
       by = c("cohort_definition_id", "group_id")
@@ -374,23 +374,21 @@ infiniteMatching <- function(cdm, target, control) {
     # Calculate the maximum ratio per group
     dplyr::mutate("pair_id" = ((.data$pair_id - 1) %% .data$max_id) + 1) |>
     dplyr::select(-"max_id") |>
-    dplyr::compute(name = control, temporary = FALSE,
-                   logPrefix = "CohortConstructor_infiniteMatching_1_")
-
-  clusterId <- clusterId(cdm[[target]])
-  cdm[[control]] <- cdm[[control]] |> addClusterId(clusterId)
-  cdm[[target]] <- cdm[[target]] |> addClusterId(clusterId)
-
-  # assign cohort_start_date and cohort end date to controls
-  cdm[[control]] <- cdm[[control]] |>
     dplyr::inner_join(
-      # Cohort start date and end date of cases
+      # Attach the cluster and index date in the same join as the random pair.
       cdm[[target]] |>
-        dplyr::select("cluster_id", "index_date" = "cohort_start_date"),
-      by = c("cluster_id")
+        dplyr::select(
+          "cohort_definition_id", "group_id", "pair_id", "cluster_id",
+          "index_date" = "cohort_start_date"
+        ),
+      by = c("cohort_definition_id", "group_id", "pair_id")
     ) |>
+    dplyr::select(-"pair_id", -"group_id") |>
     dplyr::compute(name = control, temporary = FALSE,
-                   logPrefix = "CohortConstructor_infiniteMatching_2_")
+                   logPrefix = "CohortConstructor_infiniteMatching_control_")
+
+  cdm[[target]] <- cdm[[target]] |>
+    dplyr::select(-"pair_id", -"group_id")
 
   return(cdm)
 }
@@ -427,16 +425,20 @@ observationTarget <- function(cdm, target, control) {
     omopgenerics::recordCohortAttrition(reason = "No possible pairs in observation")
 }
 
+sampleMatchRatio <- function(x, ratio) {
+  x |>
+    addMatchRandomId() |>
+    dplyr::group_by(.data$cluster_id) |>
+    dplyr::arrange(.data$id) |>
+    dplyr::filter(dplyr::row_number() <= .env$ratio) |>
+    dplyr::ungroup() |>
+    dplyr::arrange() |>
+    dplyr::select(-"id")
+}
+
 checkRatio <- function(x, ratio) {
   if (!is.infinite(ratio)) {
-    x <- x |>
-      dplyr::mutate("id" = stats::runif(n = dplyr::n())) |>
-      dplyr::group_by(.data$cluster_id) |>
-      dplyr::arrange(.data$id) |>
-      dplyr::filter(dplyr::row_number() <= .env$ratio) |>
-      dplyr::ungroup() |>
-      dplyr::arrange() |>
-      dplyr::select(-"id") |>
+    x <- sampleMatchRatio(x, ratio) |>
       dplyr::compute(name = tableName(x), temporary = FALSE,
                      logPrefix = "CohortConstructor_checkRatio_") |>
       omopgenerics::recordCohortAttrition("Exclude individuals to fulfil the ratio")
