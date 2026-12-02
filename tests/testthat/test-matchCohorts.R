@@ -276,6 +276,172 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
   dropCreatedTables(cdm = cdm)
 })
 
+test_that("matching keeps cohorts with the same demographics separate", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:6L,
+        gender_concept_id = 8532L,
+        year_of_birth = 1980L,
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:6L,
+        person_id = 1:6L,
+        observation_period_start_date = as.Date("1990-01-01"),
+        observation_period_end_date = as.Date("2021-01-01"),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = c(10L, 20L, 20L, 20L),
+        subject_id = 1:4L,
+        cohort_start_date = as.Date(c("2000-01-01", rep("2010-01-01", 3))),
+        cohort_end_date = as.Date("2021-01-01")
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  for (matchDemographics in c(TRUE, FALSE)) {
+    matched <- matchCohorts(
+      cdm$cohort,
+      name = "new_cohort",
+      matchSex = matchDemographics,
+      matchYearOfBirth = matchDemographics,
+      ratio = Inf
+    )
+    controls <- matched |>
+      dplyr::collect() |>
+      dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
+      dplyr::filter(.data$match_status == "control")
+
+    first <- controls |> dplyr::filter(.data$target_cohort_id == 10L)
+    second <- controls |> dplyr::filter(.data$target_cohort_id == 20L)
+    expect_setequal(first$subject_id, 2:6L)
+    expect_setequal(second$subject_id, c(1L, 5L, 6L))
+    expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
+    expect_equal(second$cohort_start_date, rep(as.Date("2010-01-01"), 3))
+  }
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("matching preserves individual target records and observation periods", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:9L, gender_concept_id = 8532L,
+        year_of_birth = 1980L, race_concept_id = 0L, ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:10L,
+        person_id = c(1:9L, 3L),
+        observation_period_start_date = as.Date(c(rep("1990-01-01", 9), "2004-01-01")),
+        observation_period_end_date = as.Date(c(
+          "2025-01-01", "2025-01-01", "2003-01-01", rep("2025-01-01", 5),
+          "1999-01-01", "2025-01-01"
+        )),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = 1L,
+        subject_id = c(1L, 1L, 2L),
+        cohort_start_date = as.Date(c("2001-01-01", "2010-01-01", "2005-01-01")),
+        cohort_end_date = cohort_start_date + 1L
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  matched <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = Inf)
+  expect_setequal(colnames(matched), c(omopgenerics::cohortColumns("cohort"), "cluster_id"))
+  records <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id")
+  targets <- records |> dplyr::filter(.data$match_status == "target")
+  controls <- records |> dplyr::filter(.data$match_status == "control")
+  expect_equal(nrow(targets), 3L)
+  expect_equal(dplyr::n_distinct(targets$cluster_id), 3L)
+  expect_setequal(controls$subject_id, 3:8L)
+  expect_equal(nrow(controls), 6L)
+  pairs <- controls |>
+    dplyr::inner_join(
+      targets |> dplyr::select("cluster_id", "target_date" = "cohort_start_date"),
+      by = "cluster_id"
+    )
+  expect_equal(pairs$cohort_start_date, pairs$target_date)
+  expect_setequal(controls$cluster_id, targets$cluster_id)
+  observed <- controls |>
+    dplyr::inner_join(
+      cdm$observation_period |> dplyr::collect(),
+      by = c("subject_id" = "person_id"), relationship = "many-to-many"
+    ) |>
+    dplyr::filter(
+      .data$cohort_start_date >= .data$observation_period_start_date,
+      .data$cohort_start_date <= .data$observation_period_end_date
+    )
+  expect_equal(nrow(observed), nrow(controls))
+  expect_equal(observed$cohort_end_date, observed$observation_period_end_date)
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("matching generates different random keys within one query", {
+  skip_on_cran()
+  cdm <- omock::mockPerson(nPerson = 32) |> copyCdm()
+  keys <- addMatchRandomId(cdm$person) |>
+    dplyr::select("id") |>
+    dplyr::collect()
+  expect_equal(nrow(keys), 32L)
+  expect_gt(dplyr::n_distinct(keys$id), 1L)
+  expect_false("id" %in% colnames(cdm$person))
+  dropCreatedTables(cdm)
+})
+
+test_that("SQL Server random ordering is per row for pairing and ratio sampling", {
+  skip_if_not_installed("dbplyr")
+  # Render real query builders against SQL Server without needing a connection.
+  src <- omopgenerics::newLocalSource()
+  attr(src, "source_type") <- "sql server"
+  cdm <- omock::mockPerson(nPerson = 1) |>
+    omock::mockObservationPeriod()
+  tables <- list(person = cdm$person, observation_period = cdm$observation_period) |>
+    purrr::imap(function(table, name) {
+      omopgenerics::newCdmTable(dplyr::collect(table), src = src, name = name)
+    })
+  cdm <- omopgenerics::newCdmReference(tables = tables, cdmName = "mock")
+  cdm$test <- dbplyr::lazy_frame(
+    cohort_definition_id = 1L, group_id = 1L, cluster_id = 1L, subject_id = 1L,
+    con = dbplyr::simulate_mssql()
+  ) |>
+    omopgenerics::newCdmTable(src = src, name = "test")
+  # Extract through the CDM so sourceType() can resolve its CDM reference.
+  x <- cdm$test
+  expect_identical(omopgenerics::sourceType(x), "sql server")
+  paired <- addRandPairId(x)
+  sampled <- sampleMatchRatio(x, 2)
+  for (query in list(paired, sampled)) {
+    sql <- as.character(dbplyr::sql_render(query))
+    expect_match(sql, "NEWID()", fixed = TRUE)
+    expect_false(grepl("RAND()", sql, fixed = TRUE))
+    expect_match(sql, "ROW_NUMBER() OVER", fixed = TRUE)
+    expect_false("id" %in% colnames(query))
+  }
+})
+
 test_that("keepOriginalCohorts works" , {
   skip_on_cran()
 
