@@ -416,11 +416,21 @@ test_that("SQL Server random ordering is per row for pairing and ratio sampling"
   # Render real query builders against SQL Server without needing a connection.
   src <- omopgenerics::newLocalSource()
   attr(src, "source_type") <- "sql server"
-  x <- dbplyr::lazy_frame(
+  cdm <- omock::mockPerson(nPerson = 1) |>
+    omock::mockObservationPeriod()
+  tables <- list(person = cdm$person, observation_period = cdm$observation_period) |>
+    purrr::imap(function(table, name) {
+      omopgenerics::newCdmTable(dplyr::collect(table), src = src, name = name)
+    })
+  cdm <- omopgenerics::newCdmReference(tables = tables, cdmName = "mock")
+  cdm$test <- dbplyr::lazy_frame(
     cohort_definition_id = 1L, group_id = 1L, cluster_id = 1L, subject_id = 1L,
     con = dbplyr::simulate_mssql()
   ) |>
     omopgenerics::newCdmTable(src = src, name = "test")
+  # Extract through the CDM so sourceType() can resolve its CDM reference.
+  x <- cdm$test
+  expect_identical(omopgenerics::sourceType(x), "sql server")
   paired <- addRandPairId(x)
   sampled <- sampleMatchRatio(x, 2)
   for (query in list(paired, sampled)) {
