@@ -9,6 +9,10 @@
 #' @inheritParams nameDoc
 #' @inheritParams requireDemographicsDoc
 #' @inheritParams atFirstDoc
+#' @param reason A character vector with one reason for each requirement in
+#' age, sex, prior observation, and future observation order. Glue expressions
+#' can contain `{ageRange}`, `{sex}`, `{minPriorObservation}`,
+#' `{minFutureObservation}`, and `{atFirst}`.
 #'
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
@@ -33,6 +37,12 @@ requireDemographics <- function(cohort,
                                 minPriorObservation = 0,
                                 minFutureObservation = 0,
                                 atFirst = FALSE,
+                                reason = c(
+                                  "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
+                                  "Sex requirement: {sex}{atFirst}",
+                                  "Prior observation requirement: {minPriorObservation} days{atFirst}",
+                                  "Future observation requirement: {minFutureObservation} days{atFirst}"
+                                ),
                                 name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
@@ -48,7 +58,8 @@ requireDemographics <- function(cohort,
     reqSex = TRUE,
     reqPriorObservation = TRUE,
     reqFutureObservation = TRUE,
-    atFirst = atFirst
+    atFirst = atFirst,
+    reason = reason
   )
 
   return(cohort)
@@ -148,8 +159,8 @@ requireSex <- function(cohort,
                        sex,
                        cohortId = NULL,
                        atFirst = FALSE,
-                       name = tableName(cohort),
-                       reason = "Sex requirement: {sex}{atFirst}") {
+                       reason = "Sex requirement: {sex}{atFirst}",
+                       name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
     cohortId = {{cohortId}},
@@ -197,8 +208,8 @@ requirePriorObservation <- function(cohort,
                                     cohortId = NULL,
                                     indexDate = "cohort_start_date",
                                     atFirst = FALSE,
-                                    name = tableName(cohort),
-                                    reason = "Prior observation requirement: {minPriorObservation} days{atFirst}") {
+                                    reason = "Prior observation requirement: {minPriorObservation} days{atFirst}",
+                                    name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
     cohortId = {{cohortId}},
@@ -247,8 +258,8 @@ requireFutureObservation <- function(cohort,
                                      cohortId = NULL,
                                      indexDate = "cohort_start_date",
                                      atFirst = FALSE,
-                                     name = tableName(cohort),
-                                     reason = "Future observation requirement: {minFutureObservation} days{atFirst}") {
+                                     reason = "Future observation requirement: {minFutureObservation} days{atFirst}",
+                                     name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
     cohortId = {{cohortId}},
@@ -284,7 +295,7 @@ demographicsFilter <- function(cohort,
                                reqPriorObservation,
                                reqFutureObservation,
                                atFirst,
-                               reason = NULL) {
+                               reason) {
   # checks
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
@@ -294,18 +305,17 @@ demographicsFilter <- function(cohort,
   ageRange <- validateDemographicRequirements(ageRange, sex, minPriorObservation, minFutureObservation)
   ids <- omopgenerics::settings(cohort)$cohort_definition_id
   omopgenerics::assertLogical(atFirst, length = 1)
-  if (!is.null(reason)) {
-    atFirstReason <- ifelse(atFirst, ". Requirement applied to the first entry", "")
-    reason <- validateReason(
-      reason = reason,
-      len = 1,
-      ageRange = ageRange[[1]],
-      sex = sex,
-      minPriorObservation = minPriorObservation,
-      minFutureObservation = minFutureObservation,
-      atFirst = atFirstReason
-    )
-  }
+  atFirstReason <- ifelse(atFirst, ". Requirement applied to the first entry", "")
+  requirementIds <- which(c(reqAge, reqSex, reqPriorObservation, reqFutureObservation))
+  reason <- validateReason(
+    reason = reason,
+    len = length(requirementIds),
+    ageRange = ageRange[[1]],
+    sex = sex,
+    minPriorObservation = minPriorObservation,
+    minFutureObservation = minFutureObservation,
+    atFirst = atFirstReason
+  )
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -420,7 +430,7 @@ demographicsFilter <- function(cohort,
     cdm <- applyDemographicsFilter(cdm, atFirst, filterAge, tmpNewCohort, tmpNewCohortFirst)
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
-        reason = if (!is.null(reason)) reason else "Age requirement: {ageRange[[1]][1]} to {ageRange[[1]][2]}{atFirstReason}",
+        reason = reason[match(1L, requirementIds)],
         cohortId = cohortId
       )
   }
@@ -429,7 +439,7 @@ demographicsFilter <- function(cohort,
     cdm <- applyDemographicsFilter(cdm, atFirst, filterSex, tmpNewCohort, tmpNewCohortFirst, sex = sex)
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
-        reason = if (!is.null(reason)) reason else "Sex requirement: {sex}{atFirstReason}",
+        reason = reason[match(2L, requirementIds)],
         cohortId = cohortId
       )
   }
@@ -438,7 +448,7 @@ demographicsFilter <- function(cohort,
     cdm <- applyDemographicsFilter(cdm, atFirst, filterPriorObservation, tmpNewCohort, tmpNewCohortFirst)
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
-        reason = if (!is.null(reason)) reason else "Prior observation requirement: {minPriorObservation} days{atFirstReason}",
+        reason = reason[match(3L, requirementIds)],
         cohortId = cohortId
       )
   }
@@ -447,7 +457,7 @@ demographicsFilter <- function(cohort,
     cdm <- applyDemographicsFilter(cdm, atFirst, filterFutureObservation, tmpNewCohort, tmpNewCohortFirst)
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
-        reason = if (!is.null(reason)) reason else "Future observation requirement: {minFutureObservation} days{atFirstReason}",
+        reason = reason[match(4L, requirementIds)],
         cohortId = cohortId
       )
   }

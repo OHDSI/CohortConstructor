@@ -24,8 +24,8 @@
 requireIsEntry <- function(cohort,
                            entryRange,
                            cohortId = NULL,
-                           name = tableName(cohort),
-                           reason = "Restricted to entries between {minEntry} and {maxEntry}") {
+                           reason = "Restricted to entries between {minEntry} and {maxEntry}",
+                           name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -222,8 +222,8 @@ requireIsFirstEntry <- function(cohort,
 #'
 requireIsLastEntry <- function(cohort,
                                cohortId = NULL,
-                               name = tableName(cohort),
-                               reason = "Restricted to last entry") {
+                               reason = "Restricted to last entry",
+                               name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

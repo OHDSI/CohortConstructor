@@ -95,8 +95,8 @@ requireDuration <- function(cohort,
 trimDuration <- function(cohort,
                          daysInCohort,
                          cohortId = NULL,
-                         name = tableName(cohort),
-                         reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry") {
+                         reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry",
+                         name = tableName(cohort)) {
 
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

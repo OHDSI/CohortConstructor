@@ -143,9 +143,9 @@ trimToDateRange <- function(cohort,
                             cohortId = NULL,
                             startDate = "cohort_start_date",
                             endDate = "cohort_end_date",
-                            name = tableName(cohort),
                             .softValidation = FALSE,
-                            reason = c("{startDate} trimmed >= {dateRange[1]}", "{endDate} trimmed <= {dateRange[2]}")) {
+                            reason = c("{startDate} trimmed >= {dateRange[1]}", "{endDate} trimmed <= {dateRange[2]}"),
+                            name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

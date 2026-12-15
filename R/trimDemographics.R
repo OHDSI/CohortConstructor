@@ -6,6 +6,10 @@
 #'
 #' @inheritParams requireDemographics
 #' @inheritParams cohortIdModifyDoc
+#' @param reason Character vector with six reasons for non-missing sex, sex,
+#' non-missing year of birth, age, prior observation, and future observation,
+#' in that order. Glue expressions can contain `{sex}`, `{minAge}`, `{maxAge}`,
+#' `{minPriorObservation}`, and `{minFutureObservation}`.
 #'
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
@@ -26,6 +30,14 @@ trimDemographics <- function(cohort,
                              sex = NULL,
                              minPriorObservation = NULL,
                              minFutureObservation = NULL,
+                             reason = c(
+                               "Non-missing sex",
+                               "Sex requirement: {sex}",
+                               "Non-missing year of birth",
+                               "Age requirement: {minAge} to {maxAge}",
+                               "Prior observation requirement: {minPriorObservation} days",
+                               "Future observation requirement: {minFutureObservation} days"
+                             ),
                              name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
@@ -40,6 +52,7 @@ trimDemographics <- function(cohort,
     null = TRUE,
     length = NULL
   )
+  omopgenerics::assertCharacter(reason, length = 6)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -149,7 +162,10 @@ trimDemographics <- function(cohort,
       dplyr::filter(!!rlang::parse_expr(filterSexMissing)) |>
       dplyr::compute(temporary = FALSE, name = tmpNewCohort,
                      logPrefix = "CohortConstructor_trimDemographics_sexMissing_") |>
-      omopgenerics::recordCohortAttrition(reason = "Non-missing sex", cohortId = newChangeIds) |>
+      omopgenerics::recordCohortAttrition(
+        reason = validateReason(reason = reason[1], len = 1),
+        cohortId = newChangeIds
+      ) |>
       dplyr::filter(
         .data$sex == .data$sex_req | .data$sex_req == "Both"
       ) |>
@@ -166,7 +182,7 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue("Sex requirement: {sex}"),
+            reason = validateReason(reason = reason[2], len = 1, sex = sex),
             cohortId = ids
           )
       }
@@ -190,7 +206,10 @@ trimDemographics <- function(cohort,
         temporary = FALSE, name = tmpNewCohort,
         logPrefix = "CohortConstructor_trimDemographics_year_"
       ) |>
-      omopgenerics::recordCohortAttrition(reason = "Non-missing year of birth", cohortId = newChangeIds) |>
+      omopgenerics::recordCohortAttrition(
+        reason = validateReason(reason = reason[3], len = 1),
+        cohortId = newChangeIds
+      ) |>
       dplyr::mutate(!!!datesAgeRange(ageRange, cohort = newCohort)) |>
       dplyr::mutate(
         !!!caseAge(ageRange),
@@ -223,7 +242,7 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue("Age requirement: {minAge} to {maxAge}"),
+            reason = validateReason(reason = reason[4], len = 1, minAge = minAge, maxAge = maxAge),
             cohortId = ids
           )
       }
@@ -255,8 +274,9 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue(
-              "Prior observation requirement: {minPriorObservation} days"
+            reason = validateReason(
+              reason = reason[5], len = 1,
+              minPriorObservation = minPriorObservation
             ),
             cohortId = ids
           )
@@ -283,8 +303,9 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue(
-              "Future observation requirement: {minFutureObservation} days"
+            reason = validateReason(
+              reason = reason[6], len = 1,
+              minFutureObservation = minFutureObservation
             ),
             cohortId = ids
           )
