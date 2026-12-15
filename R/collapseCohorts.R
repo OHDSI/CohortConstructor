@@ -7,6 +7,7 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams gapDoc
+#' @param reason `r reasonDoc("collapse")`
 #' @inheritParams nameDoc
 #' @inheritParams softValidationDoc
 #'
@@ -29,6 +30,7 @@
 collapseCohorts <- function(cohort,
                             cohortId = NULL,
                             gap = 0,
+                            reason = "Collapse cohort with a gap of {gap} days.",
                             name = tableName(cohort),
                             .softValidation = FALSE) {
   # input validation
@@ -37,6 +39,7 @@ collapseCohorts <- function(cohort,
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   omopgenerics::assertNumeric(gap, integerish = TRUE, min = 0, length = 1)
+  reason <- validateReason(reason = reason, len = 1, gap = gap)
   ids <- settings(cohort)$cohort_definition_id
   omopgenerics::assertLogical(.softValidation)
 
@@ -90,7 +93,7 @@ collapseCohorts <- function(cohort,
                    logPrefix = "CohortConstructor_collapseCohorts_name_") |>
     omopgenerics::newCohortTable(.softValidation = .softValidation) |>
     omopgenerics::recordCohortAttrition(
-      reason = "Collapse cohort with a gap of {gap} days.",
+      reason = reason,
       cohortId = cohortId)
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))

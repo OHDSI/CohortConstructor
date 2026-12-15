@@ -277,6 +277,10 @@ reasonParams <- function(nm) {
     min_cohort_count = list(
       opt = c("minCohortCount"),
       len = 1
+    ),
+    collapse = list(
+      opt = c("gap"),
+      len = 1
     )
   )[[nm]]
 }
