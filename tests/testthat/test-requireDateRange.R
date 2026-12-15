@@ -175,8 +175,8 @@ test_that("date requirements at first entry preserve later entries and columns",
   expect_equal(attrition(result) |> dplyr::filter(.data$cohort_definition_id == 1L) |>
                  dplyr::pull("reason"),
                c("Initial qualifying events",
-                 "other_date after 2000-01-01; requirement applied to the first entry",
-                 "other_date before 2002-01-01; requirement applied to the first entry"))
+                 "other_date after 2000-01-01. Requirement applied to the first entry",
+                 "other_date before 2002-01-01. Requirement applied to the first entry"))
 
   unchanged <- requireInDateRange(cdm$cohort, as.Date(c(NA, NA)), name = "unchanged")
   expect_equal(tableName(unchanged), "unchanged")

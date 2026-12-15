@@ -93,45 +93,22 @@ requireAge <- function(cohort,
                        atFirst = FALSE,
                        reason = "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
                        name = tableName(cohort)) {
-  # input validation
-  cohort <- omopgenerics::validateCohortArgument(cohort)
-  name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
-  cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
-  indexDate <- omopgenerics::validateColumn(indexDate, x = cohort, type = "date")
-  omopgenerics::assertLogical(atFirst, length = 1)
-  if (is.list(ageRange)) {
-    ageRange <- unlist(ageRange)
-  }
-  omopgenerics::assertNumeric(ageRange, length = 2, integerish = TRUE, min = 0)
-  if (ageRange[1] > ageRange[2]) {
-    cli::cli_abort(c(x = "ageRange[1] must be smaller or equal than ageRange[2]"))
-  }
-
-  # prepare reason
-  atFirstReason <- ifelse(atFirst, "; requirement applied to the first entry", "")
-  reason <- validateReason(
-    reason = reason,
-    len = 1,
-    ageRange = ageRange,
-    atFirst = atFirstReason
-  )
-
-  # apply requirements
-  requireInternal(
+  demographicsFilter(
     cohort = cohort,
-    cohortId = cohortId,
+    cohortId = {{cohortId}},
+    indexDate = indexDate,
+    ageRange = ageRange,
+    sex = "Both",
+    minPriorObservation = 0,
+    minFutureObservation = 0,
+    missingName = missing(name),
+    name = name,
+    reqAge = TRUE,
+    reqSex = FALSE,
+    reqPriorObservation = FALSE,
+    reqFutureObservation = FALSE,
     atFirst = atFirst,
-    params = list(
-      add_type = "age",
-      colname = omopgenerics::uniqueId(exclude = colnames(cohort)),
-      remove_column = TRUE,
-      filter_type = "range",
-      index_date = indexDate,
-      range_min = ageRange[1],
-      range_max = ageRange[2]
-    ),
-    reason = reason,
-    name = name
+    reason = reason
   )
 }
 

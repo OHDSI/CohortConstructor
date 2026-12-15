@@ -59,7 +59,7 @@ requireInDateRange <- function(cohort,
   }
 
   # prepare reason
-  atFirstReason <- ifelse(atFirst, "; requirement applied to the first entry", "")
+  atFirstReason <- ifelse(atFirst, ". Requirement applied to the first entry", "")
   bounded <- !isUnbound(dateRange)
   reason <- validateReason(
     reason = reason,
