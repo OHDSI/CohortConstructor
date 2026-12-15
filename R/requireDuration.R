@@ -77,6 +77,7 @@ requireDuration <- function(cohort,
 #' exit on the same day counts as one day in the cohort.Set lower bound
 #' to 1 if keeping cohort start to the same as current cohort start.
 #' @inheritParams cohortIdModifyDoc
+#' @param reason `r reasonDoc("duration")`
 #' @inheritParams nameDoc
 #'
 #' @return The cohort table with any cohort entries that last less or more than
@@ -94,13 +95,15 @@ requireDuration <- function(cohort,
 trimDuration <- function(cohort,
                          daysInCohort,
                          cohortId = NULL,
-                         name = tableName(cohort)) {
+                         name = tableName(cohort),
+                         reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry") {
 
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   daysInCohort <- validateDaysInCohort(daysInCohort)
+  reason <- validateReason(reason = reason, len = 1, daysInCohort = daysInCohort)
 
   newCol <- omopgenerics::uniqueTableName()
 
@@ -137,7 +140,7 @@ trimDuration <- function(cohort,
     dplyr::filter(.data$cohort_start_date <= .data$cohort_end_date) |>
     dplyr::compute(name = name, logPrefix = "CohortConstructor_trimDuration_") |>
     omopgenerics::recordCohortAttrition(
-      reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry",
+      reason = reason,
       cohortId = cohortId
     )
 

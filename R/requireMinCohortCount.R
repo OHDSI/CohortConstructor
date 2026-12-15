@@ -14,6 +14,7 @@
 #' from all cohort table attributes (i.e., settings, attrition, counts, and
 #' codelist). If FALSE, these attributes will be retained but updated to reflect
 #' that the affected cohorts have been suppressed.
+#' @param reason `r reasonDoc("min_cohort_count")`
 #'
 #' @return Cohort table
 #'
@@ -31,13 +32,15 @@ requireMinCohortCount <- function(cohort,
                                   minCohortCount,
                                   cohortId = NULL,
                                   updateSettings = FALSE,
-                                  name = tableName(cohort)){
+                                  name = tableName(cohort),
+                                  reason = "Fewer than minimum cohort count of {minCohortCount}"){
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   minCohortCount <- validateN(minCohortCount)
+  reason <- validateReason(reason = reason, len = 1, minCohortCount = minCohortCount)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -63,7 +66,7 @@ requireMinCohortCount <- function(cohort,
       dplyr::compute(temporary = FALSE, name = name,
                      logPrefix = "CohortConstructor_requireMinCohortCount_fewer_") |>
       omopgenerics::recordCohortAttrition(
-        reason = "Fewer than minimum cohort count of {minCohortCount}",
+        reason = reason,
         cohortId = cohortId
       )
   } else {

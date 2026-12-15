@@ -260,7 +260,23 @@ reasonParams <- function(nm) {
     ),
     age = list(
       opt = c("ageRange", "atFirst"),
-      len = 2
+      len = 1
+    ),
+    sex = list(
+      opt = c("sex", "atFirst"),
+      len = 1
+    ),
+    prior_observation = list(
+      opt = c("minPriorObservation", "atFirst"),
+      len = 1
+    ),
+    future_observation = list(
+      opt = c("minFutureObservation", "atFirst"),
+      len = 1
+    ),
+    min_cohort_count = list(
+      opt = c("minCohortCount"),
+      len = 1
     )
   )[[nm]]
 }

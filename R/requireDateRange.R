@@ -107,6 +107,9 @@ requireInDateRange <- function(cohort,
 #' @inheritParams nameDoc
 #' @param dateRange A window of time during which the start and end date must
 #'  have been observed.
+#' @param reason Character vector with one reason per supplied date bound, in
+#' lower-then-upper order, or a glue expression producing one reason per bound.
+#' Glue expressions can contain `{startDate}`, `{endDate}`, and `{dateRange}`.
 #' @param startDate Variable with earliest date.
 #' @param endDate Variable with latest date.
 #' @inheritParams softValidationDoc
@@ -141,7 +144,8 @@ trimToDateRange <- function(cohort,
                             startDate = "cohort_start_date",
                             endDate = "cohort_end_date",
                             name = tableName(cohort),
-                            .softValidation = FALSE) {
+                            .softValidation = FALSE,
+                            reason = c("{startDate} trimmed >= {dateRange[1]}", "{endDate} trimmed <= {dateRange[2]}")) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -151,6 +155,17 @@ trimToDateRange <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   dateRange <- validateDateRange(dateRange)
   omopgenerics::assertLogical(.softValidation)
+  bounded <- !isUnbound(dateRange)
+  if (missing(reason)) {
+    reason <- reason[bounded]
+  }
+  reason <- validateReason(
+    reason = reason,
+    len = sum(bounded),
+    startDate = startDate,
+    endDate = endDate,
+    dateRange = dateRange
+  )
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -171,7 +186,9 @@ trimToDateRange <- function(cohort,
   newCohort <- cdm[[tmpNewCohort]]
 
   # trim start
+  reasonIndex <- 0L
   if (!is.na(dateRange[1])) {
+    reasonIndex <- reasonIndex + 1L
     newCohort <- newCohort |>
       trimStartDate(
         startDate = startDate,
@@ -183,12 +200,13 @@ trimToDateRange <- function(cohort,
         logPrefix = "CohortConstructor_trimToDateRange_start_"
       ) |>
       omopgenerics::recordCohortAttrition(
-        reason = "{startDate} trimmed >= {dateRange[1]}", cohortId = cohortId
+        reason = reason[reasonIndex], cohortId = cohortId
       )
   }
 
   # trim end
   if (!is.na(dateRange[2])) {
+    reasonIndex <- reasonIndex + 1L
     newCohort <- newCohort |>
       trimEndDate(
         startDate = startDate,
@@ -200,7 +218,7 @@ trimToDateRange <- function(cohort,
         logPrefix = "CohortConstructor_trimToDateRange_end_"
       ) |>
       omopgenerics::recordCohortAttrition(
-        reason = "{endDate} trimmed <= {dateRange[2]}", cohortId = cohortId
+        reason = reason[reasonIndex], cohortId = cohortId
       )
   }
 
