@@ -121,7 +121,7 @@
 ### Match cohorts
 
 - [`matchCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/matchCohorts.md)
-  : Generate a new cohort matched cohort
+  : Generate a new matched cohort
 
 ### Mock data
 

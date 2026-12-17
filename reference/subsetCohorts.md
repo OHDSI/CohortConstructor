@@ -40,7 +40,7 @@ Cohort table with only cohorts in cohortId.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpXOfupP/id_xtv' already exists
+#> Warning: '/tmp/RtmpbUKHTN/id_xtv' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
@@ -50,7 +50,7 @@ cdm$cohort1 |>
 #> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
 #> # A tibble: 54 × 4
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
-#>  *                <int>      <int> <date>            <date>         
+#>                   <int>      <int> <date>            <date>         
 #>  1                    1          1 2005-05-25        2006-08-20     
 #>  2                    1          2 1987-06-29        1990-01-03     
 #>  3                    1          6 2014-03-30        2015-02-21     

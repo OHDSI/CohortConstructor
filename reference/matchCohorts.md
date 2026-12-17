@@ -1,15 +1,15 @@
-# Generate a new cohort matched cohort
+# Generate a new matched cohort
 
-`matchCohorts()` generate a new cohort matched to individuals in an
+`matchCohorts()` generates a new cohort matched to individuals in an
 existing cohort. Individuals can be matched based on year of birth and
 sex. Matching is done at the record level, so if individuals have
 multiple cohort entries they can be matched to different individuals for
 each of their records.
 
 Two new cohorts will be created when matching. The first is those cohort
-entries which were matched ("\_sampled" is added to the original cohort
+entries which were matched (`"_sampled"` is added to the original cohort
 name for this cohort). The other is the matches found from the database
-population ("\_matched" is added to the original cohort name for this
+population (`"_matched"` is added to the original cohort name for this
 cohort).
 
 ## Usage
@@ -73,6 +73,23 @@ matchCohorts(
 
 A cohort table.
 
+## Details
+
+For each target cohort, `matchCohorts()` removes cases from the database
+population, randomly pairs eligible controls with target records sharing
+the same matching characteristics (sex and/or year of birth), keeps only
+controls who are in observation on their paired target record's start
+date, and caps the number of controls per target record at `ratio`.
+Target records with no eligible control in observation are excluded.
+
+To speed up matching when multiple cohorts are processed together, the
+same random ordering of the database population is reused across all
+cohorts in the call. This means the same individuals are more likely to
+be selected as controls across different cohorts. Each matched cohort is
+still a valid random sample on its own, but if you need completely
+independent control groups across cohorts, run `matchCohorts()`
+separately for each `cohortId`.
+
 ## Examples
 
 ``` r
@@ -99,25 +116,23 @@ cdm$new_matched_cohort <- cdm$cohort2 |>
 #> Starting matching
 #> ℹ Creating copy of target cohort.
 #> • 1 cohort to be matched.
-#> ℹ Creating controls cohorts.
-#> ℹ Excluding cases from controls
-#> • Matching by gender_concept_id and year_of_birth
-#> • Removing controls that were not in observation at index date
+#> ℹ Preparing pre-shuffled population strata and filtering unmatched target
+#>   records.
+#> • Matching target and control per cohort
 #> • Excluding target records whose pair is not in observation
-#> • Adjusting ratio
 #> Binding cohorts
 #> ✔ Done
 cdm$new_matched_cohort
 #> # A tibble: 8 × 5
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date cluster_id
 #> *                <int>      <int> <date>            <date>               <int>
-#> 1                    1         79 2013-12-31        2014-04-05               6
-#> 2                    1         87 2008-01-31        2009-05-20               1
-#> 3                    1         49 2008-10-02        2009-02-01              10
-#> 4                    1         19 2007-03-11        2007-04-04              27
-#> 5                    2         98 2008-10-02        2015-11-08              10
-#> 6                    2        100 2013-12-31        2015-08-14               6
-#> 7                    2         48 2008-01-31        2012-02-18               1
-#> 8                    2          9 2007-03-11        2018-12-23              27
+#> 1                    1         87 2008-01-31        2009-05-20               5
+#> 2                    1         73 2000-06-08        2006-12-11              14
+#> 3                    1         49 2008-10-02        2009-02-01              17
+#> 4                    1         19 2007-03-11        2007-04-04              30
+#> 5                    2         98 2008-10-02        2015-11-08              17
+#> 6                    2         63 2000-06-08        2006-07-25              14
+#> 7                    2          9 2007-03-11        2018-12-23              30
+#> 8                    2         48 2008-01-31        2012-02-18               5
 # }
 ```
