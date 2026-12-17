@@ -2,7 +2,7 @@
 % Please edit documentation in R/matchCohorts.R
 \name{matchCohorts}
 \alias{matchCohorts}
-\title{Generate a new cohort matched cohort}
+\title{Generate a new matched cohort}
 \usage{
 matchCohorts(
   cohort,
@@ -44,17 +44,32 @@ cohort entries}
 A cohort table.
 }
 \description{
-\code{matchCohorts()} generate a new cohort matched to individuals in an
+\code{matchCohorts()} generates a new cohort matched to individuals in an
 existing cohort. Individuals can be matched based on year of birth and sex.
 Matching is done at the record level, so if individuals have multiple
 cohort entries they can be matched to different individuals for each of their
 records.
 
 Two new cohorts will be created when matching. The first is those
-cohort entries which were matched ("_sampled" is added to the original
+cohort entries which were matched (\code{"_sampled"} is added to the original
 cohort name for this cohort). The other is the matches found from the
-database population ("_matched" is added to the original cohort name
+database population (\code{"_matched"} is added to the original cohort name
 for this cohort).
+}
+\details{
+For each target cohort, \code{matchCohorts()} removes cases from the database
+population, randomly pairs eligible controls with target records sharing the
+same matching characteristics (sex and/or year of birth), keeps only controls
+who are in observation on their paired target record's start date, and caps
+the number of controls per target record at \code{ratio}. Target records with no
+eligible control in observation are excluded.
+
+To speed up matching when multiple cohorts are processed together, the same
+random ordering of the database population is reused across all cohorts in
+the call. This means the same individuals are more likely to be selected as
+controls across different cohorts. Each matched cohort is still a valid
+random sample on its own, but if you need completely independent control
+groups across cohorts, run \code{matchCohorts()} separately for each \code{cohortId}.
 }
 \examples{
 \donttest{
