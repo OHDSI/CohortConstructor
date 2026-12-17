@@ -44,6 +44,7 @@ Suggests:
     CohortCharacteristics,
     covr,
     DBI,
+    dbplyr,
     DiagrammeR,
     DrugUtilisation,
     duckdb,
@@ -59,10 +60,10 @@ Suggests:
     scales,
     SqlRender,
     stringr,
+    systemfonts,
     testthat (>= 3.0.0),
     tictoc,
-    visOmopResults,
-    systemfonts
+    visOmopResults
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 VignetteBuilder: knitr
