@@ -43,7 +43,7 @@ subsetCohorts <- function(cohort,
   keepAll <- isFALSE(negate) && all(allCohortIds %in% cohortId)
 
   if (keepAll) {
-    if (name == tableName(cohort)) {
+    if (isTRUE(name == tableName(cohort))) {
       return(cohort)
     }
     cdm[[name]] <- cohort |>

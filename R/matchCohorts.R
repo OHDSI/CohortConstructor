@@ -214,7 +214,17 @@ getNewCohort <- function(cohort, control, groupId) {
     dplyr::filter(
       .data$cohort_start_date == min(.data$cohort_start_date, na.rm = TRUE)
     ) |>
-    dplyr::ungroup() |>
+    dplyr::ungroup()
+
+  if (is.null(groupId)) {
+    oneCohort <- oneCohort |>
+      dplyr::mutate(group_id = 1L)
+  } else {
+    oneCohort <- oneCohort |>
+      dplyr::inner_join(groupId, by = "subject_id")
+  }
+
+  oneCohort <- oneCohort |>
     dplyr::compute(name = nm)
 
   cohortIds <- settings(cohort)$cohort_definition_id
@@ -228,14 +238,6 @@ getNewCohort <- function(cohort, control, groupId) {
   } else {
     cohorts <- cohorts |>
       purrr::reduce(dplyr::union_all)
-  }
-
-  if (is.null(groupId)) {
-    cohorts <- cohorts |>
-      dplyr::mutate(group_id = 1L)
-  } else {
-    cohorts <- cohorts |>
-      dplyr::inner_join(groupId, by = "subject_id")
   }
 
   cohorts <- cohorts |>
@@ -309,21 +311,13 @@ excludeNoMatchedIndividuals <- function(cdm,
 
   # Exclude individuals in target that do not have any match in control
   cdm[[target]] <- cdm[[target]] |>
-    dplyr::inner_join(
-      cdm[[control]] |>
-        dplyr::distinct(.data$cohort_definition_id, .data$group_id),
-      by = c("cohort_definition_id", "group_id")
-    ) |>
+    dplyr::semi_join(cdm[[control]], by = c("cohort_definition_id", "group_id")) |>
     dplyr::compute(name = target) |>
     omopgenerics::recordCohortAttrition("Exclude individuals that do not have any match")
 
   # Exclude individuals in control that do not have any match in target
   cdm[[control]] <- cdm[[control]] |>
-    dplyr::inner_join(
-      cdm[[target]] |>
-        dplyr::distinct(.data$cohort_definition_id, .data$group_id),
-      by = c("cohort_definition_id", "group_id")
-    ) |>
+    dplyr::semi_join(cdm[[target]], by = c("cohort_definition_id", "group_id")) |>
     dplyr::compute(name = control) |>
     omopgenerics::recordCohortAttrition("Exclude individuals that do not have any match")
 
@@ -331,10 +325,8 @@ excludeNoMatchedIndividuals <- function(cdm,
 }
 
 addMatchRandomId <- function(x) {
-  # SQL Server's unseeded RAND() is constant across rows in a statement.
-  # NEWID() provides a separate ordering key for every row instead.
   if (omopgenerics::sourceType(x) == "sql server") {
-    return(x |> dplyr::mutate("id" = !!dplyr::sql("NEWID()")))
+    return(x |> dplyr::mutate("id" = !!dplyr::sql("CHECKSUM(NEWID())")))
   }
   x |> dplyr::mutate("id" = stats::runif(n = dplyr::n()))
 }
@@ -372,7 +364,7 @@ infiniteMatching <- function(cdm, target, control) {
       by = c("cohort_definition_id", "group_id")
     ) |>
     # Calculate the maximum ratio per group
-    dplyr::mutate("pair_id" = ((.data$pair_id - 1) %% .data$max_id) + 1) |>
+    dplyr::mutate("pair_id" = ((.data$pair_id - 1L) %% .data$max_id) + 1L) |>
     dplyr::select(-"max_id") |>
     dplyr::inner_join(
       # Attach the cluster and index date in the same join as the random pair.
