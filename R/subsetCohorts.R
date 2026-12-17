@@ -39,26 +39,51 @@ subsetCohorts <- function(cohort,
     return(cdm[[name]])
   }
 
-  if(isFALSE(negate)){
-  cdm[[name]] <- cohort |>
-    dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
-    dplyr::compute(name = name, temporary = FALSE,
-                   logPrefix = "CohortConstructor_subsetCohorts_filter_")
-  cdm[[name]] <- cdm[[name]] |>
-    omopgenerics::newCohortTable(
-      cohortSetRef = attr(cohort, "cohort_set") |>
-        dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
-      cohortAttritionRef = attr(cohort, "cohort_attrition") |>
-        dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
-      cohortCodelistRef = attr(cohort, "cohort_codelist") |>
-        dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
-      .softValidation = TRUE
-    )
+  allCohortIds <- settings(cohort)$cohort_definition_id
+  keepAll <- isFALSE(negate) && all(allCohortIds %in% cohortId)
+
+  if (keepAll) {
+    if (name == tableName(cohort)) {
+      return(cohort)
+    }
+    cdm[[name]] <- cohort |>
+      dplyr::compute(
+        name = name,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_subsetCohorts_copy_"
+      ) |>
+      omopgenerics::newCohortTable(
+        cohortSetRef = attr(cohort, "cohort_set"),
+        cohortAttritionRef = attr(cohort, "cohort_attrition"),
+        cohortCodelistRef = attr(cohort, "cohort_codelist"),
+        .softValidation = TRUE
+      )
+  } else if (isFALSE(negate)) {
+    cdm[[name]] <- cohort |>
+      dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
+      dplyr::compute(
+        name = name,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_subsetCohorts_filter_"
+      ) |>
+      omopgenerics::newCohortTable(
+        cohortSetRef = attr(cohort, "cohort_set") |>
+          dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
+        cohortAttritionRef = attr(cohort, "cohort_attrition") |>
+          dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
+        cohortCodelistRef = attr(cohort, "cohort_codelist") |>
+          dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
+        .softValidation = TRUE
+      )
   } else {
     cdm[[name]] <- cohort |>
       dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId) |>
-      dplyr::compute(name = name, temporary = FALSE,
-                     logPrefix = "CohortConstructor_subsetCohorts_filter_")
+      dplyr::compute(
+        name = name,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_subsetCohorts_filter_"
+      )
+
     cdm[[name]] <- cdm[[name]] |>
       omopgenerics::newCohortTable(
         cohortSetRef = attr(cohort, "cohort_set") |>
@@ -70,8 +95,6 @@ subsetCohorts <- function(cohort,
         .softValidation = TRUE
       )
   }
-
-
 
   useIndexes <- getOption("CohortConstructor.use_indexes")
   if (!isFALSE(useIndexes)) {
