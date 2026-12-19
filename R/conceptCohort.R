@@ -463,6 +463,7 @@ fulfillCohortReqs <- function(cdm, name, useRecordsBeforeObservation, type = "st
 
   cdm[[name]] <- cdm[[name]] |>
     dplyr::filter(
+      !is.na(.data$cohort_start_date),
       .data$cohort_start_date >= .data$observation_period_start_date,
       .data$cohort_start_date <= .data$observation_period_end_date
     ) |>
@@ -484,14 +485,6 @@ fulfillCohortReqs <- function(cdm, name, useRecordsBeforeObservation, type = "st
       logPrefix = "CohortConstructor_fulfillCohortReqs_useRecordsBeforeObservation_"
     ) |>
     omopgenerics::recordCohortAttrition(reason = "Record in observation")
-
-  cdm[[name]] <- cdm[[name]] |>
-    dplyr::filter(!is.na(.data$cohort_start_date)) |>
-    dplyr::compute(
-      temporary = FALSE, name = name,
-      logPrefix = "CohortConstructor_fulfillCohortReqs_filterStart_"
-    ) |>
-    omopgenerics::recordCohortAttrition(reason = "Not missing record date")
 
   if (type == "start_end") {
     cdm[[name]] <- cdm[[name]] |>

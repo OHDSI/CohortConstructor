@@ -124,17 +124,16 @@ test_that("mearurementCohorts works", {
     cdm$cohort |> attrition() |> dplyr::as_tibble(),
     dplyr::tibble(
       "cohort_definition_id" = 1L,
-      "number_records" = rep(2L, 4),
-      "number_subjects" = rep(2L, 4),
-      "reason_id" = 1:4L,
+      "number_records" = rep(2L, 3),
+      "number_subjects" = rep(2L, 3),
+      "reason_id" = 1:3L,
       "reason" = c(
         "Initial qualifying events",
         "Record in observation",
-        "Not missing record date",
         "Drop duplicate records"
       ),
-      "excluded_records" = c(0L, 0L, 0L, 0L),
-      "excluded_subjects" = c(0L, 0L, 0L, 0L),
+      "excluded_records" = c(0L, 0L, 0L),
+      "excluded_subjects" = c(0L, 0L, 0L),
     )
   )
   expect_true(settings(cdm$cohort)$cohort_name == "normal_blood_pressure")
@@ -241,18 +240,16 @@ test_that("mearurementCohorts works", {
   expect_identical(
     attrition(cdm$cohort7) |> dplyr::as_tibble(),
     dplyr::tibble(
-      "cohort_definition_id" = c(rep(1L, 4), rep(2L, 4)),
-      "number_records" = c(rep(2L, 4), rep(1L, 4)),
-      "number_subjects" = c(rep(1L, 4), rep(1L, 4)),
-      "reason_id" = rep(1:4L, 2),
+      "cohort_definition_id" = c(rep(1L, 3), rep(2L, 3)),
+      "number_records" = c(rep(2L, 3), rep(1L, 3)),
+      "number_subjects" = c(rep(1L, 3), rep(1L, 3)),
+      "reason_id" = rep(1:3L, 2),
       "reason" = c(
         "Initial qualifying events",
         "Record in observation",
-        "Not missing record date",
         "Drop duplicate records",
         "Initial qualifying events",
         "Record in observation",
-        "Not missing record date",
         "Drop duplicate records"
       ),
       "excluded_records" = 0L,
