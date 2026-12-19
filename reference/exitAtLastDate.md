@@ -11,6 +11,7 @@ exitAtLastDate(
   dateColumns,
   cohortId = NULL,
   returnReason = FALSE,
+  multipleReasons = FALSE,
   keepDateColumns = TRUE,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -40,6 +41,12 @@ exitAtLastDate(
   If TRUE it will return a column indicating which of the `dateColumns`
   was used.
 
+- multipleReasons:
+
+  If TRUE multiple reasons can be returned (reasons will appear in the
+  order of `dateColumns` separated by `; `), if FALSE only the first
+  reason based on the order of `dateColumns` will be returned.
+
 - keepDateColumns:
 
   If TRUE the returned cohort will keep columns in `dateColumns`.
@@ -68,7 +75,7 @@ The cohort table.
 library(CohortConstructor)
 library(PatientProfiles)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpbUKHTN/id_diu' already exists
+#> Warning: '/tmp/RtmpzoGlma/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>

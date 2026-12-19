@@ -68,6 +68,7 @@ column dates. The first date that occurs is chosen.</p>
 <span>  <span class="va">dateColumns</span>,</span>
 <span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  returnReason <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  multipleReasons <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  keepDateColumns <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span>,</span>
 <span>  .softValidation <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -97,6 +98,12 @@ rest will remain unchanged.</p></dd>
 <dt id="arg-returnreason">returnReason<a class="anchor" aria-label="anchor" href="#arg-returnreason"></a></dt>
 <dd><p>If TRUE it will return a column indicating which of the
 <code>dateColumns</code> was used.</p></dd>
+
+
+<dt id="arg-multiplereasons">multipleReasons<a class="anchor" aria-label="anchor" href="#arg-multiplereasons"></a></dt>
+<dd><p>If TRUE multiple reasons can be returned (reasons will
+appear in the order of <code>dateColumns</code> separated by <code>; </code>), if FALSE only the
+first reason based on the order of <code>dateColumns</code> will be returned.</p></dd>
 
 
 <dt id="arg-keepdatecolumns">keepDateColumns<a class="anchor" aria-label="anchor" href="#arg-keepdatecolumns"></a></dt>

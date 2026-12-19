@@ -11,6 +11,7 @@ entryAtFirstDate(
   dateColumns,
   cohortId = NULL,
   returnReason = FALSE,
+  multipleReasons = FALSE,
   keepDateColumns = TRUE,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -39,6 +40,12 @@ entryAtFirstDate(
 
   If TRUE it will return a column indicating which of the `dateColumns`
   was used.
+
+- multipleReasons:
+
+  If TRUE multiple reasons can be returned (reasons will appear in the
+  order of `dateColumns` separated by `; `), if FALSE only the first
+  reason based on the order of `dateColumns` will be returned.
 
 - keepDateColumns:
 

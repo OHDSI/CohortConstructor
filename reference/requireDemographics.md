@@ -74,7 +74,7 @@ demographic requirements
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpbUKHTN/id_boq' already exists
+#> Warning: '/tmp/RtmpzoGlma/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

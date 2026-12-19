@@ -14,6 +14,12 @@ Helper for consistent documentation of `dateColumns` and `returnReason`.
   If TRUE it will return a column indicating which of the `dateColumns`
   was used.
 
+- multipleReasons:
+
+  If TRUE multiple reasons can be returned (reasons will appear in the
+  order of `dateColumns` separated by `; `), if FALSE only the first
+  reason based on the order of `dateColumns` will be returned.
+
 - keepDateColumns:
 
   If TRUE the returned cohort will keep columns in `dateColumns`.
