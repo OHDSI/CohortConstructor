@@ -161,14 +161,14 @@ test_that("initial tests", {
     attrition(cohort) |> dplyr::as_tibble(),
     dplyr::tibble(
       "cohort_definition_id" = 1L,
-      "number_records" = c(5L, 5L, 5L, 4L),
+      "number_records" = c(5L, 5L, 4L),
       "number_subjects" = 2L,
-      "reason_id" = 1:4L,
+      "reason_id" = 1:3L,
       "reason" = c(
-        "Initial qualifying events", "Record in observation", "Not missing record date",
+        "Initial qualifying events", "Record in observation",
         "Merge overlapping records"
       ),
-      "excluded_records" = c(0L, 0L, 0L, 1L),
+      "excluded_records" = c(0L, 0L, 1L),
       "excluded_subjects" = 0L
     )
   )
@@ -245,7 +245,7 @@ test_that("initial tests", {
   )
   expect_equal(
     attrition(cohort)$reason,
-    c('Initial qualifying events', 'Record in observation', 'Not missing record date', 'Drop duplicate records')
+    c('Initial qualifying events', 'Record in observation', 'Drop duplicate records')
   )
   expect_warning(cohort <- conceptCohort(
     cdm = cdm,
@@ -622,7 +622,7 @@ test_that("overlap option", {
                               "2020-01-21",
                               "2020-01-21"))))
   expect_true(
-    attrition(cdm$cohort_1) |> dplyr::filter(reason_id == 4 & cohort_definition_id == 1) |> dplyr::pull(excluded_records) == 2
+    attrition(cdm$cohort_1) |> dplyr::filter(reason_id == 3 & cohort_definition_id == 1) |> dplyr::pull(excluded_records) == 2
   )
 
   expect_no_error(cdm$cohort_2 <- conceptCohort(cdm = cdm,
