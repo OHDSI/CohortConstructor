@@ -9,6 +9,7 @@ requireMinCohortCount(
   minCohortCount,
   cohortId = NULL,
   updateSettings = FALSE,
+  reason = "Fewer than minimum cohort count of {minCohortCount}",
   name = tableName(cohort)
 )
 }
@@ -27,6 +28,8 @@ rest will remain unchanged.}
 from all cohort table attributes (i.e., settings, attrition, counts, and
 codelist). If FALSE, these attributes will be retained but updated to reflect
 that the affected cohorts have been suppressed.}
+
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{minCohortCount}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }

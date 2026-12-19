@@ -8,6 +8,8 @@
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
 #' @param entryRange Range for entries to include.
+#' @param reason Character string or glue expression used in the attrition
+#' table. Glue expressions can contain `{minEntry}` and `{maxEntry}`.
 #'
 #' @return A cohort table in a cdm reference.
 #' @export
@@ -22,6 +24,7 @@
 requireIsEntry <- function(cohort,
                            entryRange,
                            cohortId = NULL,
+                           reason = "Restricted to entries between {minEntry} and {maxEntry}",
                            name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
@@ -52,6 +55,7 @@ requireIsEntry <- function(cohort,
     minEntry <- entryRange[1]
     maxEntry <- entryRange[2]
   }
+  reason <- validateReason(reason = reason, len = 1, minEntry = minEntry, maxEntry = maxEntry)
 
   if (minEntry == 1 && maxEntry == Inf) {
     cohort <- cohort |>
@@ -59,7 +63,7 @@ requireIsEntry <- function(cohort,
                      logPrefix = "CohortConstructor_requireIsEntry_restrict_") |>
       omopgenerics::newCohortTable(.softValidation = TRUE) |>
       omopgenerics::recordCohortAttrition(
-        "Restricted to entries between {minEntry} and {maxEntry}",
+        reason,
         cohortId = cohortId
       )
     useIndexes <- getOption("CohortConstructor.use_indexes")
@@ -104,7 +108,7 @@ requireIsEntry <- function(cohort,
                    logPrefix = "CohortConstructor_requireIsEntry_select_") |>
     omopgenerics::newCohortTable(.softValidation = TRUE) |>
     omopgenerics::recordCohortAttrition(
-      "Restricted to entries between {minEntry} and {maxEntry}",
+      reason,
       cohortId = cohortId
     )
 
@@ -129,6 +133,7 @@ requireIsEntry <- function(cohort,
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
+#' @inheritParams simpleReasonDoc
 #' @inheritParams nameDoc
 #'
 #' @return A cohort table in a cdm reference.
@@ -142,12 +147,14 @@ requireIsEntry <- function(cohort,
 #' }
 requireIsFirstEntry <- function(cohort,
                                 cohortId = NULL,
+                                reason = "Restricted to first entry",
                                 name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
+  reason <- validateReason(reason = reason, len = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -179,8 +186,7 @@ requireIsFirstEntry <- function(cohort,
       logPrefix = "CohortConstructor_requireIsFirstEntry_min_"
     ) |>
     omopgenerics::newCohortTable(.softValidation = TRUE) |>
-    omopgenerics::recordCohortAttrition("Restricted to first entry",
-                                        cohortId = cohortId)
+    omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
   useIndexes <- getOption("CohortConstructor.use_indexes")
   if (!isFALSE(useIndexes)) {
@@ -201,6 +207,7 @@ requireIsFirstEntry <- function(cohort,
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
+#' @inheritParams simpleReasonDoc
 #' @inheritParams nameDoc
 #'
 #' @return A cohort table in a cdm reference.
@@ -215,12 +222,14 @@ requireIsFirstEntry <- function(cohort,
 #'
 requireIsLastEntry <- function(cohort,
                                cohortId = NULL,
+                               reason = "Restricted to last entry",
                                name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
+  reason <- validateReason(reason = reason, len = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -252,7 +261,7 @@ requireIsLastEntry <- function(cohort,
       logPrefix = "CohortConstructor_requireIsLastEntry_max_"
     ) |>
     omopgenerics::newCohortTable(.softValidation = TRUE) |>
-    omopgenerics::recordCohortAttrition("Restricted to last entry", cohortId = cohortId)
+    omopgenerics::recordCohortAttrition(reason, cohortId = cohortId)
 
   useIndexes <- getOption("CohortConstructor.use_indexes")
   if (!isFALSE(useIndexes)) {

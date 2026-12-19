@@ -4,7 +4,13 @@
 \alias{trimDuration}
 \title{Trim cohort dates to be within a certain interval of days}
 \usage{
-trimDuration(cohort, daysInCohort, cohortId = NULL, name = tableName(cohort))
+trimDuration(
+  cohort,
+  daysInCohort,
+  cohortId = NULL,
+  reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry",
+  name = tableName(cohort)
+)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
@@ -18,6 +24,8 @@ to 1 if keeping cohort start to the same as current cohort start.}
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
+
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{daysInCohort}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }

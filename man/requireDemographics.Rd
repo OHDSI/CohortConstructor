@@ -13,6 +13,10 @@ requireDemographics(
   minPriorObservation = 0,
   minFutureObservation = 0,
   atFirst = FALSE,
+  reason = c("Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
+    "Sex requirement: {sex}{atFirst}",
+    "Prior observation requirement: {minPriorObservation} days{atFirst}",
+    "Future observation requirement: {minFutureObservation} days{atFirst}"),
   name = tableName(cohort)
 )
 }
@@ -39,6 +43,11 @@ days in the database.}
 
 \item{atFirst}{If FALSE the requirement will be applied to all records, if
 TRUE, it will only be required for the first entry of each subject.}
+
+\item{reason}{A character vector with one reason for each requirement in
+age, sex, prior observation, and future observation order. Glue expressions
+can contain \code{{ageRange}}, \code{{sex}}, \code{{minPriorObservation}},
+\code{{minFutureObservation}}, and \code{{atFirst}}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
