@@ -63,7 +63,7 @@ The cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpzoGlma/id_diu' already exists
+#> Warning: '/tmp/Rtmp6XsKC2/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |> exitAtObservationEnd()
 #> Warning: The `name` argument was not provided.

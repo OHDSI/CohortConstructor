@@ -130,11 +130,11 @@ cohorts at once using CohortConstructor.</p>
 <span>  runCohortConstructorDefinition <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  runCohortConstructorDomain <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; cc_set_no_strata: 101.262 sec elapsed</span></span>
-<span><span class="co">#&gt; cc_set_strata: 1.148 sec elapsed</span></span>
+<span><span class="co">#&gt; cc_set_no_strata: 54.461 sec elapsed</span></span>
+<span><span class="co">#&gt; cc_set_strata: 0.608 sec elapsed</span></span>
 <span><span class="va">benchmark_results</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Rows: 257</span></span>
+<span><span class="co">#&gt; Rows: 237</span></span>
 <span><span class="co">#&gt; Columns: 13</span></span>
 <span><span class="co">#&gt; $ result_id        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> 1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>2<span style="color: #949494;">, </span>2<span style="color: #949494;">, </span>3<span style="color: #949494;">, </span>3<span style="color: #949494;">, </span>4<span style="color: #949494;">, </span>4<span style="color: #949494;">, </span>5<span style="color: #949494;">, </span>5<span style="color: #949494;">, </span>6<span style="color: #949494;">, </span>6<span style="color: #949494;">, </span>7<span style="color: #949494;">, </span>7<span style="color: #949494;">, </span>8<span style="color: #949494;">, </span>8<span style="color: #949494;">, </span>9<span style="color: #949494;">, </span>9<span style="color: #949494;">,</span>…</span></span>
 <span><span class="co">#&gt; $ cdm_name         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> "GiBleed"<span style="color: #949494;">, </span>"GiBleed"<span style="color: #949494;">, </span>"GiBleed"<span style="color: #949494;">, </span>"GiBleed"<span style="color: #949494;">, </span>"GiBleed"…</span></span>
@@ -174,23 +174,23 @@ provided by OHDSI, hosted on SQL Server.</p></li>
 <p>The table below presents the number of records in the OMOP tables
 used in the benchmark script for each of the participating
 databases.</p>
-<div id="hytahmvrgw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#hytahmvrgw table {
+<div id="wehpvufeek" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wehpvufeek table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hytahmvrgw thead, #hytahmvrgw tbody, #hytahmvrgw tfoot, #hytahmvrgw tr, #hytahmvrgw td, #hytahmvrgw th {
+#wehpvufeek thead, #wehpvufeek tbody, #wehpvufeek tfoot, #wehpvufeek tr, #wehpvufeek td, #wehpvufeek th {
   border-style: none;
 }
 
-#hytahmvrgw p {
+#wehpvufeek p {
   margin: 0;
   padding: 0;
 }
 
-#hytahmvrgw .gt_table {
+#wehpvufeek .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -216,12 +216,12 @@ databases.</p>
   border-left-color: #C8C8C8;
 }
 
-#hytahmvrgw .gt_caption {
+#wehpvufeek .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#hytahmvrgw .gt_title {
+#wehpvufeek .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -233,7 +233,7 @@ databases.</p>
   border-bottom-width: 0;
 }
 
-#hytahmvrgw .gt_subtitle {
+#wehpvufeek .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -245,7 +245,7 @@ databases.</p>
   border-top-width: 0;
 }
 
-#hytahmvrgw .gt_heading {
+#wehpvufeek .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -257,13 +257,13 @@ databases.</p>
   border-right-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_bottom_border {
+#wehpvufeek .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_col_headings {
+#wehpvufeek .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -278,7 +278,7 @@ databases.</p>
   border-right-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_col_heading {
+#wehpvufeek .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -298,7 +298,7 @@ databases.</p>
   overflow-x: hidden;
 }
 
-#hytahmvrgw .gt_column_spanner_outer {
+#wehpvufeek .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -310,15 +310,15 @@ databases.</p>
   padding-right: 4px;
 }
 
-#hytahmvrgw .gt_column_spanner_outer:first-child {
+#wehpvufeek .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#hytahmvrgw .gt_column_spanner_outer:last-child {
+#wehpvufeek .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#hytahmvrgw .gt_column_spanner {
+#wehpvufeek .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -330,11 +330,11 @@ databases.</p>
   width: 100%;
 }
 
-#hytahmvrgw .gt_spanner_row {
+#wehpvufeek .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#hytahmvrgw .gt_group_heading {
+#wehpvufeek .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -360,7 +360,7 @@ databases.</p>
   text-align: left;
 }
 
-#hytahmvrgw .gt_empty_group_heading {
+#wehpvufeek .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -375,15 +375,15 @@ databases.</p>
   vertical-align: middle;
 }
 
-#hytahmvrgw .gt_from_md > :first-child {
+#wehpvufeek .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#hytahmvrgw .gt_from_md > :last-child {
+#wehpvufeek .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#hytahmvrgw .gt_row {
+#wehpvufeek .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -402,7 +402,7 @@ databases.</p>
   overflow-x: hidden;
 }
 
-#hytahmvrgw .gt_stub {
+#wehpvufeek .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -415,7 +415,7 @@ databases.</p>
   padding-right: 5px;
 }
 
-#hytahmvrgw .gt_stub_row_group {
+#wehpvufeek .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -429,15 +429,15 @@ databases.</p>
   vertical-align: top;
 }
 
-#hytahmvrgw .gt_row_group_first td {
+#wehpvufeek .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#hytahmvrgw .gt_row_group_first th {
+#wehpvufeek .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#hytahmvrgw .gt_summary_row {
+#wehpvufeek .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -447,16 +447,16 @@ databases.</p>
   padding-right: 5px;
 }
 
-#hytahmvrgw .gt_first_summary_row {
+#wehpvufeek .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_first_summary_row.thick {
+#wehpvufeek .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#hytahmvrgw .gt_last_summary_row {
+#wehpvufeek .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -466,7 +466,7 @@ databases.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_grand_summary_row {
+#wehpvufeek .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -476,7 +476,7 @@ databases.</p>
   padding-right: 5px;
 }
 
-#hytahmvrgw .gt_first_grand_summary_row {
+#wehpvufeek .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -486,7 +486,7 @@ databases.</p>
   border-top-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_last_grand_summary_row_top {
+#wehpvufeek .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -496,11 +496,11 @@ databases.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_striped {
+#wehpvufeek .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#hytahmvrgw .gt_table_body {
+#wehpvufeek .gt_table_body {
   border-top-style: solid;
   border-top-width: 3px;
   border-top-color: #C8C8C8;
@@ -509,7 +509,7 @@ databases.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_footnotes {
+#wehpvufeek .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -523,7 +523,7 @@ databases.</p>
   border-right-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_footnote {
+#wehpvufeek .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -532,7 +532,7 @@ databases.</p>
   padding-right: 5px;
 }
 
-#hytahmvrgw .gt_sourcenotes {
+#wehpvufeek .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -546,7 +546,7 @@ databases.</p>
   border-right-color: #D3D3D3;
 }
 
-#hytahmvrgw .gt_sourcenote {
+#wehpvufeek .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -554,72 +554,72 @@ databases.</p>
   padding-right: 5px;
 }
 
-#hytahmvrgw .gt_left {
+#wehpvufeek .gt_left {
   text-align: left;
 }
 
-#hytahmvrgw .gt_center {
+#wehpvufeek .gt_center {
   text-align: center;
 }
 
-#hytahmvrgw .gt_right {
+#wehpvufeek .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#hytahmvrgw .gt_font_normal {
+#wehpvufeek .gt_font_normal {
   font-weight: normal;
 }
 
-#hytahmvrgw .gt_font_bold {
+#wehpvufeek .gt_font_bold {
   font-weight: bold;
 }
 
-#hytahmvrgw .gt_font_italic {
+#wehpvufeek .gt_font_italic {
   font-style: italic;
 }
 
-#hytahmvrgw .gt_super {
+#wehpvufeek .gt_super {
   font-size: 65%;
 }
 
-#hytahmvrgw .gt_footnote_marks {
+#wehpvufeek .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#hytahmvrgw .gt_asterisk {
+#wehpvufeek .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#hytahmvrgw .gt_indent_1 {
+#wehpvufeek .gt_indent_1 {
   text-indent: 5px;
 }
 
-#hytahmvrgw .gt_indent_2 {
+#wehpvufeek .gt_indent_2 {
   text-indent: 10px;
 }
 
-#hytahmvrgw .gt_indent_3 {
+#wehpvufeek .gt_indent_3 {
   text-indent: 15px;
 }
 
-#hytahmvrgw .gt_indent_4 {
+#wehpvufeek .gt_indent_4 {
   text-indent: 20px;
 }
 
-#hytahmvrgw .gt_indent_5 {
+#wehpvufeek .gt_indent_5 {
   text-indent: 25px;
 }
 
-#hytahmvrgw .katex-display {
+#wehpvufeek .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#hytahmvrgw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#wehpvufeek div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -746,23 +746,23 @@ GitHub repository</a> with the benchmark code.</p>
 </h3>
 <p>The following table displays the number of records and subjects for
 each cohort across the participating databases:</p>
-<div id="uvwxkdsreo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#uvwxkdsreo table {
+<div id="pmjgfdyfgz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pmjgfdyfgz table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#uvwxkdsreo thead, #uvwxkdsreo tbody, #uvwxkdsreo tfoot, #uvwxkdsreo tr, #uvwxkdsreo td, #uvwxkdsreo th {
+#pmjgfdyfgz thead, #pmjgfdyfgz tbody, #pmjgfdyfgz tfoot, #pmjgfdyfgz tr, #pmjgfdyfgz td, #pmjgfdyfgz th {
   border-style: none;
 }
 
-#uvwxkdsreo p {
+#pmjgfdyfgz p {
   margin: 0;
   padding: 0;
 }
 
-#uvwxkdsreo .gt_table {
+#pmjgfdyfgz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -788,12 +788,12 @@ each cohort across the participating databases:</p>
   border-left-color: #C8C8C8;
 }
 
-#uvwxkdsreo .gt_caption {
+#pmjgfdyfgz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#uvwxkdsreo .gt_title {
+#pmjgfdyfgz .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -805,7 +805,7 @@ each cohort across the participating databases:</p>
   border-bottom-width: 0;
 }
 
-#uvwxkdsreo .gt_subtitle {
+#pmjgfdyfgz .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -817,7 +817,7 @@ each cohort across the participating databases:</p>
   border-top-width: 0;
 }
 
-#uvwxkdsreo .gt_heading {
+#pmjgfdyfgz .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -829,13 +829,13 @@ each cohort across the participating databases:</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_bottom_border {
+#pmjgfdyfgz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_col_headings {
+#pmjgfdyfgz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -850,7 +850,7 @@ each cohort across the participating databases:</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_col_heading {
+#pmjgfdyfgz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -870,7 +870,7 @@ each cohort across the participating databases:</p>
   overflow-x: hidden;
 }
 
-#uvwxkdsreo .gt_column_spanner_outer {
+#pmjgfdyfgz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -882,15 +882,15 @@ each cohort across the participating databases:</p>
   padding-right: 4px;
 }
 
-#uvwxkdsreo .gt_column_spanner_outer:first-child {
+#pmjgfdyfgz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#uvwxkdsreo .gt_column_spanner_outer:last-child {
+#pmjgfdyfgz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#uvwxkdsreo .gt_column_spanner {
+#pmjgfdyfgz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -902,11 +902,11 @@ each cohort across the participating databases:</p>
   width: 100%;
 }
 
-#uvwxkdsreo .gt_spanner_row {
+#pmjgfdyfgz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#uvwxkdsreo .gt_group_heading {
+#pmjgfdyfgz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -932,7 +932,7 @@ each cohort across the participating databases:</p>
   text-align: left;
 }
 
-#uvwxkdsreo .gt_empty_group_heading {
+#pmjgfdyfgz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -947,15 +947,15 @@ each cohort across the participating databases:</p>
   vertical-align: middle;
 }
 
-#uvwxkdsreo .gt_from_md > :first-child {
+#pmjgfdyfgz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#uvwxkdsreo .gt_from_md > :last-child {
+#pmjgfdyfgz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#uvwxkdsreo .gt_row {
+#pmjgfdyfgz .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -974,7 +974,7 @@ each cohort across the participating databases:</p>
   overflow-x: hidden;
 }
 
-#uvwxkdsreo .gt_stub {
+#pmjgfdyfgz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -987,7 +987,7 @@ each cohort across the participating databases:</p>
   padding-right: 5px;
 }
 
-#uvwxkdsreo .gt_stub_row_group {
+#pmjgfdyfgz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1001,15 +1001,15 @@ each cohort across the participating databases:</p>
   vertical-align: top;
 }
 
-#uvwxkdsreo .gt_row_group_first td {
+#pmjgfdyfgz .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#uvwxkdsreo .gt_row_group_first th {
+#pmjgfdyfgz .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#uvwxkdsreo .gt_summary_row {
+#pmjgfdyfgz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1019,16 +1019,16 @@ each cohort across the participating databases:</p>
   padding-right: 5px;
 }
 
-#uvwxkdsreo .gt_first_summary_row {
+#pmjgfdyfgz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_first_summary_row.thick {
+#pmjgfdyfgz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#uvwxkdsreo .gt_last_summary_row {
+#pmjgfdyfgz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1038,7 +1038,7 @@ each cohort across the participating databases:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_grand_summary_row {
+#pmjgfdyfgz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1048,7 +1048,7 @@ each cohort across the participating databases:</p>
   padding-right: 5px;
 }
 
-#uvwxkdsreo .gt_first_grand_summary_row {
+#pmjgfdyfgz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1058,7 +1058,7 @@ each cohort across the participating databases:</p>
   border-top-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_last_grand_summary_row_top {
+#pmjgfdyfgz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1068,11 +1068,11 @@ each cohort across the participating databases:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_striped {
+#pmjgfdyfgz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#uvwxkdsreo .gt_table_body {
+#pmjgfdyfgz .gt_table_body {
   border-top-style: solid;
   border-top-width: 3px;
   border-top-color: #C8C8C8;
@@ -1081,7 +1081,7 @@ each cohort across the participating databases:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_footnotes {
+#pmjgfdyfgz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1095,7 +1095,7 @@ each cohort across the participating databases:</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_footnote {
+#pmjgfdyfgz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1104,7 +1104,7 @@ each cohort across the participating databases:</p>
   padding-right: 5px;
 }
 
-#uvwxkdsreo .gt_sourcenotes {
+#pmjgfdyfgz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1118,7 +1118,7 @@ each cohort across the participating databases:</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwxkdsreo .gt_sourcenote {
+#pmjgfdyfgz .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1126,72 +1126,72 @@ each cohort across the participating databases:</p>
   padding-right: 5px;
 }
 
-#uvwxkdsreo .gt_left {
+#pmjgfdyfgz .gt_left {
   text-align: left;
 }
 
-#uvwxkdsreo .gt_center {
+#pmjgfdyfgz .gt_center {
   text-align: center;
 }
 
-#uvwxkdsreo .gt_right {
+#pmjgfdyfgz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#uvwxkdsreo .gt_font_normal {
+#pmjgfdyfgz .gt_font_normal {
   font-weight: normal;
 }
 
-#uvwxkdsreo .gt_font_bold {
+#pmjgfdyfgz .gt_font_bold {
   font-weight: bold;
 }
 
-#uvwxkdsreo .gt_font_italic {
+#pmjgfdyfgz .gt_font_italic {
   font-style: italic;
 }
 
-#uvwxkdsreo .gt_super {
+#pmjgfdyfgz .gt_super {
   font-size: 65%;
 }
 
-#uvwxkdsreo .gt_footnote_marks {
+#pmjgfdyfgz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#uvwxkdsreo .gt_asterisk {
+#pmjgfdyfgz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#uvwxkdsreo .gt_indent_1 {
+#pmjgfdyfgz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#uvwxkdsreo .gt_indent_2 {
+#pmjgfdyfgz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#uvwxkdsreo .gt_indent_3 {
+#pmjgfdyfgz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#uvwxkdsreo .gt_indent_4 {
+#pmjgfdyfgz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#uvwxkdsreo .gt_indent_5 {
+#pmjgfdyfgz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#uvwxkdsreo .katex-display {
+#pmjgfdyfgz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#uvwxkdsreo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#pmjgfdyfgz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2013,23 +2013,23 @@ separately.</p>
 <p>The table below depicts the total time it took to create the nine
 cohorts when using the <em>by domain</em> approach for
 CohortConstructor.</p>
-<div id="mgntgorgyq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mgntgorgyq table {
+<div id="koomgmjozu" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#koomgmjozu table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mgntgorgyq thead, #mgntgorgyq tbody, #mgntgorgyq tfoot, #mgntgorgyq tr, #mgntgorgyq td, #mgntgorgyq th {
+#koomgmjozu thead, #koomgmjozu tbody, #koomgmjozu tfoot, #koomgmjozu tr, #koomgmjozu td, #koomgmjozu th {
   border-style: none;
 }
 
-#mgntgorgyq p {
+#koomgmjozu p {
   margin: 0;
   padding: 0;
 }
 
-#mgntgorgyq .gt_table {
+#koomgmjozu .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2055,12 +2055,12 @@ CohortConstructor.</p>
   border-left-color: #C8C8C8;
 }
 
-#mgntgorgyq .gt_caption {
+#koomgmjozu .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mgntgorgyq .gt_title {
+#koomgmjozu .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2072,7 +2072,7 @@ CohortConstructor.</p>
   border-bottom-width: 0;
 }
 
-#mgntgorgyq .gt_subtitle {
+#koomgmjozu .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2084,7 +2084,7 @@ CohortConstructor.</p>
   border-top-width: 0;
 }
 
-#mgntgorgyq .gt_heading {
+#koomgmjozu .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2096,13 +2096,13 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_bottom_border {
+#koomgmjozu .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_col_headings {
+#koomgmjozu .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2117,7 +2117,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_col_heading {
+#koomgmjozu .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2137,7 +2137,7 @@ CohortConstructor.</p>
   overflow-x: hidden;
 }
 
-#mgntgorgyq .gt_column_spanner_outer {
+#koomgmjozu .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2149,15 +2149,15 @@ CohortConstructor.</p>
   padding-right: 4px;
 }
 
-#mgntgorgyq .gt_column_spanner_outer:first-child {
+#koomgmjozu .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mgntgorgyq .gt_column_spanner_outer:last-child {
+#koomgmjozu .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mgntgorgyq .gt_column_spanner {
+#koomgmjozu .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2169,11 +2169,11 @@ CohortConstructor.</p>
   width: 100%;
 }
 
-#mgntgorgyq .gt_spanner_row {
+#koomgmjozu .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mgntgorgyq .gt_group_heading {
+#koomgmjozu .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2199,7 +2199,7 @@ CohortConstructor.</p>
   text-align: left;
 }
 
-#mgntgorgyq .gt_empty_group_heading {
+#koomgmjozu .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2214,15 +2214,15 @@ CohortConstructor.</p>
   vertical-align: middle;
 }
 
-#mgntgorgyq .gt_from_md > :first-child {
+#koomgmjozu .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mgntgorgyq .gt_from_md > :last-child {
+#koomgmjozu .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mgntgorgyq .gt_row {
+#koomgmjozu .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2241,7 +2241,7 @@ CohortConstructor.</p>
   overflow-x: hidden;
 }
 
-#mgntgorgyq .gt_stub {
+#koomgmjozu .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2254,7 +2254,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#mgntgorgyq .gt_stub_row_group {
+#koomgmjozu .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2268,15 +2268,15 @@ CohortConstructor.</p>
   vertical-align: top;
 }
 
-#mgntgorgyq .gt_row_group_first td {
+#koomgmjozu .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mgntgorgyq .gt_row_group_first th {
+#koomgmjozu .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mgntgorgyq .gt_summary_row {
+#koomgmjozu .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2286,16 +2286,16 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#mgntgorgyq .gt_first_summary_row {
+#koomgmjozu .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_first_summary_row.thick {
+#koomgmjozu .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mgntgorgyq .gt_last_summary_row {
+#koomgmjozu .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2305,7 +2305,7 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_grand_summary_row {
+#koomgmjozu .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2315,7 +2315,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#mgntgorgyq .gt_first_grand_summary_row {
+#koomgmjozu .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2325,7 +2325,7 @@ CohortConstructor.</p>
   border-top-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_last_grand_summary_row_top {
+#koomgmjozu .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2335,11 +2335,11 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_striped {
+#koomgmjozu .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mgntgorgyq .gt_table_body {
+#koomgmjozu .gt_table_body {
   border-top-style: solid;
   border-top-width: 3px;
   border-top-color: #C8C8C8;
@@ -2348,7 +2348,7 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_footnotes {
+#koomgmjozu .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2362,7 +2362,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_footnote {
+#koomgmjozu .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2371,7 +2371,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#mgntgorgyq .gt_sourcenotes {
+#koomgmjozu .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2385,7 +2385,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#mgntgorgyq .gt_sourcenote {
+#koomgmjozu .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2393,72 +2393,72 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#mgntgorgyq .gt_left {
+#koomgmjozu .gt_left {
   text-align: left;
 }
 
-#mgntgorgyq .gt_center {
+#koomgmjozu .gt_center {
   text-align: center;
 }
 
-#mgntgorgyq .gt_right {
+#koomgmjozu .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mgntgorgyq .gt_font_normal {
+#koomgmjozu .gt_font_normal {
   font-weight: normal;
 }
 
-#mgntgorgyq .gt_font_bold {
+#koomgmjozu .gt_font_bold {
   font-weight: bold;
 }
 
-#mgntgorgyq .gt_font_italic {
+#koomgmjozu .gt_font_italic {
   font-style: italic;
 }
 
-#mgntgorgyq .gt_super {
+#koomgmjozu .gt_super {
   font-size: 65%;
 }
 
-#mgntgorgyq .gt_footnote_marks {
+#koomgmjozu .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mgntgorgyq .gt_asterisk {
+#koomgmjozu .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mgntgorgyq .gt_indent_1 {
+#koomgmjozu .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mgntgorgyq .gt_indent_2 {
+#koomgmjozu .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mgntgorgyq .gt_indent_3 {
+#koomgmjozu .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mgntgorgyq .gt_indent_4 {
+#koomgmjozu .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mgntgorgyq .gt_indent_5 {
+#koomgmjozu .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mgntgorgyq .katex-display {
+#koomgmjozu .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mgntgorgyq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#koomgmjozu div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2524,23 +2524,23 @@ while CohortConstructor allows stratifications to be generated from an
 overall cohort. The following table shows the time taken to create age
 and sex stratifications for the COVID-19 cohort with both CIRCE and
 CohortConstructor.</p>
-<div id="uvwqhyfnbn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#uvwqhyfnbn table {
+<div id="blozffpvdb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#blozffpvdb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#uvwqhyfnbn thead, #uvwqhyfnbn tbody, #uvwqhyfnbn tfoot, #uvwqhyfnbn tr, #uvwqhyfnbn td, #uvwqhyfnbn th {
+#blozffpvdb thead, #blozffpvdb tbody, #blozffpvdb tfoot, #blozffpvdb tr, #blozffpvdb td, #blozffpvdb th {
   border-style: none;
 }
 
-#uvwqhyfnbn p {
+#blozffpvdb p {
   margin: 0;
   padding: 0;
 }
 
-#uvwqhyfnbn .gt_table {
+#blozffpvdb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2566,12 +2566,12 @@ CohortConstructor.</p>
   border-left-color: #C8C8C8;
 }
 
-#uvwqhyfnbn .gt_caption {
+#blozffpvdb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#uvwqhyfnbn .gt_title {
+#blozffpvdb .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2583,7 +2583,7 @@ CohortConstructor.</p>
   border-bottom-width: 0;
 }
 
-#uvwqhyfnbn .gt_subtitle {
+#blozffpvdb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2595,7 +2595,7 @@ CohortConstructor.</p>
   border-top-width: 0;
 }
 
-#uvwqhyfnbn .gt_heading {
+#blozffpvdb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2607,13 +2607,13 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_bottom_border {
+#blozffpvdb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_col_headings {
+#blozffpvdb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2628,7 +2628,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_col_heading {
+#blozffpvdb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2648,7 +2648,7 @@ CohortConstructor.</p>
   overflow-x: hidden;
 }
 
-#uvwqhyfnbn .gt_column_spanner_outer {
+#blozffpvdb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2660,15 +2660,15 @@ CohortConstructor.</p>
   padding-right: 4px;
 }
 
-#uvwqhyfnbn .gt_column_spanner_outer:first-child {
+#blozffpvdb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#uvwqhyfnbn .gt_column_spanner_outer:last-child {
+#blozffpvdb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#uvwqhyfnbn .gt_column_spanner {
+#blozffpvdb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2680,11 +2680,11 @@ CohortConstructor.</p>
   width: 100%;
 }
 
-#uvwqhyfnbn .gt_spanner_row {
+#blozffpvdb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#uvwqhyfnbn .gt_group_heading {
+#blozffpvdb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2710,7 +2710,7 @@ CohortConstructor.</p>
   text-align: left;
 }
 
-#uvwqhyfnbn .gt_empty_group_heading {
+#blozffpvdb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2725,15 +2725,15 @@ CohortConstructor.</p>
   vertical-align: middle;
 }
 
-#uvwqhyfnbn .gt_from_md > :first-child {
+#blozffpvdb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#uvwqhyfnbn .gt_from_md > :last-child {
+#blozffpvdb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#uvwqhyfnbn .gt_row {
+#blozffpvdb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2752,7 +2752,7 @@ CohortConstructor.</p>
   overflow-x: hidden;
 }
 
-#uvwqhyfnbn .gt_stub {
+#blozffpvdb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2765,7 +2765,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#uvwqhyfnbn .gt_stub_row_group {
+#blozffpvdb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2779,15 +2779,15 @@ CohortConstructor.</p>
   vertical-align: top;
 }
 
-#uvwqhyfnbn .gt_row_group_first td {
+#blozffpvdb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#uvwqhyfnbn .gt_row_group_first th {
+#blozffpvdb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#uvwqhyfnbn .gt_summary_row {
+#blozffpvdb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2797,16 +2797,16 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#uvwqhyfnbn .gt_first_summary_row {
+#blozffpvdb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_first_summary_row.thick {
+#blozffpvdb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#uvwqhyfnbn .gt_last_summary_row {
+#blozffpvdb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2816,7 +2816,7 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_grand_summary_row {
+#blozffpvdb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2826,7 +2826,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#uvwqhyfnbn .gt_first_grand_summary_row {
+#blozffpvdb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2836,7 +2836,7 @@ CohortConstructor.</p>
   border-top-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_last_grand_summary_row_top {
+#blozffpvdb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2846,11 +2846,11 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_striped {
+#blozffpvdb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#uvwqhyfnbn .gt_table_body {
+#blozffpvdb .gt_table_body {
   border-top-style: solid;
   border-top-width: 3px;
   border-top-color: #C8C8C8;
@@ -2859,7 +2859,7 @@ CohortConstructor.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_footnotes {
+#blozffpvdb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2873,7 +2873,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_footnote {
+#blozffpvdb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2882,7 +2882,7 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#uvwqhyfnbn .gt_sourcenotes {
+#blozffpvdb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2896,7 +2896,7 @@ CohortConstructor.</p>
   border-right-color: #D3D3D3;
 }
 
-#uvwqhyfnbn .gt_sourcenote {
+#blozffpvdb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2904,72 +2904,72 @@ CohortConstructor.</p>
   padding-right: 5px;
 }
 
-#uvwqhyfnbn .gt_left {
+#blozffpvdb .gt_left {
   text-align: left;
 }
 
-#uvwqhyfnbn .gt_center {
+#blozffpvdb .gt_center {
   text-align: center;
 }
 
-#uvwqhyfnbn .gt_right {
+#blozffpvdb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#uvwqhyfnbn .gt_font_normal {
+#blozffpvdb .gt_font_normal {
   font-weight: normal;
 }
 
-#uvwqhyfnbn .gt_font_bold {
+#blozffpvdb .gt_font_bold {
   font-weight: bold;
 }
 
-#uvwqhyfnbn .gt_font_italic {
+#blozffpvdb .gt_font_italic {
   font-style: italic;
 }
 
-#uvwqhyfnbn .gt_super {
+#blozffpvdb .gt_super {
   font-size: 65%;
 }
 
-#uvwqhyfnbn .gt_footnote_marks {
+#blozffpvdb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#uvwqhyfnbn .gt_asterisk {
+#blozffpvdb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#uvwqhyfnbn .gt_indent_1 {
+#blozffpvdb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#uvwqhyfnbn .gt_indent_2 {
+#blozffpvdb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#uvwqhyfnbn .gt_indent_3 {
+#blozffpvdb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#uvwqhyfnbn .gt_indent_4 {
+#blozffpvdb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#uvwqhyfnbn .gt_indent_5 {
+#blozffpvdb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#uvwqhyfnbn .katex-display {
+#blozffpvdb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#uvwqhyfnbn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#blozffpvdb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>

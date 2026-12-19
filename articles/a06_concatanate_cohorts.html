@@ -125,21 +125,21 @@ individual.</p>
 <code class="sourceCode R"><span><span class="va">cdm</span><span class="op">$</span><span class="va">medications</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">subject_id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A query:  ?? x 4</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp5Cmpkd/file24e82a0d958.duckdb]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpTCBRKG/file238d7c4d72f5.duckdb]</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id subject_id cohort_start_date cohort_end_date</span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1          1 1976-10-20        1976-11-03     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1          1 1980-03-15        1980-03-29     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1          1 1982-09-11        1982-10-02     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    1          1 1971-01-04        1971-01-18</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1          1 1971-01-04        1971-01-18     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1          1 1976-10-20        1976-11-03     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1          1 1980-03-15        1980-03-29     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    1          1 1982-09-11        1982-10-02</span></span>
 <span><span class="va">cdm</span><span class="op">$</span><span class="va">medications_collapsed</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">subject_id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A query:  ?? x 4</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp5Cmpkd/file24e82a0d958.duckdb]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpTCBRKG/file238d7c4d72f5.duckdb]</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id subject_id cohort_start_date cohort_end_date</span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1          1 1976-10-20        1976-11-03     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1          1 1980-03-15        1982-10-02     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1          1 1980-03-15        1982-10-02     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1          1 1976-10-20        1976-11-03     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1          1 1971-01-04        1971-01-18</span></span></code></pre></div>
 <p>Subject 1 initially had 4 records between 1971 and 1982. After
 specifying that records within three years of each other are to be
@@ -150,23 +150,23 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_attrition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://darwin-eu.github.io/CohortCharacteristics/reference/summariseCohortAttrition.html" class="external-link">summariseCohortAttrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">medications_collapsed</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/CohortCharacteristics/reference/tableCohortAttrition.html" class="external-link">tableCohortAttrition</a></span><span class="op">(</span><span class="va">summary_attrition</span><span class="op">)</span></span></code></pre></div>
-<div id="hovfkigglr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#hovfkigglr table {
+<div id="ehmulxtlvm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ehmulxtlvm table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hovfkigglr thead, #hovfkigglr tbody, #hovfkigglr tfoot, #hovfkigglr tr, #hovfkigglr td, #hovfkigglr th {
+#ehmulxtlvm thead, #ehmulxtlvm tbody, #ehmulxtlvm tfoot, #ehmulxtlvm tr, #ehmulxtlvm td, #ehmulxtlvm th {
   border-style: none;
 }
 
-#hovfkigglr p {
+#ehmulxtlvm p {
   margin: 0;
   padding: 0;
 }
 
-#hovfkigglr .gt_table {
+#ehmulxtlvm .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -192,12 +192,12 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-left-color: #D9D9D9;
 }
 
-#hovfkigglr .gt_caption {
+#ehmulxtlvm .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#hovfkigglr .gt_title {
+#ehmulxtlvm .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -209,7 +209,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-bottom-width: 0;
 }
 
-#hovfkigglr .gt_subtitle {
+#ehmulxtlvm .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -221,7 +221,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-top-width: 0;
 }
 
-#hovfkigglr .gt_heading {
+#ehmulxtlvm .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -233,13 +233,13 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-right-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_bottom_border {
+#ehmulxtlvm .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_col_headings {
+#ehmulxtlvm .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -254,7 +254,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-right-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_col_heading {
+#ehmulxtlvm .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -274,7 +274,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   overflow-x: hidden;
 }
 
-#hovfkigglr .gt_column_spanner_outer {
+#ehmulxtlvm .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -286,15 +286,15 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 4px;
 }
 
-#hovfkigglr .gt_column_spanner_outer:first-child {
+#ehmulxtlvm .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#hovfkigglr .gt_column_spanner_outer:last-child {
+#ehmulxtlvm .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#hovfkigglr .gt_column_spanner {
+#ehmulxtlvm .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -306,11 +306,11 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   width: 100%;
 }
 
-#hovfkigglr .gt_spanner_row {
+#ehmulxtlvm .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#hovfkigglr .gt_group_heading {
+#ehmulxtlvm .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -336,7 +336,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   text-align: left;
 }
 
-#hovfkigglr .gt_empty_group_heading {
+#ehmulxtlvm .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -351,15 +351,15 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   vertical-align: middle;
 }
 
-#hovfkigglr .gt_from_md > :first-child {
+#ehmulxtlvm .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#hovfkigglr .gt_from_md > :last-child {
+#ehmulxtlvm .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#hovfkigglr .gt_row {
+#ehmulxtlvm .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -378,7 +378,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   overflow-x: hidden;
 }
 
-#hovfkigglr .gt_stub {
+#ehmulxtlvm .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -391,7 +391,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 5px;
 }
 
-#hovfkigglr .gt_stub_row_group {
+#ehmulxtlvm .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -405,15 +405,15 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   vertical-align: top;
 }
 
-#hovfkigglr .gt_row_group_first td {
+#ehmulxtlvm .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#hovfkigglr .gt_row_group_first th {
+#ehmulxtlvm .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#hovfkigglr .gt_summary_row {
+#ehmulxtlvm .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -423,16 +423,16 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 5px;
 }
 
-#hovfkigglr .gt_first_summary_row {
+#ehmulxtlvm .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_first_summary_row.thick {
+#ehmulxtlvm .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#hovfkigglr .gt_last_summary_row {
+#ehmulxtlvm .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -442,7 +442,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_grand_summary_row {
+#ehmulxtlvm .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -452,7 +452,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 5px;
 }
 
-#hovfkigglr .gt_first_grand_summary_row {
+#ehmulxtlvm .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -462,7 +462,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-top-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_last_grand_summary_row_top {
+#ehmulxtlvm .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -472,11 +472,11 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_striped {
+#ehmulxtlvm .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#hovfkigglr .gt_table_body {
+#ehmulxtlvm .gt_table_body {
   border-top-style: solid;
   border-top-width: 3px;
   border-top-color: #D9D9D9;
@@ -485,7 +485,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_footnotes {
+#ehmulxtlvm .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -499,7 +499,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-right-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_footnote {
+#ehmulxtlvm .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -508,7 +508,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 5px;
 }
 
-#hovfkigglr .gt_sourcenotes {
+#ehmulxtlvm .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -522,7 +522,7 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   border-right-color: #D3D3D3;
 }
 
-#hovfkigglr .gt_sourcenote {
+#ehmulxtlvm .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -530,72 +530,72 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
   padding-right: 5px;
 }
 
-#hovfkigglr .gt_left {
+#ehmulxtlvm .gt_left {
   text-align: left;
 }
 
-#hovfkigglr .gt_center {
+#ehmulxtlvm .gt_center {
   text-align: center;
 }
 
-#hovfkigglr .gt_right {
+#ehmulxtlvm .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#hovfkigglr .gt_font_normal {
+#ehmulxtlvm .gt_font_normal {
   font-weight: normal;
 }
 
-#hovfkigglr .gt_font_bold {
+#ehmulxtlvm .gt_font_bold {
   font-weight: bold;
 }
 
-#hovfkigglr .gt_font_italic {
+#ehmulxtlvm .gt_font_italic {
   font-style: italic;
 }
 
-#hovfkigglr .gt_super {
+#ehmulxtlvm .gt_super {
   font-size: 65%;
 }
 
-#hovfkigglr .gt_footnote_marks {
+#ehmulxtlvm .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#hovfkigglr .gt_asterisk {
+#ehmulxtlvm .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#hovfkigglr .gt_indent_1 {
+#ehmulxtlvm .gt_indent_1 {
   text-indent: 5px;
 }
 
-#hovfkigglr .gt_indent_2 {
+#ehmulxtlvm .gt_indent_2 {
   text-indent: 10px;
 }
 
-#hovfkigglr .gt_indent_3 {
+#ehmulxtlvm .gt_indent_3 {
   text-indent: 15px;
 }
 
-#hovfkigglr .gt_indent_4 {
+#ehmulxtlvm .gt_indent_4 {
   text-indent: 20px;
 }
 
-#hovfkigglr .gt_indent_5 {
+#ehmulxtlvm .gt_indent_5 {
   text-indent: 25px;
 }
 
-#hovfkigglr .katex-display {
+#ehmulxtlvm .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#hovfkigglr div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ehmulxtlvm div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -627,13 +627,6 @@ are merged to create a new record from 1980-03-15 to 1982-10-02.</p>
 </tr>
 <tr>
 <td headers="GiBleed;-acetaminophen  Reason" class="gt_row gt_left" style="text-align: left; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">Record in observation</td>
-<td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]number_records" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">9,365</td>
-<td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]number_subjects" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">2,580</td>
-<td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]excluded_records" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">0</td>
-<td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]excluded_subjects" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; background-color: rgba(255,255,255,0); border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8;">0</td>
-</tr>
-<tr>
-<td headers="GiBleed;-acetaminophen  Reason" class="gt_row gt_left" style="text-align: left; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">Not missing record date</td>
 <td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]number_records" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">9,365</td>
 <td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]number_subjects" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">2,580</td>
 <td headers="GiBleed;-acetaminophen  [header_name]Variable-name-[header_level]excluded_records" class="gt_row gt_right" style="text-align: right; font-family: Arial; font-size: 10; border-left-width: 1px; border-left-style: solid; border-left-color: #c8c8c8; border-right-width: 1px; border-right-style: solid; border-right-color: #c8c8c8; border-top-width: 1px; border-top-style: solid; border-top-color: #c8c8c8; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #c8c8c8; background-color: rgba(255,255,255,0);">0</td>

@@ -41,7 +41,7 @@ A cohort table with a death cohort in cdm
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpzoGlma/id_mds' already exists
+#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 # Generate a death cohort
@@ -76,14 +76,13 @@ death_cohort <- deathCohort(cdm, name = "death_cohort", subsetCohort = "my_cohor
 #> ℹ Applying cohort requirements.
 #> ✔ Cohort death_cohort created.
 death_cohort |> attrition()
-#> # A tibble: 5 × 7
+#> # A tibble: 4 × 7
 #>   cohort_definition_id number_records number_subjects reason_id reason          
 #>                  <int>          <int>           <int>     <int> <chr>           
 #> 1                    1             10              10         1 Initial qualify…
 #> 2                    1             10              10         2 Record in obser…
-#> 3                    1             10              10         3 Not missing rec…
-#> 4                    1              0               0         4 In subset cohor…
-#> 5                    1              0               0         5 First death rec…
+#> 3                    1              0               0         3 In subset cohor…
+#> 4                    1              0               0         4 First death rec…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 # }
 ```

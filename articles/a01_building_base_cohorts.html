@@ -155,29 +155,24 @@ these will be their drug exposure end date).</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    4            182             182</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">drugs</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 7</span></span></span>
 <span><span class="co">#&gt;    cohort_definition_id number_records number_subjects reason_id reason         </span></span>
 <span><span class="co">#&gt;                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>                    1            137             137         1 Initial qualif…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>                    1            137             137         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    1            137             137         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    2          <span style="text-decoration: underline;">13</span>908            <span style="text-decoration: underline;">2</span>679         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3            850             850         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    3            830             830         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    3            830             830         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    3            830             830         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    4            182             182         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    4            182             182         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    4            182             182         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>                    4            182             182         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         4 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2          <span style="text-decoration: underline;">13</span>908            <span style="text-decoration: underline;">2</span>679         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    3            850             850         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    3            830             830         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3            830             830         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    4            182             182         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    4            182             182         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    4            182             182         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         3 Merge overlapp…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>This creates a cohort where individuals are defined by their exposure
 to the specified drugs, and their cohort duration is determined by the
@@ -215,13 +210,12 @@ warfarin).</p>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1            533             130</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">bronchitis</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects reason_id reason          </span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1            533             130         1 Initial qualify…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1            533             130         2 Record in obser…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1            533             130         3 Not missing rec…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    1            533             130         4 Drop duplicate …</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1            533             130         3 Drop duplicate …</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>When some records in the cohort overlap, the cohort start date will
 be set to the earliest start date. If we set
@@ -235,29 +229,24 @@ latest end date of the overlapping records.</p>
 <span></span>
 <span><span class="va">cdm</span><span class="op">$</span><span class="va">drugs_merge</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 7</span></span></span>
 <span><span class="co">#&gt;    cohort_definition_id number_records number_subjects reason_id reason         </span></span>
 <span><span class="co">#&gt;                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>                    1            137             137         1 Initial qualif…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>                    1            137             137         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    1            137             137         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    2          <span style="text-decoration: underline;">13</span>908            <span style="text-decoration: underline;">2</span>679         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3            850             850         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    3            830             830         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    3            830             830         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    3            830             830         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    4            182             182         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    4            182             182         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    4            182             182         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>                    4            182             182         4 Merge overlapp…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         4 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2          <span style="text-decoration: underline;">13</span>908            <span style="text-decoration: underline;">2</span>679         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    3            850             850         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    3            830             830         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3            830             830         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    4            182             182         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    4            182             182         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    4            182             182         3 Merge overlapp…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         3 Merge overlapp…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>Alternatively, if we set <code>overlap = "extend"</code>, the cohort
 end date will be extended by summing the durations of each overlapping
@@ -271,20 +260,29 @@ record, as depicted in the image below.</p>
 <span></span>
 <span><span class="va">cdm</span><span class="op">$</span><span class="va">drugs_extend</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 × 7</span></span></span>
 <span><span class="co">#&gt;    cohort_definition_id number_records number_subjects reason_id reason         </span></span>
 <span><span class="co">#&gt;                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>                    1            137             137         1 Initial qualif…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>                    1            137             137         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    1            137             137         4 Add overlappin…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    1            137             137         5 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    1            137             137         6 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         3 Not missing re…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    2          <span style="text-decoration: underline;">13</span>905            <span style="text-decoration: underline;">2</span>679         4 Add overlappin…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1            137             137         3 Add overlappin…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    1            137             137         4 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2          <span style="text-decoration: underline;">14</span>205            <span style="text-decoration: underline;">2</span>679         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    2          <span style="text-decoration: underline;">13</span>905            <span style="text-decoration: underline;">2</span>679         3 Add overlappin…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    2          <span style="text-decoration: underline;">13</span>905            <span style="text-decoration: underline;">2</span>679         4 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3            850             850         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    3            830             830         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    3            830             830         3 Add overlappin…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    3            830             830         4 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    4            182             182         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    4            182             182         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    4            182             182         3 Add overlappin…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>                    4            182             182         4 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span>                    5           <span style="text-decoration: underline;">4</span>309            <span style="text-decoration: underline;">2</span>130         2 Record in obse…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         3 Add overlappin…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span>                    5           <span style="text-decoration: underline;">4</span>307            <span style="text-decoration: underline;">2</span>130         4 Record in obse…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>To create a cohort from a concept set and include records outside the
 observation period, we can set
@@ -309,9 +307,9 @@ can set <code>useSourceFields = TRUE</code>.</p>
 <span><span class="co">#&gt; Rows: ??</span></span>
 <span><span class="co">#&gt; Columns: 4</span></span>
 <span><span class="co">#&gt; $ cohort_definition_id <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> 1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1<span style="color: #949494;">, </span>1…</span></span>
-<span><span class="co">#&gt; $ subject_id           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> 245<span style="color: #949494;">, </span>605<span style="color: #949494;">, </span>782<span style="color: #949494;">, </span>1046<span style="color: #949494;">, </span>1229<span style="color: #949494;">, </span>1588<span style="color: #949494;">, </span>1641<span style="color: #949494;">, </span>1796<span style="color: #949494;">, </span>2412…</span></span>
-<span><span class="co">#&gt; $ cohort_start_date    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span> 1954-06-24<span style="color: #949494;">, </span>1995-02-21<span style="color: #949494;">, </span>1944-10-27<span style="color: #949494;">, </span>2012-10-15<span style="color: #949494;">, </span>…</span></span>
-<span><span class="co">#&gt; $ cohort_end_date      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span> 1954-06-24<span style="color: #949494;">, </span>1995-02-21<span style="color: #949494;">, </span>1944-10-27<span style="color: #949494;">, </span>2012-10-15<span style="color: #949494;">, </span>…</span></span></code></pre></div>
+<span><span class="co">#&gt; $ subject_id           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> 95<span style="color: #949494;">, </span>99<span style="color: #949494;">, </span>148<span style="color: #949494;">, </span>263<span style="color: #949494;">, </span>778<span style="color: #949494;">, </span>932<span style="color: #949494;">, </span>1079<span style="color: #949494;">, </span>1459<span style="color: #949494;">, </span>2026<span style="color: #949494;">, </span>243…</span></span>
+<span><span class="co">#&gt; $ cohort_start_date    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span> 1993-06-06<span style="color: #949494;">, </span>2000-01-03<span style="color: #949494;">, </span>2012-12-25<span style="color: #949494;">, </span>1991-03-28<span style="color: #949494;">, </span>…</span></span>
+<span><span class="co">#&gt; $ cohort_end_date      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span> 1993-06-06<span style="color: #949494;">, </span>2000-01-03<span style="color: #949494;">, </span>2012-12-25<span style="color: #949494;">, </span>1991-03-28<span style="color: #949494;">, </span>…</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="demographic-based-cohort-creation">Demographic based cohort creation<a class="anchor" aria-label="anchor" href="#demographic-based-cohort-creation"></a>
