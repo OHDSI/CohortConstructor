@@ -9,10 +9,6 @@
 #' @inheritParams nameDoc
 #' @inheritParams requireDemographicsDoc
 #' @inheritParams atFirstDoc
-#' @param reason A character vector with one reason for each requirement in
-#' age, sex, prior observation, and future observation order. Glue expressions
-#' can contain `{ageRange}`, `{sex}`, `{minPriorObservation}`,
-#' `{minFutureObservation}`, and `{atFirst}`.
 #'
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
@@ -37,12 +33,6 @@ requireDemographics <- function(cohort,
                                 minPriorObservation = 0,
                                 minFutureObservation = 0,
                                 atFirst = FALSE,
-                                reason = c(
-                                  "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
-                                  "Sex requirement: {sex}{atFirst}",
-                                  "Prior observation requirement: {minPriorObservation} days{atFirst}",
-                                  "Future observation requirement: {minFutureObservation} days{atFirst}"
-                                ),
                                 name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
@@ -59,7 +49,12 @@ requireDemographics <- function(cohort,
     reqPriorObservation = TRUE,
     reqFutureObservation = TRUE,
     atFirst = atFirst,
-    reason = reason
+    reason = c(
+      "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
+      "Sex requirement: {sex}{atFirst}",
+      "Prior observation requirement: {minPriorObservation} days{atFirst}",
+      "Future observation requirement: {minFutureObservation} days{atFirst}"
+    )
   )
 
   return(cohort)

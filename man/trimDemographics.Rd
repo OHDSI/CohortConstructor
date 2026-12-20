@@ -11,10 +11,6 @@ trimDemographics(
   sex = NULL,
   minPriorObservation = NULL,
   minFutureObservation = NULL,
-  reason = c("Non-missing sex", "Sex requirement: {sex}", "Non-missing year of birth",
-    "Age requirement: {minAge} to {maxAge}",
-    "Prior observation requirement: {minPriorObservation} days",
-    "Future observation requirement: {minFutureObservation} days"),
   name = tableName(cohort)
 )
 }
@@ -35,11 +31,6 @@ days in the database.}
 
 \item{minFutureObservation}{A minimum number of continuous future observation
 days in the database.}
-
-\item{reason}{Character vector with six reasons for non-missing sex, sex,
-non-missing year of birth, age, prior observation, and future observation,
-in that order. Glue expressions can contain \code{{sex}}, \code{{minAge}}, \code{{maxAge}},
-\code{{minPriorObservation}}, and \code{{minFutureObservation}}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }

@@ -6,10 +6,6 @@
 #'
 #' @inheritParams requireDemographics
 #' @inheritParams cohortIdModifyDoc
-#' @param reason Character vector with six reasons for non-missing sex, sex,
-#' non-missing year of birth, age, prior observation, and future observation,
-#' in that order. Glue expressions can contain `{sex}`, `{minAge}`, `{maxAge}`,
-#' `{minPriorObservation}`, and `{minFutureObservation}`.
 #'
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
@@ -30,14 +26,6 @@ trimDemographics <- function(cohort,
                              sex = NULL,
                              minPriorObservation = NULL,
                              minFutureObservation = NULL,
-                             reason = c(
-                               "Non-missing sex",
-                               "Sex requirement: {sex}",
-                               "Non-missing year of birth",
-                               "Age requirement: {minAge} to {maxAge}",
-                               "Prior observation requirement: {minPriorObservation} days",
-                               "Future observation requirement: {minFutureObservation} days"
-                             ),
                              name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
@@ -52,7 +40,15 @@ trimDemographics <- function(cohort,
     null = TRUE,
     length = NULL
   )
-  omopgenerics::assertCharacter(reason, length = 6)
+
+  reason = c(
+    "Non-missing sex",
+    "Sex requirement: {sex}",
+    "Non-missing year of birth",
+    "Age requirement: {minAge} to {maxAge}",
+    "Prior observation requirement: {minPriorObservation} days",
+    "Future observation requirement: {minFutureObservation} days"
+  )
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
