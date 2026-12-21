@@ -4,7 +4,13 @@
 \alias{requireIsEntry}
 \title{Restrict cohort to specific entry}
 \usage{
-requireIsEntry(cohort, entryRange, cohortId = NULL, name = tableName(cohort))
+requireIsEntry(
+  cohort,
+  entryRange,
+  cohortId = NULL,
+  reason = "Restricted to entries between {minEntry} and {maxEntry}",
+  name = tableName(cohort)
+)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
@@ -15,6 +21,9 @@ requireIsEntry(cohort, entryRange, cohortId = NULL, name = tableName(cohort))
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
+
+\item{reason}{Character string or glue expression used in the attrition
+table. Glue expressions can contain \code{{minEntry}} and \code{{maxEntry}}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
