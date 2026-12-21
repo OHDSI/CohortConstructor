@@ -11,6 +11,7 @@ requireMinCohortCount(
   minCohortCount,
   cohortId = NULL,
   updateSettings = FALSE,
+  reason = "Fewer than minimum cohort count of {minCohortCount}",
   name = tableName(cohort)
 )
 ```
@@ -39,6 +40,12 @@ requireMinCohortCount(
   FALSE, these attributes will be retained but updated to reflect that
   the affected cohorts have been suppressed.
 
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{minCohortCount}`. After gluing it must produce a length 1 character.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -53,7 +60,7 @@ Cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

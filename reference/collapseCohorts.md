@@ -10,6 +10,7 @@ collapseCohorts(
   cohort,
   cohortId = NULL,
   gap = 0,
+  reason = "Collapse cohort with a gap of {gap} days.",
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -32,6 +33,12 @@ collapseCohorts(
 
   Number of days between two subsequent cohort entries to be merged in a
   single cohort record.
+
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain: `{gap}`.
+  After gluing it must produce a length 1 character.
 
 - name:
 

@@ -12,6 +12,7 @@ requirePriorObservation(
   cohortId = NULL,
   indexDate = "cohort_start_date",
   atFirst = FALSE,
+  reason = "Prior observation requirement: {minPriorObservation} days{atFirst}",
   name = tableName(cohort)
 )
 ```
@@ -43,6 +44,13 @@ requirePriorObservation(
   If FALSE the requirement will be applied to all records, if TRUE, it
   will only be required for the first entry of each subject.
 
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{minPriorObservation}`, `{atFirst}`. After gluing it must produce a
+  length 1 character.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -58,7 +66,7 @@ observation requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requirePriorObservation(indexDate = "cohort_start_date",

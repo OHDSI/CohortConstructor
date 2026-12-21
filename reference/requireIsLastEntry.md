@@ -6,7 +6,12 @@ cohort entry per person.
 ## Usage
 
 ``` r
-requireIsLastEntry(cohort, cohortId = NULL, name = tableName(cohort))
+requireIsLastEntry(
+  cohort,
+  cohortId = NULL,
+  reason = "Restricted to last entry",
+  name = tableName(cohort)
+)
 ```
 
 ## Arguments
@@ -22,6 +27,10 @@ requireIsLastEntry(cohort, cohortId = NULL, name = tableName(cohort))
   specified cohorts will be modified, and the rest will remain
   unchanged.
 
+- reason:
+
+  A character vector to populate the reason in the attrition.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -36,7 +45,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsLastEntry(cdm$cohort1)
 #> Warning: The `name` argument was not provided.

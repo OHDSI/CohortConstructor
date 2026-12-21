@@ -12,6 +12,7 @@ requireAge(
   cohortId = NULL,
   indexDate = "cohort_start_date",
   atFirst = FALSE,
+  reason = "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
   name = tableName(cohort)
 )
 ```
@@ -43,6 +44,13 @@ requireAge(
   If FALSE the requirement will be applied to all records, if TRUE, it
   will only be required for the first entry of each subject.
 
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{ageRange}`, `{atFirst}`. After gluing it must produce a length 1
+  character.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -61,7 +69,7 @@ cdm <- mockCohortConstructor()
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireAge(indexDate = "cohort_start_date",
-             ageRange = list(c(18, 65)))
+             ageRange = c(18, 65))
 #> Warning: The `name` argument was not provided.
 #> ℹ The original "cohort1" table will be overwritten.
 #> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.

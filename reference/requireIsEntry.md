@@ -6,7 +6,13 @@ specified cohort entries per person.
 ## Usage
 
 ``` r
-requireIsEntry(cohort, entryRange, cohortId = NULL, name = tableName(cohort))
+requireIsEntry(
+  cohort,
+  entryRange,
+  cohortId = NULL,
+  reason = "Restricted to entries between {minEntry} and {maxEntry}",
+  name = tableName(cohort)
+)
 ```
 
 ## Arguments
@@ -26,6 +32,11 @@ requireIsEntry(cohort, entryRange, cohortId = NULL, name = tableName(cohort))
   specified cohorts will be modified, and the rest will remain
   unchanged.
 
+- reason:
+
+  Character string or glue expression used in the attrition table. Glue
+  expressions can contain `{minEntry}` and `{maxEntry}`.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -40,7 +51,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsEntry(cdm$cohort1, c(1, Inf))
 #> Warning: The `name` argument was not provided.

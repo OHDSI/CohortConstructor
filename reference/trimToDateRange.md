@@ -12,8 +12,10 @@ trimToDateRange(
   cohortId = NULL,
   startDate = "cohort_start_date",
   endDate = "cohort_end_date",
-  name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = FALSE,
+  reason = c("{startDate} trimmed >= {dateRange[1]}",
+    "{endDate} trimmed <= {dateRange[2]}"),
+  name = tableName(cohort)
 )
 ```
 
@@ -43,10 +45,6 @@ trimToDateRange(
 
   Variable with latest date.
 
-- name:
-
-  Name of the new cohort table created in the cdm object.
-
 - .softValidation:
 
   Whether to perform a soft validation of consistency. If set to FALSE
@@ -55,6 +53,17 @@ trimToDateRange(
   missing values in required columns, 3) a check that cohort duration is
   all within observation period, and 4) that there are no overlapping
   cohort entries
+
+- reason:
+
+  Character vector with one reason per supplied date bound, in
+  lower-then-upper order, or a glue expression producing one reason per
+  bound. Glue expressions can contain `{startDate}`, `{endDate}`, and
+  `{dateRange}`.
+
+- name:
+
+  Name of the new cohort table created in the cdm object.
 
 ## Value
 
@@ -68,7 +77,7 @@ dropped.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort1 |>

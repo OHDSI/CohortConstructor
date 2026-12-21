@@ -12,6 +12,7 @@ requireInDateRange(
   cohortId = NULL,
   indexDate = "cohort_start_date",
   atFirst = FALSE,
+  reason = "{indexDate} {temporality} {date}{atFirst}",
   name = tableName(cohort)
 )
 ```
@@ -43,6 +44,13 @@ requireInDateRange(
   If FALSE the requirement will be applied to all records, if TRUE, it
   will only be required for the first entry of each subject.
 
+- reason:
+
+  Character vector with one reason per supplied date bound, in
+  lower-then-upper order, or a glue expression producing that many
+  reasons. Unbounded dates do not require a reason. Glue expressions can
+  contain: `{indexDate}`, `{temporality}`, `{date}`, `{atFirst}`.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -58,7 +66,7 @@ dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_boq' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort1 |>

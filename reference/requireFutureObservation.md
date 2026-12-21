@@ -13,6 +13,7 @@ requireFutureObservation(
   cohortId = NULL,
   indexDate = "cohort_start_date",
   atFirst = FALSE,
+  reason = "Future observation requirement: {minFutureObservation} days{atFirst}",
   name = tableName(cohort)
 )
 ```
@@ -45,6 +46,13 @@ requireFutureObservation(
   If FALSE the requirement will be applied to all records, if TRUE, it
   will only be required for the first entry of each subject.
 
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{minFutureObservation}`, `{atFirst}`. After gluing it must produce a
+  length 1 character.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -60,7 +68,7 @@ observation requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_mds' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireFutureObservation(indexDate = "cohort_start_date",

@@ -69,6 +69,7 @@ satisfy the specified age criteria.</p>
 <span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  indexDate <span class="op">=</span> <span class="st">"cohort_start_date"</span>,</span>
 <span>  atFirst <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reason <span class="op">=</span> <span class="st">"Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}"</span>,</span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -102,6 +103,10 @@ demographics characteristics on which to restrict on.</p></dd>
 TRUE, it will only be required for the first entry of each subject.</p></dd>
 
 
+<dt id="arg-reason">reason<a class="anchor" aria-label="anchor" href="#arg-reason"></a></dt>
+<dd><p>Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: <code>{ageRange}</code>, <code>{atFirst}</code>. After gluing it must produce a length 1 character.</p></dd>
+
+
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
 <dd><p>Name of the new cohort table created in the cdm object.</p></dd>
 
@@ -120,7 +125,7 @@ age requirement</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">GiBleed</span> tables.</span>
 <span class="r-in"><span><span class="va">cdm</span><span class="op">$</span><span class="va">cohort1</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">requireAge</span><span class="op">(</span>indexDate <span class="op">=</span> <span class="st">"cohort_start_date"</span>,</span></span>
-<span class="r-in"><span>             ageRange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">65</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>             ageRange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">65</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The `name` argument was not provided.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The original <span style="color: #0000BB;">"cohort1"</span> table will be overwritten.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> To avoid this, set `name = '&lt;new_table_name&gt;'` in your function call.</span>

@@ -96,19 +96,19 @@ cdm$medications <- cdm$medications |>
   addSex()
 cdm$medications
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpo8Emtp/file249b6d2159aa.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp2KAkGG/file25ab4c19fdf8.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date sex   
 #>                   <int>      <int> <date>            <date>          <chr> 
-#>  1                    1          1 1971-01-04        1971-01-18      Male  
-#>  2                    1         78 1991-10-28        1991-11-04      Male  
-#>  3                    1        141 1987-03-16        1987-03-30      Female
-#>  4                    1        260 1979-02-22        1979-03-08      Male  
-#>  5                    1        334 1944-09-16        1944-09-23      Female
-#>  6                    1        352 1981-09-26        1981-10-10      Male  
-#>  7                    1        376 1973-05-26        1973-06-02      Female
-#>  8                    1        431 1989-05-04        1989-05-18      Female
-#>  9                    1        431 1992-05-11        1992-05-18      Female
-#> 10                    1        549 2014-08-31        2014-09-14      Female
+#>  1                    1          7 1985-05-16        1985-06-13      Female
+#>  2                    1         57 1982-07-09        1982-07-23      Male  
+#>  3                    1         80 1937-07-09        1937-07-16      Male  
+#>  4                    1         84 1996-11-08        1996-11-22      Female
+#>  5                    1         86 1965-11-10        1965-11-24      Male  
+#>  6                    1         86 1977-12-14        1977-12-28      Male  
+#>  7                    1        144 1980-10-21        1980-11-04      Female
+#>  8                    1        187 2001-04-15        2001-05-13      Male  
+#>  9                    1        222 1965-10-31        1965-11-07      Female
+#> 10                    1        248 1996-04-16        1996-04-23      Male  
 #> # ℹ more rows
 ```
 
@@ -263,15 +263,15 @@ records:
 cdm$medications |> 
   filter(subject_id == 4383)
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpo8Emtp/file249b6d2159aa.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp2KAkGG/file25ab4c19fdf8.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date sex  
 #>                  <int>      <int> <date>            <date>          <chr>
 #> 1                    1       4383 2000-03-12        2000-03-19      Male 
-#> 2                    1       4383 1990-12-20        1991-01-03      Male 
-#> 3                    1       4383 1992-07-18        1992-08-22      Male 
-#> 4                    1       4383 2004-05-21        2004-06-11      Male 
-#> 5                    1       4383 1971-02-06        1971-02-13      Male 
-#> 6                    1       4383 1990-10-13        1990-10-27      Male
+#> 2                    1       4383 1990-10-13        1990-10-27      Male 
+#> 3                    1       4383 1990-12-20        1991-01-03      Male 
+#> 4                    1       4383 1992-07-18        1992-08-22      Male 
+#> 5                    1       4383 2004-05-21        2004-06-11      Male 
+#> 6                    1       4383 1971-02-06        1971-02-13      Male
 ```
 
 From the 6 records only 3 are within our period of interest `1990-1993`,
@@ -287,11 +287,11 @@ to see 4 cohort contributions for this subject (2 in 1990, 1 in 1991 and
 cdm$medications_year |>
   filter(subject_id == 4383)
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpo8Emtp/file249b6d2159aa.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp2KAkGG/file25ab4c19fdf8.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date sex  
 #>                  <int>      <int> <date>            <date>          <chr>
-#> 1                    1       4383 1990-12-20        1990-12-31      Male 
-#> 2                    1       4383 1990-10-13        1990-10-27      Male 
+#> 1                    1       4383 1990-10-13        1990-10-27      Male 
+#> 2                    1       4383 1990-12-20        1990-12-31      Male 
 #> 3                    3       4383 1991-01-01        1991-01-03      Male 
 #> 4                    5       4383 1992-07-18        1992-08-22      Male
 ```

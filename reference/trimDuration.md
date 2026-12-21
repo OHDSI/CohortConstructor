@@ -6,7 +6,13 @@ those which include the specified amount of days
 ## Usage
 
 ``` r
-trimDuration(cohort, daysInCohort, cohortId = NULL, name = tableName(cohort))
+trimDuration(
+  cohort,
+  daysInCohort,
+  cohortId = NULL,
+  reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry",
+  name = tableName(cohort)
+)
 ```
 
 ## Arguments
@@ -29,6 +35,12 @@ trimDuration(cohort, daysInCohort, cohortId = NULL, name = tableName(cohort))
   specified cohorts will be modified, and the rest will remain
   unchanged.
 
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{daysInCohort}`. After gluing it must produce a length 1 character.
+
 - name:
 
   Name of the new cohort table created in the cdm object.
@@ -44,7 +56,7 @@ required duration dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6XsKC2/id_boq' already exists
+#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
