@@ -40,7 +40,9 @@ A cohort table
 }
 \description{
 \code{collapseCohorts()} concatenates cohort records, allowing for some number
-of days between one finishing and the next starting.
+of days between one finishing and the next starting. Records are only
+collapsed within the same \code{cohort_definition_id}, \code{subject_id}, and
+\code{observation_period_id}.
 }
 \examples{
 \donttest{

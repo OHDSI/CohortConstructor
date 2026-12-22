@@ -31,8 +31,9 @@ table. Glue expressions can contain \code{{minEntry}} and \code{{maxEntry}}.}
 A cohort table in a cdm reference.
 }
 \description{
-\code{requireIsEntry()} filters cohort records, keeping only a range a specified
-cohort entries per person.
+\code{requireIsEntry()} filters cohort records, keeping only a range of
+specified cohort entries per person and cohort, ordered by
+\code{cohort_start_date}.
 }
 \examples{
 \donttest{

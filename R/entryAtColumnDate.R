@@ -60,7 +60,7 @@ entryAtFirstDate <- function(cohort,
 #' Set cohort start date to the last of a set of column dates
 #'
 #' @description
-#' `entryAtLastDate()` resets cohort end date based on a set of specified
+#' `entryAtLastDate()` resets cohort start date based on a set of specified
 #' column dates. The last date is chosen.
 #'
 #' @inheritParams cohortDoc

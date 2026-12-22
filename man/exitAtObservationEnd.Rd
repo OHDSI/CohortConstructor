@@ -39,8 +39,13 @@ cohort entries}
 The cohort table.
 }
 \description{
-\code{exitAtObservationEnd()} resets cohort end date based on a set of specified
-column dates. The last date that occurs is chosen.
+\code{exitAtObservationEnd()} resets the cohort end date to the
+\code{observation_period_end_date}. When \code{persistAcrossObservationPeriods} is
+\code{FALSE}, exit is limited to the current observation period. When
+\code{persistAcrossObservationPeriods} is \code{TRUE}, entries also extend across
+subsequent observation periods, using each period's
+\code{observation_period_start_date} as the \code{cohort_start_date} for future
+periods. Overlapping entries are merged.
 
 This functions changes cohort end date to the end date of the observation
 period corresponding to the cohort entry. In the case were this generates

@@ -2,7 +2,9 @@
 #'
 #' @description
 #' `collapseCohorts()` concatenates cohort records, allowing for some number
-#' of days between one finishing and the next starting.
+#' of days between one finishing and the next starting. Records are only
+#' collapsed within the same `cohort_definition_id`, `subject_id`, and
+#' `observation_period_id`.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc

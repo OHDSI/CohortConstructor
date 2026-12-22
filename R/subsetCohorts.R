@@ -1,8 +1,9 @@
 #' Generate a cohort table keeping a subset of cohorts.
 #'
 #' @description
-#' `subsetCohorts()` filters an existing cohort table, keeping only the records
-#' from cohorts that are specified.
+#' `subsetCohorts()` filters an existing cohort table, keeping only the
+#' records from cohorts that are specified. If `negate` is `TRUE`, it instead
+#' excludes the specified cohorts and keeps all remaining ones.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc

@@ -1,8 +1,9 @@
 #' Create cohorts based on a arbitrary fields in the OMOP CDM
 #'
 #' @description
-#' `customCohort()` creates a cohort table from patient records
-#' from the clinical tables in the OMOP CDM using
+#' `customCohort()` creates a cohort table from patient records from the
+#' clinical tables in the OMOP CDM using user-specified values in a given
+#' `field`.
 #'
 #' @inheritParams cdmDoc
 #' @param table Name of OMOP tables to search for records of the concepts

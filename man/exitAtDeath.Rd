@@ -36,9 +36,10 @@ cohort entries}
 The cohort table.
 }
 \description{
-This functions changes cohort end date to subject's death date. In the case
-were this generates overlapping records in the cohort, those overlapping
-entries will be merged.
+This functions changes cohort end date to subject's death date. If no death
+is recorded, the original cohort end date is retained unless \code{requireDeath = TRUE}, in which case the record is excluded. In the case were this
+generates overlapping records in the cohort, those overlapping entries will
+be merged.
 }
 \examples{
 \donttest{

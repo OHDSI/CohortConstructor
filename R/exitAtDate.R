@@ -1,8 +1,13 @@
 #' Set cohort end date to end of observation
 #'
 #' @description
-#' `exitAtObservationEnd()` resets cohort end date based on a set of specified
-#' column dates. The last date that occurs is chosen.
+#' `exitAtObservationEnd()` resets the cohort end date to the
+#' `observation_period_end_date`. When `persistAcrossObservationPeriods` is
+#' `FALSE`, exit is limited to the current observation period. When
+#' `persistAcrossObservationPeriods` is `TRUE`, entries also extend across
+#' subsequent observation periods, using each period's
+#' `observation_period_start_date` as the `cohort_start_date` for future
+#' periods. Overlapping entries are merged.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
@@ -146,9 +151,11 @@ exitAtObservationEnd <- function(cohort,
 #' @return The cohort table.
 #'
 #' @description
-#' This functions changes cohort end date to subject's death date. In the case
-#' were this generates overlapping records in the cohort, those overlapping
-#' entries will be merged.
+#' This functions changes cohort end date to subject's death date. If no death
+#' is recorded, the original cohort end date is retained unless `requireDeath
+#' = TRUE`, in which case the record is excluded. In the case were this
+#' generates overlapping records in the cohort, those overlapping entries will
+#' be merged.
 #'
 #'
 #' @export

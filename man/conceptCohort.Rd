@@ -67,8 +67,8 @@ are included.}
 A cohort table
 }
 \description{
-\code{conceptCohort()} creates a cohort table from patient records
-from the clinical tables in the OMOP CDM.
+\code{conceptCohort()} creates a cohort table from patient records from the
+clinical tables in the OMOP CDM.
 
 The following tables are currently supported for creating concept
 cohorts:
@@ -90,9 +90,10 @@ satisfies the requirements of an OMOP CDM cohort table:
 \item Cohort entries will not overlap. Overlapping records will be
 combined based on the overlap argument.
 \item Cohort entries will not go out of observation. If a record starts
-outside of an observation period it will be silently ignored. If a
-record ends outside of an observation period it will be trimmed so
-as to end at the preceding observation period end date.
+outside of an observation period it will be silently ignored unless
+\code{useRecordsBeforeObservation} is \code{TRUE}. If a record ends outside
+of an observation period it will be trimmed so as to end at the
+preceding observation period end date.
 }
 }
 \examples{

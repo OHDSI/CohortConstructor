@@ -1,5 +1,16 @@
 #' Split cohorts based on time-windows
 #'
+#' @description
+#' `timeWindowCohorts()` creates new cohorts by restricting existing cohort
+#' records to one or more day-based time windows relative to each record's
+#' `cohort_start_date`. For each selected cohort in `cohortId` and each entry
+#' in `window`, `cohort_start_date` is shifted forward by the lower bound and
+#' `cohort_end_date` is set to the earlier of the shifted upper bound (or the
+#' original end date when the upper bound is infinite) and the original
+#' `cohort_end_date`. Records whose new start date falls after the original
+#' `cohort_end_date` are dropped and recorded in cohort attrition. New cohorts
+#' are named `<target_cohort_name>_<window_name>` and are bound with the
+#' original cohorts when `keepOriginalCohorts` is `TRUE`.
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc

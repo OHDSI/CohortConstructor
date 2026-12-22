@@ -1,8 +1,8 @@
 #' Create cohorts based on a concept set
 #'
 #' @description
-#' `conceptCohort()` creates a cohort table from patient records
-#' from the clinical tables in the OMOP CDM.
+#' `conceptCohort()` creates a cohort table from patient records from the
+#' clinical tables in the OMOP CDM.
 #'
 #' The following tables are currently supported for creating concept
 #' cohorts:
@@ -21,9 +21,10 @@
 #' * Cohort entries will not overlap. Overlapping records will be
 #' combined based on the overlap argument.
 #' * Cohort entries will not go out of observation. If a record starts
-#' outside of an observation period it will be silently ignored. If a
-#' record ends outside of an observation period it will be trimmed so
-#' as to end at the preceding observation period end date.
+#' outside of an observation period it will be silently ignored unless
+#' `useRecordsBeforeObservation` is `TRUE`. If a record ends outside
+#' of an observation period it will be trimmed so as to end at the
+#' preceding observation period end date.
 #'
 #' @inheritParams cdmDoc
 #' @inheritParams conceptSetDoc

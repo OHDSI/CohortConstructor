@@ -35,7 +35,16 @@ together with the new ones. If FALSE only the new cohort will be returned.}
 A cohort table
 }
 \description{
-Split cohorts based on time-windows
+\code{timeWindowCohorts()} creates new cohorts by restricting existing cohort
+records to one or more day-based time windows relative to each record's
+\code{cohort_start_date}. For each selected cohort in \code{cohortId} and each entry
+in \code{window}, \code{cohort_start_date} is shifted forward by the lower bound and
+\code{cohort_end_date} is set to the earlier of the shifted upper bound (or the
+original end date when the upper bound is infinite) and the original
+\code{cohort_end_date}. Records whose new start date falls after the original
+\code{cohort_end_date} are dropped and recorded in cohort attrition. New cohorts
+are named \verb{<target_cohort_name>_<window_name>} and are bound with the
+original cohorts when \code{keepOriginalCohorts} is \code{TRUE}.
 }
 \examples{
 \donttest{

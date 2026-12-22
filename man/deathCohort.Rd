@@ -23,7 +23,15 @@ are included.}
 A cohort table with a death cohort in cdm
 }
 \description{
-Create cohort based on the death table
+\code{deathCohort()} creates a cohort table named \code{name} in \code{cdm} from the
+\code{death} table, using \code{person_id} as \code{subject_id} and \code{death_date} for both
+\code{cohort_start_date} and \code{cohort_end_date}. The resulting cohort has
+\code{cohort_definition_id = 1} and \code{cohort_name = "death_cohort"}, and is
+restricted by standard cohort requirements via \code{fulfillCohortReqs()}
+(without using records before observation). If \code{subsetCohort} is supplied,
+records are inner-joined to subjects in that cohort table (and optionally
+filtered to \code{subsetCohortId}). Finally, only the earliest death record per
+\code{subject_id} is retained and attrition steps are recorded.
 }
 \examples{
 \donttest{

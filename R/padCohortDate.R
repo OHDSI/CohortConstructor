@@ -1,6 +1,16 @@
 
 #' Set cohort start or cohort end
 #'
+#' @description
+#' `padCohortDate()` adjusts a date column in a cohort table by adding a
+#' specified number of `days` relative to an `indexDate`. By default, it
+#' updates `cohort_start_date` based on `cohort_start_date`, though other
+#' columns such as `cohort_end_date` can be targeted via `cohortDate`. You can
+#' restrict the operation to specific cohorts using `cohortId`, control
+#' whether overlapping records are merged with `collapse`, and require full
+#' observation across the padded period with `requireFullContribution`. The
+#' result is written to the table specified by `name`, with optional relaxed
+#' validation controlled by `.softValidation`.
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc

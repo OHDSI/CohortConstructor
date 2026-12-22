@@ -1,5 +1,15 @@
 #' Create cohort based on the death table
 #'
+#' @description
+#' `deathCohort()` creates a cohort table named `name` in `cdm` from the
+#' `death` table, using `person_id` as `subject_id` and `death_date` for both
+#' `cohort_start_date` and `cohort_end_date`. The resulting cohort has
+#' `cohort_definition_id = 1` and `cohort_name = "death_cohort"`, and is
+#' restricted by standard cohort requirements via `fulfillCohortReqs()`
+#' (without using records before observation). If `subsetCohort` is supplied,
+#' records are inner-joined to subjects in that cohort table (and optionally
+#' filtered to `subsetCohortId`). Finally, only the earliest death record per
+#' `subject_id` is retained and attrition steps are recorded.
 #' @inheritParams cdmDoc
 #' @inheritParams nameDoc
 #' @param subsetCohort  A character refering to a cohort table containing

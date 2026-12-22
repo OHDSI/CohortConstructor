@@ -84,13 +84,14 @@ A cohort table.
 }
 \description{
 \code{measurementCohort()} creates cohorts based on patient records from the
-measurement or observation tables. It extends the function \code{conceptCohort()}
-by allowing users to specify measurement values associated with those records.
+measurement or observation tables. It extends the function
+\code{conceptCohort()} by allowing users to specify measurement values
+associated with those records.
 
 This function supports both concept-based and value-based filtering:
 \itemize{
 \item Either \code{valueAsConcept} or \code{valueAsNumber} must be provided.
-\item If one of them is specified (not NULL), only records that satisfy the other
+\item If one of them is specified (not NULL), only records that satisfy that
 filter will be included.
 \item If both are provided, records that meet \emph{either} filter will be included.
 }

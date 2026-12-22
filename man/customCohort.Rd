@@ -59,8 +59,9 @@ are included.}
 A cohort table
 }
 \description{
-\code{customCohort()} creates a cohort table from patient records
-from the clinical tables in the OMOP CDM using
+\code{customCohort()} creates a cohort table from patient records from the
+clinical tables in the OMOP CDM using user-specified values in a given
+\code{field}.
 }
 \examples{
 \donttest{

@@ -22,8 +22,9 @@ and the remaining cohorts kept.}
 Cohort table with only cohorts in cohortId.
 }
 \description{
-\code{subsetCohorts()} filters an existing cohort table, keeping only the records
-from cohorts that are specified.
+\code{subsetCohorts()} filters an existing cohort table, keeping only the
+records from cohorts that are specified. If \code{negate} is \code{TRUE}, it instead
+excludes the specified cohorts and keeps all remaining ones.
 }
 \examples{
 \donttest{

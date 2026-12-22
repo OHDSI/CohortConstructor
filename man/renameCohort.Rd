@@ -20,7 +20,11 @@ rest will remain unchanged.}
 A cohort_table object.
 }
 \description{
-Utility function to change the name of a cohort.
+\code{renameCohort()} updates the \code{cohort_name} attribute in a cohort table's
+settings for the specified cohorts. When \code{newCohortName} is a single string
+containing \code{{cohort_name}}, it replaces that placeholder with each existing
+cohort name across the table. The resulting \code{newCohortName} values must be
+unique, non-empty character strings matching the length of \code{cohortId}.
 }
 \examples{
 \donttest{

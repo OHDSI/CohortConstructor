@@ -52,7 +52,15 @@ cohort entries}
 Cohort table
 }
 \description{
-Set cohort start or cohort end
+\code{padCohortDate()} adjusts a date column in a cohort table by adding a
+specified number of \code{days} relative to an \code{indexDate}. By default, it
+updates \code{cohort_start_date} based on \code{cohort_start_date}, though other
+columns such as \code{cohort_end_date} can be targeted via \code{cohortDate}. You can
+restrict the operation to specific cohorts using \code{cohortId}, control
+whether overlapping records are merged with \code{collapse}, and require full
+observation across the padded period with \code{requireFullContribution}. The
+result is written to the table specified by \code{name}, with optional relaxed
+validation controlled by \code{.softValidation}.
 }
 \examples{
 \donttest{

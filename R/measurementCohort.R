@@ -2,14 +2,15 @@
 #'
 #' @description
 #' `measurementCohort()` creates cohorts based on patient records from the
-#' measurement or observation tables. It extends the function `conceptCohort()`
-#' by allowing users to specify measurement values associated with those records.
+#' measurement or observation tables. It extends the function
+#' `conceptCohort()` by allowing users to specify measurement values
+#' associated with those records.
 #'
 #' This function supports both concept-based and value-based filtering:
 #'
 #' * Either `valueAsConcept` or `valueAsNumber` must be provided.
-#' * If one of them is specified (not NULL), only records that satisfy the other
-#'   filter will be included.
+#' * If one of them is specified (not NULL), only records that satisfy that
+#' filter will be included.
 #' * If both are provided, records that meet _either_ filter will be included.
 #'
 #' @inheritParams cdmDoc

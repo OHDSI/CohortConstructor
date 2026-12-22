@@ -3,7 +3,9 @@
 #'
 #' @description
 #' `requireDuration()` filters cohort records, keeping only those which last
-#' for the specified amount of days
+#' for the specified amount of days. Same-day entry and exit counts as one
+#' day, and duration is measured inclusively between `cohort_start_date` and
+#' `cohort_end_date`.
 #'
 #' @inheritParams cohortDoc
 #' @param daysInCohort Number of days cohort entries must last. Can be a vector

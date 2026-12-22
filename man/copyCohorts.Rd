@@ -21,7 +21,10 @@ removed from the cohort set.}
 A new cohort table containing cohorts from the original cohort table.
 }
 \description{
-\code{copyCohorts()} copies an existing cohort table to a new location.
+\code{copyCohorts()} copies an existing cohort table to a new location. It can
+optionally restrict the operation to specific cohorts via \code{cohortId}, and
+when \code{n} is greater than 1 it replicates each cohort \code{n} times within the
+new table with suffixed cohort names and new \code{cohort_definition_id} values.
 }
 \examples{
 \donttest{

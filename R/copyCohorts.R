@@ -1,7 +1,10 @@
 #' Copy a cohort table
 #'
 #' @description
-#' `copyCohorts()` copies an existing cohort table to a new location.
+#' `copyCohorts()` copies an existing cohort table to a new location. It can
+#' optionally restrict the operation to specific cohorts via `cohortId`, and
+#' when `n` is greater than 1 it replicates each cohort `n` times within the
+#' new table with suffixed cohort names and new `cohort_definition_id` values.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams nameDoc

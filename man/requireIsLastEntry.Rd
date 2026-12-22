@@ -27,8 +27,9 @@ rest will remain unchanged.}
 A cohort table in a cdm reference.
 }
 \description{
-\code{requireIsLastEntry()} filters cohort records, keeping only the last
-cohort entry per person.
+\code{requireIsLastEntry()} filters cohort records, keeping only the last cohort
+entry per person and cohort. If \code{cohortId} is specified, only those cohorts
+are modified and other cohorts are left unchanged.
 }
 \examples{
 \donttest{

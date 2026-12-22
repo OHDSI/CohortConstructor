@@ -72,4 +72,4 @@ Depends:
 URL: https://ohdsi.github.io/CohortConstructor/, https://github.com/OHDSI/CohortConstructor
 BugReports: https://github.com/OHDSI/CohortConstructor/issues
 LazyData: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

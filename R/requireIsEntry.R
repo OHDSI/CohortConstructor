@@ -1,8 +1,9 @@
 #' Restrict cohort to specific entry
 #'
 #' @description
-#' `requireIsEntry()` filters cohort records, keeping only a range a specified
-#' cohort entries per person.
+#' `requireIsEntry()` filters cohort records, keeping only a range of
+#' specified cohort entries per person and cohort, ordered by
+#' `cohort_start_date`.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
@@ -202,8 +203,9 @@ requireIsFirstEntry <- function(cohort,
 #' Restrict cohort to last entry per person
 #'
 #' @description
-#' `requireIsLastEntry()` filters cohort records, keeping only the last
-#' cohort entry per person.
+#' `requireIsLastEntry()` filters cohort records, keeping only the last cohort
+#' entry per person and cohort. If `cohortId` is specified, only those cohorts
+#' are modified and other cohorts are left unchanged.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
