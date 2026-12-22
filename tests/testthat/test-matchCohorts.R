@@ -22,34 +22,15 @@ test_that("matchCohorts runs without errors", {
                                name = "new_cohort",
                                ratio = Inf))
 
-  expect_no_error(matchCohorts(cohort = cdm$cohort2,
-                               name = "new_cohort",
-                               matchSex = FALSE,
-                               matchYearOfBirth = TRUE))
-
-  expect_no_error(matchCohorts(cohort = cdm$cohort2,
-                               name = "new_cohort",
-                               matchSex = TRUE,
-                               matchYearOfBirth = FALSE))
-
-  expect_no_error(b <- matchCohorts(cohort = cdm$cohort2,
-                                    name = "new_cohort",
-                                    matchSex = FALSE,
-                                    matchYearOfBirth = FALSE))
-
   expect_no_error(a <- matchCohorts(cohort = cdm$cohort2,
                                     name = "new_cohort",
                                     cohortId = c(1, 2),
-                                    matchSex = TRUE,
-                                    matchYearOfBirth = TRUE,
                                     ratio = 2))
   expect_true(nrow(settings(a)) == 4)
 
   expect_no_error(c <- matchCohorts(cohort = cdm$cohort2,
                                     name = "new_cohort",
                                     cohortId = dplyr::ends_with("_1"),
-                                    matchSex = TRUE,
-                                    matchYearOfBirth = TRUE,
                                     ratio = 2))
   expect_true(nrow(settings(c)) == 2)
 
@@ -84,8 +65,6 @@ test_that("matchCohorts, no duplicated people within a cohort", {
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort1,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 1)
 
   p1 <- cdm$new_cohort |>
@@ -102,8 +81,6 @@ test_that("matchCohorts, no duplicated people within a cohort", {
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort2,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 5)
   p1 <- cdm$new_cohort |>
     dplyr::filter(cohort_definition_id == 2) |>
@@ -128,8 +105,6 @@ test_that("check that we obtain expected result when ratio is 1", {
   # Number of counts for the initial cohorts are the same as in the matched cohorts
   matched_cohorts <- matchCohorts(cohort = cdm$cohort2,
                                   name = "new_cohort",
-                                  matchSex = TRUE,
-                                  matchYearOfBirth = TRUE,
                                   ratio = 1)
 
   expect_true(nrow(omopgenerics::cohortCount(matched_cohorts) |>
@@ -212,8 +187,6 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 4)
 
   expect_true(
@@ -297,26 +270,22 @@ test_that("matching keeps cohorts with the same demographics separate", {
   ) |>
     copyCdm()
 
-  for (matchDemographics in c(TRUE, FALSE)) {
-    matched <- matchCohorts(
-      cdm$cohort,
-      name = "new_cohort",
-      matchSex = matchDemographics,
-      matchYearOfBirth = matchDemographics,
-      ratio = Inf
-    )
-    controls <- matched |>
-      dplyr::collect() |>
-      dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
-      dplyr::filter(.data$match_status == "control")
+  matched <- matchCohorts(
+    cdm$cohort,
+    name = "new_cohort",
+    ratio = Inf
+  )
+  controls <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
+    dplyr::filter(.data$match_status == "control")
 
-    first <- controls |> dplyr::filter(.data$target_cohort_id == 10L)
-    second <- controls |> dplyr::filter(.data$target_cohort_id == 20L)
-    expect_setequal(first$subject_id, 2:6L)
-    expect_setequal(second$subject_id, c(1L, 5L, 6L))
-    expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
-    expect_equal(second$cohort_start_date, rep(as.Date("2010-01-01"), 3))
-  }
+  first <- controls |> dplyr::filter(.data$target_cohort_id == 10L)
+  second <- controls |> dplyr::filter(.data$target_cohort_id == 20L)
+  expect_setequal(first$subject_id, 2:6L)
+  expect_setequal(second$subject_id, c(1L, 5L, 6L))
+  expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
+  expect_equal(second$cohort_start_date, rep(as.Date("2010-01-01"), 3))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
   dropCreatedTables(cdm = cdm)
@@ -467,8 +436,6 @@ test_that("keepOriginalCohorts works", {
     target_table_name = c(NA, rep("cohort2", 2)),
     target_cohort_id = c(NA, 1L, 1L),
     target_cohort_name = c(NA, "cohort_1_sampled", "cohort_1_sampled"),
-    match_sex = c(NA, rep(TRUE, 2)),
-    match_year_of_birth = c(NA, rep(TRUE, 2)),
     match_status = c(NA, "target", "control")
   ))
   expect_warning(cohort <- cdm$cohort2 |> matchCohorts(keepOriginalCohorts = TRUE))
@@ -478,8 +445,6 @@ test_that("keepOriginalCohorts works", {
     target_table_name = c(NA, NA, rep("cohort2", 4)),
     target_cohort_id = c(NA, NA, 1L, 2L, 1L, 2L),
     target_cohort_name = c(NA, NA, "cohort_1_sampled", "cohort_2_sampled", "cohort_1_sampled", "cohort_2_sampled"),
-    match_sex = c(NA, NA, rep(TRUE, 4)),
-    match_year_of_birth = c(NA, NA, rep(TRUE, 4)),
     match_status = c(NA, NA, "target", "target", "control", "control")
   ))
 

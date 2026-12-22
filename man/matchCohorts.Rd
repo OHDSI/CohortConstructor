@@ -2,13 +2,11 @@
 % Please edit documentation in R/matchCohorts.R
 \name{matchCohorts}
 \alias{matchCohorts}
-\title{Generate a new matched cohort}
+\title{Generate a new age and sex matched cohort}
 \usage{
 matchCohorts(
   cohort,
   cohortId = NULL,
-  matchSex = TRUE,
-  matchYearOfBirth = TRUE,
   ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
@@ -24,12 +22,7 @@ cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{matchSex}{\code{TRUE} or \code{FALSE}. If TRUE, matched on sex.}
-
-\item{matchYearOfBirth}{\code{TRUE} or \code{FALSE}. If TRUE, matched on year of birth.}
-
-\item{ratio}{Numeric of length 1 (\verb{>= 0}) specifying the number of allowed
-matches per record in the target cohort. Must be at least \code{1}.}
+\item{ratio}{Number of allowed matches per individual in the target cohort.}
 
 \item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
 cohorts will be returned together with the new
@@ -46,17 +39,11 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A \code{cohort_table} object stored in the \code{cdm} containing the matched
-target (\code{"_sampled"}) and control (\code{"_matched"}) cohorts, plus the
-original cohorts when \code{keepOriginalCohorts = TRUE}. Cohort settings
-include the additional columns \code{target_table_name},
-\code{target_cohort_id}, \code{target_cohort_name}, \code{match_sex},
-\code{match_year_of_birth}, and \code{match_status}. Returns an empty cohort
-table with a warning if \code{cohortId} is empty or invalid.
+A cohort table.
 }
 \description{
 \code{matchCohorts()} generates a new cohort matched to individuals in an
-existing cohort. Individuals can be matched based on year of birth and sex.
+existing cohort. Individuals are matched based on year of birth and sex.
 Matching is done at the record level, so if individuals have multiple
 cohort entries they can be matched to different individuals for each of their
 records.
@@ -70,7 +57,7 @@ for this cohort).
 \details{
 For each target cohort, \code{matchCohorts()} removes cases from the database
 population, randomly pairs eligible controls with target records sharing the
-same matching characteristics (sex and/or year of birth), keeps only controls
+same matching characteristics (sex and year of birth), keeps only controls
 who are in observation on their paired target record's start date, and caps
 the number of controls per target record at \code{ratio}. Target records with no
 eligible control in observation are excluded.
@@ -91,8 +78,6 @@ cdm$new_matched_cohort <- cdm$cohort2 |>
   matchCohorts(
     name = "new_matched_cohort",
     cohortId = 2,
-    matchSex = TRUE,
-    matchYearOfBirth = TRUE,
     ratio = 1)
 cdm$new_matched_cohort
 }

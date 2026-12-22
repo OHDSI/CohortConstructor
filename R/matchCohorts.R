@@ -1,8 +1,8 @@
-#' Generate a new matched cohort
+#' Generate a new age and sex matched cohort
 #'
 #' @description
 #' `matchCohorts()` generates a new cohort matched to individuals in an
-#' existing cohort. Individuals can be matched based on year of birth and sex.
+#' existing cohort. Individuals are matched based on year of birth and sex.
 #' Matching is done at the record level, so if individuals have multiple
 #' cohort entries they can be matched to different individuals for each of their
 #' records.
@@ -16,7 +16,7 @@
 #' @details
 #' For each target cohort, `matchCohorts()` removes cases from the database
 #' population, randomly pairs eligible controls with target records sharing the
-#' same matching characteristics (sex and/or year of birth), keeps only controls
+#' same matching characteristics (sex and year of birth), keeps only controls
 #' who are in observation on their paired target record's start date, and caps
 #' the number of controls per target record at `ratio`. Target records with no
 #' eligible control in observation are excluded.
@@ -32,19 +32,10 @@
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
 #' @inheritParams keepOriginalCohortsDoc
-#' @param matchSex `TRUE` or `FALSE`. If TRUE, matched on sex.
-#' @param matchYearOfBirth  `TRUE` or `FALSE`. If TRUE, matched on year of birth.
-#' @param ratio Numeric of length 1 (`>= 0`) specifying the number of allowed
-#'   matches per record in the target cohort. Must be at least `1`.
+#' @param ratio Number of allowed matches per individual in the target cohort.
 #' @inheritParams softValidationDoc
 #'
-#' @return A `cohort_table` object stored in the `cdm` containing the matched
-#'   target (`"_sampled"`) and control (`"_matched"`) cohorts, plus the
-#'   original cohorts when `keepOriginalCohorts = TRUE`. Cohort settings
-#'   include the additional columns `target_table_name`,
-#'   `target_cohort_id`, `target_cohort_name`, `match_sex`,
-#'   `match_year_of_birth`, and `match_status`. Returns an empty cohort
-#'   table with a warning if `cohortId` is empty or invalid.
+#' @return A cohort table.
 #'
 #' @export
 #'
@@ -57,15 +48,11 @@
 #'   matchCohorts(
 #'     name = "new_matched_cohort",
 #'     cohortId = 2,
-#'     matchSex = TRUE,
-#'     matchYearOfBirth = TRUE,
 #'     ratio = 1)
 #' cdm$new_matched_cohort
 #' }
 matchCohorts <- function(cohort,
                          cohortId = NULL,
-                         matchSex = TRUE,
-                         matchYearOfBirth = TRUE,
                          ratio = 1,
                          keepOriginalCohorts = FALSE,
                          name = tableName(cohort),
@@ -78,8 +65,6 @@ matchCohorts <- function(cohort,
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   omopgenerics::assertNumeric(ratio, min = 0, length = 1)
-  omopgenerics::assertLogical(matchSex, length = 1)
-  omopgenerics::assertLogical(matchYearOfBirth, length = 1)
   omopgenerics::assertLogical(.softValidation)
 
   if (length(cohortId) == 0) {
@@ -118,8 +103,6 @@ matchCohorts <- function(cohort,
 
   cli::cli_inform(c("*" = "{length(cohortId)} cohort{?s} to be matched."))
   groupRes <- getMatchGroupId(
-    matchSex = matchSex,
-    matchYearOfBirth = matchYearOfBirth,
     cdm = cdm,
     target = target,
     tablePrefix = tablePrefix
@@ -132,8 +115,6 @@ matchCohorts <- function(cohort,
     target = target,
     groupId = groupRes$groupId,
     groupMapName = groupRes$groupMapName,
-    matchSex = matchSex,
-    matchYearOfBirth = matchYearOfBirth,
     tablePrefix = tablePrefix
   )
   cdm <- prep$cdm
@@ -169,8 +150,6 @@ matchCohorts <- function(cohort,
         dplyr::mutate(
           "target_table_name" = omopgenerics::tableName(cohort),
           "target_cohort_id" = .data$cohort_definition_id,
-          "match_sex" = .env$matchSex,
-          "match_year_of_birth" = .env$matchYearOfBirth,
           "match_status" = "control"
         ) |>
         dplyr::left_join(
@@ -187,8 +166,6 @@ matchCohorts <- function(cohort,
           "target_table_name",
           "target_cohort_id",
           "target_cohort_name",
-          "match_sex",
-          "match_year_of_birth",
           "match_status"
         ),
       .softValidation = .softValidation
@@ -205,8 +182,6 @@ matchCohorts <- function(cohort,
           "target_table_name" = omopgenerics::tableName(cohort),
           "target_cohort_id" = .data$cohort_definition_id,
           "target_cohort_name" = .data$cohort_name,
-          "match_sex" = .env$matchSex,
-          "match_year_of_birth" = .env$matchYearOfBirth,
           "match_status" = "target"
         ),
       .softValidation = .softValidation
@@ -231,12 +206,8 @@ matchCohorts <- function(cohort,
   return(cdm[[name]])
 }
 
-getMatchGroupId <- function(matchSex, matchYearOfBirth, cdm, target, tablePrefix) {
-  matchCols <- c("gender_concept_id"[matchSex], "year_of_birth"[matchYearOfBirth])
-
-  if (length(matchCols) == 0) {
-    return(list(cdm = cdm, groupId = NULL, groupMapName = NULL))
-  }
+getMatchGroupId <- function(cdm, target, tablePrefix) {
+  matchCols <- c("gender_concept_id", "year_of_birth")
 
   groupMap <- cdm[[target]] |>
     dplyr::select("subject_id") |>
@@ -282,44 +253,29 @@ preparePopulationAndTarget <- function(cdm,
                                        target,
                                        groupId,
                                        groupMapName,
-                                       matchSex,
-                                       matchYearOfBirth,
                                        tablePrefix) {
   oneCohortName <- omopgenerics::uniqueTableName(tablePrefix)
   validPairsName <- omopgenerics::uniqueTableName(tablePrefix)
-  matchCols <- c("gender_concept_id"[matchSex], "year_of_birth"[matchYearOfBirth])
+  matchCols <- c("gender_concept_id", "year_of_birth")
 
   distinctObs <- cdm[["observation_period"]] |>
     dplyr::select("subject_id" = "person_id") |>
     dplyr::distinct()
 
-  if (length(matchCols) > 0) {
-    validPerson <- cdm$person |>
-      dplyr::filter(dplyr::if_all(dplyr::all_of(matchCols), ~ !is.na(.x))) |>
-      dplyr::select("subject_id" = "person_id")
-    totalPop <- distinctObs |>
-      dplyr::inner_join(validPerson, by = "subject_id") |>
-      dplyr::summarise("n" = dplyr::n()) |>
-      dplyr::pull("n") |>
-      as.integer()
-  } else {
-    totalPop <- distinctObs |>
-      dplyr::summarise("n" = dplyr::n()) |>
-      dplyr::pull("n") |>
-      as.integer()
-  }
+  validPerson <- cdm$person |>
+    dplyr::filter(dplyr::if_all(dplyr::all_of(matchCols), ~ !is.na(.x))) |>
+    dplyr::select("subject_id" = "person_id")
 
-  if (is.null(groupId)) {
-    oneCohort <- distinctObs |>
-      dplyr::mutate("group_id" = 1L)
-    cdm[[target]] <- cdm[[target]] |>
-      dplyr::mutate("group_id" = 1L)
-  } else {
-    oneCohort <- distinctObs |>
-      dplyr::inner_join(groupId, by = "subject_id")
-    cdm[[target]] <- cdm[[target]] |>
-      dplyr::inner_join(groupId, by = "subject_id")
-  }
+  totalPop <- distinctObs |>
+    dplyr::inner_join(validPerson, by = "subject_id") |>
+    dplyr::summarise("n" = dplyr::n()) |>
+    dplyr::pull("n") |>
+    as.integer()
+
+  oneCohort <- distinctObs |>
+    dplyr::inner_join(groupId, by = "subject_id")
+  cdm[[target]] <- cdm[[target]] |>
+    dplyr::inner_join(groupId, by = "subject_id")
 
   cdm[[oneCohortName]] <- oneCohort |>
     addRandPairId(byCols = "group_id") |>
@@ -701,6 +657,7 @@ sampleMatchRatio <- function(x, ratio) {
     dplyr::arrange() |>
     dplyr::select(-"orig_pair_id")
 }
+
 checkRatio <- function(x, ratio) {
   if (!is.infinite(ratio)) {
     x <- sampleMatchRatio(x, ratio) |>
