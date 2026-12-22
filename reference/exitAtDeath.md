@@ -1,8 +1,11 @@
 # Set cohort end date to death date
 
-This functions changes cohort end date to subject's death date. In the
-case were this generates overlapping records in the cohort, those
-overlapping entries will be merged.
+This function changes cohort end date to the subject's death date. If no
+death is recorded, the original cohort end date is retained unless
+`requireDeath = TRUE`, in which case the record is excluded. In the case
+where this generates overlapping records in the cohort, those
+overlapping entries are merged. Any extra columns in the cohort table
+are dropped.
 
 ## Usage
 
@@ -31,8 +34,9 @@ exitAtDeath(
 
 - requireDeath:
 
-  If TRUE, subjects without a death record will be dropped, while if
-  FALSE their end date will be left as is.
+  A single logical value (default `FALSE`). If `TRUE`, cohort records
+  for subjects without a death record are dropped; if `FALSE`, their end
+  date is left as is.
 
 - name:
 
@@ -49,7 +53,12 @@ exitAtDeath(
 
 ## Value
 
-The cohort table.
+A `cohort_table` object stored in the CDM under `name`, with cohort end
+dates updated to the death date and overlapping periods merged. Extra
+columns are dropped, cohorts not selected by `cohortId` remain
+unchanged, and cohort attrition is updated. If no valid `cohortId` is
+provided, a warning is issued and the entry cohort is returned under
+`name`.
 
 ## Examples
 

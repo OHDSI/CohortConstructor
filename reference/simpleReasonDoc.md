@@ -6,4 +6,4 @@ Helper for consistent documentation of `reason`.
 
 - reason:
 
-  A character vector to populate the reason in the attrition.
+  A single character string to populate the reason in the attrition.

@@ -41,8 +41,9 @@ requirePriorObservation(
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.
 
 - reason:
 
@@ -66,7 +67,7 @@ observation requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requirePriorObservation(indexDate = "cohort_start_date",

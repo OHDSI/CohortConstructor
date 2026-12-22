@@ -1,7 +1,9 @@
-# Collapse cohort entries using a certain gap to concatenate records.
+# Collapse cohort entries using a certain gap to concatenate records
 
 `collapseCohorts()` concatenates cohort records, allowing for some
-number of days between one finishing and the next starting.
+number of days between one finishing and the next starting. Records are
+only collapsed within the same `cohort_definition_id`, `subject_id`, and
+`observation_period_id`.
 
 ## Usage
 
@@ -32,7 +34,9 @@ collapseCohorts(
 - gap:
 
   Number of days between two subsequent cohort entries to be merged in a
-  single cohort record.
+  single cohort record. Must be a single non-negative integerish numeric
+  value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
+  `Inf` merges all entries within the same observation period.
 
 - reason:
 
@@ -55,7 +59,11 @@ collapseCohorts(
 
 ## Value
 
-A cohort table
+A `cohort_table` object stored in the `cdm` under `name`, with cohort
+records collapsed for the specified `cohortId` and attrition updated.
+Extra columns from the input `cohort` are dropped, and cohorts not in
+`cohortId` are kept unchanged. If no valid `cohortId` is supplied, a
+warning is issued and the entry cohort is returned unchanged.
 
 ## Examples
 

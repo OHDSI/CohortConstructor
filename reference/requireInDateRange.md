@@ -25,8 +25,9 @@ requireInDateRange(
 
 - dateRange:
 
-  A date vector with the minimum and maximum dates between which the
-  index date must have been observed.
+  A date vector of length two with the minimum and maximum dates between
+  which the index date must have been observed. Use `NA` to leave either
+  bound open.
 
 - cohortId:
 
@@ -41,8 +42,9 @@ requireInDateRange(
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.
 
 - reason:
 
@@ -66,7 +68,7 @@ dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort1 |>

@@ -2,7 +2,9 @@
 
 `unionCohorts()` combines different cohort entries, with those records
 that overlap combined and kept. Cohort entries are when an individual
-was in *either* of the cohorts.
+was in *either* of the cohorts. Records within the same observation
+period that overlap or are separated by at most `gap` days are merged.
+At least two cohorts must be selected.
 
 ## Usage
 
@@ -25,24 +27,31 @@ unionCohorts(
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - gap:
 
   Number of days between two subsequent cohort entries to be merged in a
-  single cohort record.
+  single cohort record. Must be a single non-negative integerish numeric
+  value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
+  `Inf` merges all entries within the same observation period.
 
 - cohortName:
 
-  Name of the returned cohort. If NULL, the cohort name will be created
-  by collapsing the individual cohort names, separated by "\_".
+  Single character string giving the name of the returned cohort. If
+  `NULL`, the cohort name is created by collapsing the individual cohort
+  names, separated by `_`. When `keepOriginalCohorts` is `TRUE`, it must
+  not match an existing cohort name in `cohort`.
 
 - keepOriginalCohorts:
 
-  If TRUE the original cohorts will be return together with the new
-  ones. If FALSE only the new cohort will be returned.
+  A logical of length 1. If `TRUE`, the original cohorts will be
+  returned together with the new ones. If `FALSE`, only the new
+  cohort(s) will be returned.
 
 - name:
 
@@ -50,7 +59,10 @@ unionCohorts(
 
 ## Value
 
-A cohort table.
+A `cohort_table` object stored in `cdm` under `name`, containing the
+unioned cohort and, when `keepOriginalCohorts` is `TRUE`, the original
+cohorts. Unless the option `CohortConstructor.use_indexes` is `FALSE`,
+an index is added on `subject_id` and `cohort_start_date`.
 
 ## Examples
 
@@ -58,7 +70,7 @@ A cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort2 |>

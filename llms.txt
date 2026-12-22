@@ -333,7 +333,7 @@ manipulating cohorts. See the package vignettes for more details.
 - [`measurementCohort()`](https://ohdsi.github.io/CohortConstructor/reference/measurementCohort.md)
   : Create measurement-based cohorts
 - [`customCohort()`](https://ohdsi.github.io/CohortConstructor/reference/customCohort.md)
-  : Create cohorts based on a arbitrary fields in the OMOP CDM
+  : Create cohorts based on an arbitrary field in the OMOP CDM
 
 ### Apply cohort table related requirements
 
@@ -370,7 +370,7 @@ manipulating cohorts. See the package vignettes for more details.
 ### Impose requirements of presence or absence in other cohorts, concept sets, or table
 
 - [`requireCohortIntersect()`](https://ohdsi.github.io/CohortConstructor/reference/requireCohortIntersect.md)
-  : Require cohort subjects are present (or absence) in another cohort
+  : Require cohort subjects are present (or absent) in another cohort
 - [`requireConceptIntersect()`](https://ohdsi.github.io/CohortConstructor/reference/requireConceptIntersect.md)
   : Require cohort subjects to have (or not have) events of a concept
   list
@@ -380,8 +380,8 @@ manipulating cohorts. See the package vignettes for more details.
 ### Update cohort start and end dates
 
 - [`entryAtFirstDate()`](https://ohdsi.github.io/CohortConstructor/reference/entryAtFirstDate.md)
-  : Update cohort start date to be the first date from of a set of
-  column dates
+  : Update cohort start date to be the first date from a set of column
+  dates
 - [`entryAtLastDate()`](https://ohdsi.github.io/CohortConstructor/reference/entryAtLastDate.md)
   : Set cohort start date to the last of a set of column dates
 - [`exitAtDeath()`](https://ohdsi.github.io/CohortConstructor/reference/exitAtDeath.md)
@@ -408,14 +408,14 @@ manipulating cohorts. See the package vignettes for more details.
 ### Concatanate cohort entries
 
 - [`collapseCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/collapseCohorts.md)
-  : Collapse cohort entries using a certain gap to concatenate records.
+  : Collapse cohort entries using a certain gap to concatenate records
 
 ### Filter cohorts
 
 - [`subsetCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/subsetCohorts.md)
-  : Generate a cohort table keeping a subset of cohorts.
+  : Generate a cohort table keeping a subset of cohorts
 - [`sampleCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/sampleCohorts.md)
-  : Sample a cohort table for a given number of individuals.
+  : Sample a cohort table for a given number of individuals
 
 ### Copy cohorts
 
@@ -436,7 +436,7 @@ manipulating cohorts. See the package vignettes for more details.
 
 - [`intersectCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/intersectCohorts.md)
   : Generate a combination cohort set between the intersection of
-  different cohorts.
+  different cohorts
 - [`unionCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/unionCohorts.md)
   : Generate cohort from the union of different cohorts
 
@@ -460,7 +460,7 @@ manipulating cohorts. See the package vignettes for more details.
 ### Utility functions
 
 - [`renameCohort()`](https://ohdsi.github.io/CohortConstructor/reference/renameCohort.md)
-  : Utility function to change the name of a cohort.
+  : Utility function to change the name of a cohort
 - [`addCohortTableIndex()`](https://ohdsi.github.io/CohortConstructor/reference/addCohortTableIndex.md)
   : Add an index to a cohort table
 

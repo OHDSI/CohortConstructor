@@ -1,7 +1,12 @@
 # Set cohort end date to end of observation
 
-`exitAtObservationEnd()` resets cohort end date based on a set of
-specified column dates. The last date that occurs is chosen.
+`exitAtObservationEnd()` resets the cohort end date to the
+`observation_period_end_date`. When `persistAcrossObservationPeriods` is
+`FALSE`, exit is limited to the current observation period. When
+`persistAcrossObservationPeriods` is `TRUE`, entries also extend across
+subsequent observation periods, using each period's
+`observation_period_start_date` as the `cohort_start_date` for future
+periods. Overlapping entries are merged.
 
 This functions changes cohort end date to the end date of the
 observation period corresponding to the cohort entry. In the case were
@@ -35,10 +40,12 @@ exitAtObservationEnd(
 
 - persistAcrossObservationPeriods:
 
-  If FALSE, limits the cohort to one entry per person, ending at the
-  current observation period. If TRUE, subsequent observation periods
-  will create new cohort entries (starting from the start of that
-  observation period and ending at the end of that observation period).
+  A logical value of length 1 (default `FALSE`). If `FALSE`, each entry
+  ends at the end of its current observation period, and overlapping
+  entries within the same observation period are merged. If `TRUE`,
+  subsequent observation periods also create new cohort entries starting
+  at `observation_period_start_date` and ending at
+  `observation_period_end_date`.
 
 - name:
 
@@ -55,7 +62,10 @@ exitAtObservationEnd(
 
 ## Value
 
-The cohort table.
+A `cohort_table` object stored under `name` in the `cdm` reference with
+updated `cohort_end_date` values, extra columns dropped, overlapping
+entries merged, and updated cohort attrition. If `cohortId` is empty or
+invalid, the entry cohort is returned unchanged with a warning.
 
 ## Examples
 
@@ -63,7 +73,7 @@ The cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_diu' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |> exitAtObservationEnd()
 #> Warning: The `name` argument was not provided.

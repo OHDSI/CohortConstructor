@@ -10,8 +10,8 @@ This function supports both concept-based and value-based filtering:
 
 - Either `valueAsConcept` or `valueAsNumber` must be provided.
 
-- If one of them is specified (not NULL), only records that satisfy the
-  other filter will be included.
+- If one of them is specified (not NULL), only records that satisfy that
+  filter will be included.
 
 - If both are provided, records that meet *either* filter will be
   included.
@@ -42,8 +42,14 @@ measurementCohort(
 
 - conceptSet:
 
-  A conceptSet, which can either be a codelist or a
-  conceptSetExpression.
+  A `conceptSet`, which can either be a `codelist` or a
+  `conceptSetExpression` (validated with
+  [`omopgenerics::validateConceptSetArgument()`](https://darwin-eu.github.io/omopgenerics/reference/validateConceptSetArgument.html)).
+  Only one entry is allowed in `measurementCohort()`. If empty,
+  [`conceptCohort()`](https://ohdsi.github.io/CohortConstructor/reference/conceptCohort.md)
+  and `measurementCohort()` return an empty cohort, and
+  [`requireConceptIntersect()`](https://ohdsi.github.io/CohortConstructor/reference/requireConceptIntersect.md)
+  returns the input cohort.
 
 - name:
 
@@ -54,14 +60,8 @@ measurementCohort(
   A named list defining cohorts based on measurement values as concept
   IDs. Each element name defines the name of cohort to create, and its
   value is a vector of concept IDs used to filter measurements by
-  `value_as_concept_id.` If NULL, all records will be included
-  regardless of `value_as_concept_id.`
-
-  For instance, to create two bmi cohorts from a bmi `conceptSet` we can
-  do the following:
-  `valueAsConcept = list(high_bmi = c(4328749, 35819253), low_bmi = c(4267416, 45881666))`
-
-  See more examples in the function examples.
+  `value_as_concept_id`. If `NULL`, no filtering is applied on
+  `value_as_concept_id`.
 
 - valueAsNumber:
 
@@ -71,24 +71,18 @@ measurementCohort(
   numeric vector is named, the name should correspond to the
   `unit_concept_id` that will be used for that range.
 
-  For example, the following creates a cohort named "low_weight" based
-  on measurements recorded in kilograms (unit_concept_id = 9529) and
-  stones (unit_concept_id = 21498905):
-  `valueAsNumber = list("low_weight" = list("9529" = c(30, 40), "21498905" = c(4.7, 6.3))) `
-
-  See the examples below for how to define multiple cohorts based on
-  different measurement filters.
-
 - table:
 
   Character vector specifying which OMOP tables to use. Accepts
-  "measurement", "observation", or both.
+  "measurement", "observation", or both. Defaults to `NULL`.
 
 - typeConceptId:
 
-  Type concept id used to subset tables. See:
+  Integerish numeric vector of type concept IDs used to subset tables.
+  See:
   https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
-  If `NULL` no filtering is applied.
+  If `NULL` (default) no filtering is applied; if an empty non-`NULL`
+  vector is provided, an empty cohort is returned.
 
 - useRecordsBeforeObservation:
 
@@ -108,9 +102,10 @@ measurementCohort(
 
 - subsetCohort:
 
-  A character refering to a cohort table containing individuals for whom
-  cohorts will be generated. Only individuals in this table will appear
-  in the generated cohort.
+  A single character string referring to a cohort table in `cdm`
+  containing individuals for whom cohorts will be generated. Only
+  individuals in this table will appear in the generated cohort. If
+  `NULL` (default), no subsetting is applied.
 
 - subsetCohortId:
 
@@ -120,7 +115,8 @@ measurementCohort(
 
 ## Value
 
-A cohort table.
+A `cohort_table` object stored in `cdm` under `name`, containing the
+cohort set, attrition, and codelist attributes.
 
 ## Examples
 

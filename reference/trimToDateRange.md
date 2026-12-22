@@ -1,7 +1,9 @@
 # Trim cohort dates to be within a date range
 
 `trimToDateRange()` resets the cohort start and end date based on the
-specified date range.
+specified date range. Records that fall entirely outside the range are
+dropped, and cohort attrition is recorded separately for each supplied
+bound. Cohorts not listed in `cohortId` remain unchanged.
 
 ## Usage
 
@@ -27,8 +29,9 @@ trimToDateRange(
 
 - dateRange:
 
-  A window of time during which the start and end date must have been
-  observed.
+  A `Date` vector of length 2 giving the lower and upper bounds to which
+  `startDate` and `endDate` are trimmed. Use `NA` for either bound to
+  leave that side unbounded.
 
 - cohortId:
 
@@ -39,11 +42,13 @@ trimToDateRange(
 
 - startDate:
 
-  Variable with earliest date.
+  Character string naming the date column in `cohort` with the earliest
+  date.
 
 - endDate:
 
-  Variable with latest date.
+  Character string naming the date column in `cohort` with the latest
+  date.
 
 - .softValidation:
 
@@ -67,9 +72,11 @@ trimToDateRange(
 
 ## Value
 
-The cohort table with record timings updated to only be within the date
-range. Any records with all time outside of the range will have been
-dropped.
+A `cohort_table` object with record timings updated to only be within
+the date range. Any records with all time outside of the range are
+dropped, and cohort attrition is recorded for each supplied bound. If no
+valid `cohortId` is supplied, the entry cohort is returned with a
+warning.
 
 ## Examples
 
@@ -77,7 +84,7 @@ dropped.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_xab' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort1 |>

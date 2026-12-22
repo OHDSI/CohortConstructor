@@ -1,6 +1,16 @@
 # Split cohorts based on time-windows
 
-Split cohorts based on time-windows
+`timeWindowCohorts()` creates new cohorts by restricting existing cohort
+records to one or more day-based time windows relative to each record's
+`cohort_start_date`. For each selected cohort in `cohortId` and each
+entry in `window`, `cohort_start_date` is shifted forward by the lower
+bound and `cohort_end_date` is set to the earlier of the shifted upper
+bound (or the original end date when the upper bound is infinite) and
+the original `cohort_end_date`. Records whose new start date falls after
+the original `cohort_end_date` are dropped and recorded in cohort
+attrition. New cohorts are named `<target_cohort_name>_<window_name>`
+and are bound with the original cohorts when `keepOriginalCohorts` is
+`TRUE`.
 
 ## Usage
 
@@ -31,14 +41,17 @@ timeWindowCohorts(
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - keepOriginalCohorts:
 
-  If TRUE the original cohorts will be return together with the new
-  ones. If FALSE only the new cohort will be returned.
+  A logical of length 1. If `TRUE`, the original cohorts will be
+  returned together with the new ones. If `FALSE`, only the new
+  cohort(s) will be returned.
 
 - name:
 
@@ -46,7 +59,14 @@ timeWindowCohorts(
 
 ## Value
 
-A cohort table
+A `cohort_table` object stored in `cdm` under `name`, containing the
+time-window cohorts (along with the original cohorts when
+`keepOriginalCohorts` is `TRUE`). Its settings retain the original
+setting columns plus `window` and `target_cohort_name`, and its
+attrition records the rows retained within each window. If `cohortId` is
+empty, an empty cohort table is returned with a warning; if `window` is
+empty or the input cohort has no records, the subset specified by
+`cohortId` is returned.
 
 ## Examples
 
@@ -54,7 +74,7 @@ A cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # if "cohort1" contained pregnancy episodes, we can generate trimester-specific
 # cohorts with this function

@@ -57,17 +57,17 @@ individual.
 cdm$medications |>
   filter(subject_id == 1)
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpjo3WNm/file24df3fbb4996.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp7c9Pl6/file27316361a049.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                  <int>      <int> <date>            <date>         
-#> 1                    1          1 1971-01-04        1971-01-18     
-#> 2                    1          1 1980-03-15        1980-03-29     
-#> 3                    1          1 1982-09-11        1982-10-02     
+#> 1                    1          1 1980-03-15        1980-03-29     
+#> 2                    1          1 1982-09-11        1982-10-02     
+#> 3                    1          1 1971-01-04        1971-01-18     
 #> 4                    1          1 1976-10-20        1976-11-03
 cdm$medications_collapsed |>
   filter(subject_id == 1)
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpjo3WNm/file24df3fbb4996.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp7c9Pl6/file27316361a049.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                  <int>      <int> <date>            <date>         
 #> 1                    1          1 1980-03-15        1982-10-02     

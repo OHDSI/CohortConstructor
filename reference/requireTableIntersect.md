@@ -35,8 +35,10 @@ requireTableIntersect(
 
 - window:
 
-  A list of vectors specifying minimum and maximum days from `indexDate`
-  to consider events over.
+  A numeric vector of length two (or a list containing a single
+  length-two numeric vector) specifying the minimum and maximum days
+  from `indexDate` over which to consider events. Only one time window
+  is supported.
 
 - intersections:
 
@@ -58,14 +60,14 @@ requireTableIntersect(
 
 - targetStartDate:
 
-  Start date of reference in cohort table.
+  Start date of reference in the target table.
 
 - targetEndDate:
 
-  End date of reference in cohort table. If NULL, incidence of target
-  event in the window will be considered as intersection, otherwise
-  prevalence of that event will be used as intersection (overlap between
-  cohort and event).
+  End date of reference in the target table. If `NULL`, incidence of
+  target event in the window will be considered as intersection,
+  otherwise prevalence of that event will be used as intersection
+  (overlap between cohort and event).
 
 - inObservation:
 
@@ -78,8 +80,9 @@ requireTableIntersect(
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.
 
 - name:
 
@@ -87,7 +90,10 @@ requireTableIntersect(
 
 ## Value
 
-Cohort table
+A `cohort_table` object written to the CDM under `name`, with cohort
+attrition updated for the cohorts specified in `cohortId` (other cohorts
+remain unchanged). If `cohortId` has length 0, a warning is issued and
+the entry cohort is returned unchanged.
 
 ## Examples
 
@@ -95,7 +101,7 @@ Cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

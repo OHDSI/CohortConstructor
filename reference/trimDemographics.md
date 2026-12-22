@@ -1,7 +1,9 @@
 # Trim cohort on patient demographics
 
-`trimDemographics()` resets the cohort start and end date based on the
-specified demographic criteria is satisfied.
+`trimDemographics()` resets the cohort start and end dates and filters
+records so that the specified demographic criteria (age range, sex,
+minimum prior observation, and minimum future observation) are
+satisfied.
 
 ## Usage
 
@@ -53,8 +55,10 @@ trimDemographics(
 
 ## Value
 
-The cohort table with only records for individuals satisfying the
-demographic requirements
+A `cohort_table` with trimmed `cohort_start_date` and `cohort_end_date`
+containing only records satisfying the demographic requirements, along
+with updated cohort settings and attrition. If `cohortId` is invalid or
+empty, a warning is issued and an empty `cohort_table` is returned.
 
 ## Examples
 
@@ -62,7 +66,7 @@ demographic requirements
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

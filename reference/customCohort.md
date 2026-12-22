@@ -1,7 +1,7 @@
-# Create cohorts based on a arbitrary fields in the OMOP CDM
+# Create cohorts based on an arbitrary field in the OMOP CDM
 
-`customCohort()` creates a cohort table from patient records from the
-clinical tables in the OMOP CDM using
+`customCohort()` creates a cohort table from patient records in an OMOP
+CDM `table` using user-specified values in a given `field`.
 
 ## Usage
 
@@ -28,9 +28,8 @@ customCohort(
 
 - table:
 
-  Name of OMOP tables to search for records of the concepts provided. If
-  NULL, each concept will be search at the assigned domain in the
-  concept table.
+  Character string giving the name of an OMOP CDM table to search for
+  records matching `values` in `field`.
 
 - field:
 
@@ -38,7 +37,9 @@ customCohort(
 
 - values:
 
-  description
+  A named list of values to match against `field`. Each element defines
+  a separate cohort named after the element. If empty, an empty cohort
+  table is returned.
 
 - name:
 
@@ -68,9 +69,10 @@ customCohort(
 
 - subsetCohort:
 
-  A character refering to a cohort table containing individuals for whom
-  cohorts will be generated. Only individuals in this table will appear
-  in the generated cohort.
+  A single character string referring to a cohort table in `cdm`
+  containing individuals for whom cohorts will be generated. Only
+  individuals in this table will appear in the generated cohort. If
+  `NULL` (default), no subsetting is applied.
 
 - subsetCohortId:
 
@@ -80,7 +82,9 @@ customCohort(
 
 ## Value
 
-A cohort table
+A `cohort_table` object stored in `cdm` under `name`. Returns an empty
+cohort table if `values` is empty, if `subsetCohort` contains no
+individuals, or if no matching records are found.
 
 ## Examples
 
@@ -88,7 +92,7 @@ A cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")

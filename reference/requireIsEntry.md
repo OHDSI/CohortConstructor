@@ -1,7 +1,8 @@
 # Restrict cohort to specific entry
 
-`requireIsEntry()` filters cohort records, keeping only a range a
-specified cohort entries per person.
+`requireIsEntry()` filters cohort records, keeping only a range of
+specified cohort entries per person and cohort, ordered by
+`cohort_start_date`.
 
 ## Usage
 
@@ -23,7 +24,10 @@ requireIsEntry(
 
 - entryRange:
 
-  Range for entries to include.
+  Integerish numeric vector of length 1 or 2 specifying the entry
+  numbers to include (values must be \>= 0). A single value keeps only
+  that exact entry; two values define the inclusive minimum and maximum
+  entries, with `Inf` supported as the upper bound.
 
 - cohortId:
 
@@ -51,7 +55,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsEntry(cdm$cohort1, c(1, Inf))
 #> Warning: The `name` argument was not provided.

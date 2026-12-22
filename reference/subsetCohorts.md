@@ -1,7 +1,8 @@
-# Generate a cohort table keeping a subset of cohorts.
+# Generate a cohort table keeping a subset of cohorts
 
 `subsetCohorts()` filters an existing cohort table, keeping only the
-records from cohorts that are specified.
+records from cohorts that are specified. If `negate` is `TRUE`, it
+instead excludes the specified cohorts and keeps all remaining ones.
 
 ## Usage
 
@@ -17,9 +18,11 @@ subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - name:
 
@@ -27,12 +30,16 @@ subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
 
 - negate:
 
-  If TRUE, the cohorts specified in cohortId will be excluded and the
-  remaining cohorts kept.
+  `TRUE` or `FALSE`. If `TRUE`, the cohorts specified in `cohortId` are
+  excluded and the remaining cohorts are kept. If `FALSE`, the cohorts
+  specified in `cohortId` are retained and the remaining cohorts are
+  dropped.
 
 ## Value
 
-Cohort table with only cohorts in cohortId.
+A cohort table containing only the cohorts specified in `cohortId`, or
+all other cohorts when `negate` is `TRUE`. If no valid `cohortId` is
+supplied, a warning is issued and an empty cohort table is returned.
 
 ## Examples
 
@@ -40,7 +47,7 @@ Cohort table with only cohorts in cohortId.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_xtv' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_xtv' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

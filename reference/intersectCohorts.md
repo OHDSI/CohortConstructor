@@ -1,8 +1,10 @@
-# Generate a combination cohort set between the intersection of different cohorts.
+# Generate a combination cohort set between the intersection of different cohorts
 
 `intersectCohorts()` combines different cohort entries, with those
 records that overlap combined and kept. Cohort entries are when an
-individual was in *both* of the cohorts.
+individual was in *all* of the selected cohorts (or, when
+`returnNonOverlappingCohorts` is `TRUE`, also separate mutually
+exclusive cohorts for entries in only one cohort).
 
 ## Usage
 
@@ -26,23 +28,31 @@ intersectCohorts(
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - gap:
 
   Number of days between two subsequent cohort entries to be merged in a
-  single cohort record.
+  single cohort record. Must be a single non-negative integerish numeric
+  value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
+  `Inf` merges all entries within the same observation period.
 
 - returnNonOverlappingCohorts:
 
-  Whether the generated cohorts are mutually exclusive or not.
+  `TRUE` or `FALSE`. If `FALSE`, only the intersection cohort containing
+  entries present in all selected cohorts is returned. If `TRUE`,
+  mutually exclusive cohorts for entries present in only one of the
+  selected cohorts (named with the prefix `only_in_`) are also returned.
 
 - keepOriginalCohorts:
 
-  If TRUE the original cohorts will be return together with the new
-  ones. If FALSE only the new cohort will be returned.
+  A logical of length 1. If `TRUE`, the original cohorts will be
+  returned together with the new ones. If `FALSE`, only the new
+  cohort(s) will be returned.
 
 - name:
 
@@ -59,7 +69,9 @@ intersectCohorts(
 
 ## Value
 
-A cohort table.
+A cohort table containing the intersected cohort(s) (and, if requested,
+non-overlapping `only_in_` cohorts and/or the original cohorts), written
+to the CDM under `name`.
 
 ## Examples
 
@@ -67,7 +79,7 @@ A cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort3 <- intersectCohorts(cohort = cdm$cohort2, name = "cohort3")

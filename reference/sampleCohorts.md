@@ -1,4 +1,4 @@
-# Sample a cohort table for a given number of individuals.
+# Sample a cohort table for a given number of individuals
 
 `sampleCohorts()` samples an existing cohort table for a given number of
 people. All records of these individuals are preserved.
@@ -23,13 +23,14 @@ sampleCohorts(
 
 - n:
 
-  Number of people to be sampled.
+  A single integer specifying the number of people to be sampled.
 
 - independent:
 
-  If TRUE, cohorts will be sampled independently with each cohort
-  randomly sampled for n. If FALSE, cohorts will be jointly sampled for
-  n across all cohorts.
+  A logical value of length 1 (default `TRUE`). If `TRUE`, cohorts are
+  sampled independently with each cohort randomly sampled for `n`
+  individuals. If `FALSE`, cohorts are jointly sampled for `n`
+  individuals across the selected cohorts.
 
 - cohortId:
 
@@ -44,7 +45,9 @@ sampleCohorts(
 
 ## Value
 
-Cohort table with the specified cohorts sampled.
+A `cohort_table` object with the specified cohorts sampled and cohort
+attrition recorded, or the entry cohort unchanged if `cohortId` is
+invalid or all specified cohorts have `n` or fewer individuals.
 
 ## Examples
 
@@ -52,7 +55,7 @@ Cohort table with the specified cohorts sampled.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 |> sampleCohorts(cohortId = 1, n = 10)

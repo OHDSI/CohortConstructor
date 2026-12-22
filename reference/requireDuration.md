@@ -1,7 +1,9 @@
 # Require cohort entries last for a certain number of days
 
 `requireDuration()` filters cohort records, keeping only those which
-last for the specified amount of days
+last for the specified amount of days. Same-day entry and exit counts as
+one day, and duration is measured inclusively between
+`cohort_start_date` and `cohort_end_date`.
 
 ## Usage
 
@@ -59,7 +61,7 @@ required duration dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireDuration(daysInCohort = c(2, Inf))

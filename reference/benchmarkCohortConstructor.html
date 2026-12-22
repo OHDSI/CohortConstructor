@@ -81,26 +81,46 @@ CIRCE from JSON. More information in the benchmarking vignette.</p>
 
 
 <dt id="arg-runcirce">runCIRCE<a class="anchor" aria-label="anchor" href="#arg-runcirce"></a></dt>
-<dd><p>Whether to run cohorts from JSON definitions generated with
-Atlas.</p></dd>
+<dd><p>A logical indicating whether to run cohorts from JSON
+definitions generated with Atlas. Defaults to <code>TRUE</code>.
+Automatically switched to <code>FALSE</code> with a warning when <code>cdm</code>
+has a <code>local_cdm</code> source.</p></dd>
 
 
 <dt id="arg-runcohortconstructordefinition">runCohortConstructorDefinition<a class="anchor" aria-label="anchor" href="#arg-runcohortconstructordefinition"></a></dt>
-<dd><p>Whether to run the benchmark part where
-cohorts are created with CohortConstructor by definition (one by one,
-separately).</p></dd>
+<dd><p>A logical indicating whether to run
+the benchmark part where cohorts are
+created with CohortConstructor by
+definition (one by one, separately).
+Defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-runcohortconstructordomain">runCohortConstructorDomain<a class="anchor" aria-label="anchor" href="#arg-runcohortconstructordomain"></a></dt>
-<dd><p>Whether to run the benchmark part where
-cohorts are created with CohortConstructor by domain (instantianting base
-cohort all together, as a set).</p></dd>
+<dd><p>A logical indicating whether to run the
+benchmark part where cohorts are created
+with CohortConstructor by domain
+(instantiating base cohorts all together,
+as a set). Defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-dropcohorts">dropCohorts<a class="anchor" aria-label="anchor" href="#arg-dropcohorts"></a></dt>
-<dd><p>Whether to drop cohorts created during benchmark.</p></dd>
+<dd><p>A logical indicating whether to drop the <code>benchmark</code>
+cohort table created during the benchmark. Intermediate
+tables are always dropped regardless of this setting.
+Defaults to <code>TRUE</code>.</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A <code>&lt;summarised_result&gt;</code> object combining benchmark execution
+times, cohort counts, and OMOP table counts, along with cohort
+overlap and timing comparisons when both <code>runCIRCE</code> and at least
+one CohortConstructor benchmark (<code>runCohortConstructorDefinition</code>
+or <code>runCohortConstructorDomain</code>) are <code>TRUE</code>. Intermediate tables
+created during the benchmark are always dropped from <code>cdm</code>, and
+the <code>benchmark</code> cohort table is dropped when <code>dropCohorts</code> is
+<code>TRUE</code>.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

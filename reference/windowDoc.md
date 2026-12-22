@@ -6,5 +6,7 @@ Helper for consistent documentation of `window`.
 
 - window:
 
-  A list of vectors specifying minimum and maximum days from `indexDate`
-  to consider events over.
+  A numeric vector of length two (or a list containing a single
+  length-two numeric vector) specifying the minimum and maximum days
+  from `indexDate` over which to consider events. Only one time window
+  is supported.

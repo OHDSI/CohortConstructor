@@ -6,5 +6,6 @@ Helper for consistent documentation of arguments in `atFirst` functions.
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.

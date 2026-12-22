@@ -1,7 +1,13 @@
 # Generate a new cohort table restricting cohort entries to certain years
 
 `yearCohorts()` splits a cohort into multiple cohorts, one for each
-year.
+year. For each specified year and selected cohort, `cohort_start_date`
+and `cohort_end_date` are trimmed to fall between 1 January and 31
+December of that year, and records outside the year are excluded. New
+cohorts are named by appending `_<year>` to the original cohort name,
+with attrition updated and cohort codelists retained. If `cohortId` is
+empty, an empty cohort table is returned with a warning; if `years` is
+empty, the cohort table is recomputed and returned without splitting.
 
 ## Usage
 
@@ -23,13 +29,16 @@ yearCohorts(
 
 - years:
 
-  Numeric vector of years to use to restrict observation to.
+  Numeric (integerish) vector of years to restrict cohort entries to. If
+  empty, the cohort table is recomputed and returned without splitting.
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - name:
 
@@ -46,7 +55,11 @@ yearCohorts(
 
 ## Value
 
-A cohort table.
+A cohort table (`cohort_table` object) containing one cohort for each
+combination of selected `cohortId` and `years`, with `year`,
+`target_cohort_name`, and `target_cohort_definition_id` added to its
+settings. Returns an empty cohort table (with a warning) if `cohortId`
+is empty, or the recomputed input cohort table if `years` is empty.
 
 ## Examples
 
@@ -54,7 +67,7 @@ A cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>

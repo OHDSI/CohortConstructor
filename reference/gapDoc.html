@@ -64,8 +64,11 @@
 
 
 <dl><dt id="arg-gap">gap<a class="anchor" aria-label="anchor" href="#arg-gap"></a></dt>
-<dd><p>Number of days between two subsequent cohort entries to be merged
-in a single cohort record.</p></dd>
+<dd><p>Number of days between two subsequent cohort entries to be
+merged in a single cohort record. Must be a single non-negative
+integerish numeric value (defaults to <code>0</code>). In <code>collapseCohorts</code>
+and <code>unionCohorts</code>, <code>Inf</code> merges all entries within the same
+observation period.</p></dd>
 
 </dl></div>
 

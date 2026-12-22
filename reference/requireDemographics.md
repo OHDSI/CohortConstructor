@@ -1,7 +1,10 @@
 # Restrict cohort on patient demographics
 
 `requireDemographics()` filters cohort records, keeping only records
-where individuals satisfy the specified demographic criteria.
+where individuals satisfy the specified demographic criteria. The
+criteria cover age range (`ageRange`), sex (`sex`), minimum prior
+observation (`minPriorObservation`), and minimum future observation
+(`minFutureObservation`).
 
 ## Usage
 
@@ -56,8 +59,9 @@ requireDemographics(
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.
 
 - name:
 
@@ -74,7 +78,7 @@ demographic requirements
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

@@ -41,7 +41,7 @@ demographicsCohort(
 
 ## Value
 
-A cohort table
+A cohort table (a `cohort_table` object) stored in `cdm` under `name`.
 
 ## Examples
 

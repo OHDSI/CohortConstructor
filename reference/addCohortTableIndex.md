@@ -18,7 +18,8 @@ addCohortTableIndex(cohort)
 
 ## Value
 
-The cohort table
+The validated `cohort` table (a `cohort_table` object), with an index
+added to the underlying database table when supported.
 
 ## Examples
 

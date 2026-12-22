@@ -1,4 +1,4 @@
-# Require cohort subjects are present (or absence) in another cohort
+# Require cohort subjects are present (or absent) in another cohort
 
 `requireCohortIntersect()` filters a cohort table based on a requirement
 that an individual is seen (or not seen) in another cohort in some time
@@ -32,12 +32,14 @@ requireCohortIntersect(
 
 - targetCohortTable:
 
-  Name of the cohort that we want to check for intersect.
+  Name of the cohort table that we want to check for intersect.
 
 - window:
 
-  A list of vectors specifying minimum and maximum days from `indexDate`
-  to consider events over.
+  A numeric vector of length two (or a list containing a single
+  length-two numeric vector) specifying the minimum and maximum days
+  from `indexDate` over which to consider events. Only one time window
+  is supported.
 
 - intersections:
 
@@ -54,23 +56,19 @@ requireCohortIntersect(
 
 - targetCohortId:
 
-  Vector of cohort definition ids to include.
+  Vector of cohort definition IDs to include. If `NULL`, all cohorts in
+  `targetCohortTable` are included.
 
 - cohortCombinationCriteria:
 
   Can be 'all', 'any', or a numeric vector (length 1 or 2) that
   specifies how many of the target cohorts must meet the intersection
-  requirement. Examples:
-
-  - 'all': must meet criteria for each of the target cohorts.
-
-  - 'any': must meet criteria for only one of the target cohorts.
-
-  - Single value: e.g., `4`, exactly 4 cohorts must meet the criteria.
-    If there were 4 target cohorts, this would be the same as 'all'.
-
-  - Range: e.g., `c(2, Inf)`, must meet criteria at last 2 of the target
-    cohorts. Note, `c(1, Inf)` is equivalent to 'any'.
+  requirement. Examples: 'all': must meet criteria for each of the
+  target cohorts. 'any': must meet criteria for at least one of the
+  target cohorts. Single value: e.g., `4`, exactly 4 cohorts must meet
+  the criteria. If there were 4 target cohorts, this would be the same
+  as 'all'. Range: e.g., `c(2, Inf)`, must meet criteria for at least 2
+  of the target cohorts. Note, `c(1, Inf)` is equivalent to 'any'.
 
 - indexDate:
 
@@ -79,14 +77,14 @@ requireCohortIntersect(
 
 - targetStartDate:
 
-  Start date of reference in cohort table.
+  Start date of reference in the target table.
 
 - targetEndDate:
 
-  End date of reference in cohort table. If NULL, incidence of target
-  event in the window will be considered as intersection, otherwise
-  prevalence of that event will be used as intersection (overlap between
-  cohort and event).
+  End date of reference in the target table. If `NULL`, incidence of
+  target event in the window will be considered as intersection,
+  otherwise prevalence of that event will be used as intersection
+  (overlap between cohort and event).
 
 - censorDate:
 
@@ -95,8 +93,9 @@ requireCohortIntersect(
 
 - atFirst:
 
-  If FALSE the requirement will be applied to all records, if TRUE, it
-  will only be required for the first entry of each subject.
+  A logical value of length 1. If `FALSE` (the default), the requirement
+  is applied to all records; if `TRUE`, it is only required for the
+  first entry of each subject.
 
 - name:
 
@@ -104,7 +103,10 @@ requireCohortIntersect(
 
 ## Value
 
-Cohort table with only those entries satisfying the criteria
+A `cohort_table` object with only those entries satisfying the criteria
+for the specified `cohortId` (cohorts not in `cohortId` are kept
+unchanged), with attrition recorded. If `cohortId` is invalid (length
+0), the entry `cohort` is returned unchanged with a warning.
 
 ## Examples
 
@@ -112,7 +114,7 @@ Cohort table with only those entries satisfying the criteria
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireCohortIntersect(targetCohortTable = "cohort2",

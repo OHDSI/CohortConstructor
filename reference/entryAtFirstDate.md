@@ -1,4 +1,4 @@
-# Update cohort start date to be the first date from of a set of column dates
+# Update cohort start date to be the first date from a set of column dates
 
 `entryAtFirstDate()` resets cohort start date based on a set of
 specified column dates. The first date that occurs is chosen.

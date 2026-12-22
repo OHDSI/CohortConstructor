@@ -1,7 +1,11 @@
 # Restrict cohort to first entry
 
 `requireIsFirstEntry()` filters cohort records, keeping only the first
-cohort entry per person.
+cohort entry (earliest `cohort_start_date`) per person within each
+cohort. When `cohortId` is specified, only those cohorts are modified
+while all other cohorts are kept unchanged. Attrition is recorded for
+the modified cohorts, and if `cohortId` is invalid (empty after
+validation), the entry cohort is returned unmodified with a warning.
 
 ## Usage
 
@@ -29,7 +33,7 @@ requireIsFirstEntry(
 
 - reason:
 
-  A character vector to populate the reason in the attrition.
+  A single character string to populate the reason in the attrition.
 
 - name:
 
@@ -45,7 +49,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsFirstEntry(cdm$cohort1)
 #> Warning: The `name` argument was not provided.

@@ -1,6 +1,11 @@
-# Utility function to change the name of a cohort.
+# Utility function to change the name of a cohort
 
-Utility function to change the name of a cohort.
+`renameCohort()` updates the `cohort_name` attribute in a cohort table's
+settings for the specified cohorts. When `newCohortName` is a single
+string containing `{cohort_name}`, it replaces that placeholder with
+each existing cohort name across the table. The resulting
+`newCohortName` values must be unique, non-empty character strings
+matching the length of `cohortId`.
 
 ## Usage
 
@@ -16,7 +21,9 @@ renameCohort(cohort, newCohortName, cohortId = NULL)
 
 - newCohortName:
 
-  Character vector with same
+  A character vector of unique, non-empty new cohort names with the same
+  length as `cohortId`, or a single string containing `{cohort_name}` to
+  replace.
 
 - cohortId:
 
@@ -35,7 +42,7 @@ A cohort_table object.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_diu' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 settings(cdm$cohort1)

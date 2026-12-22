@@ -18,14 +18,14 @@ functions.
 
 - targetStartDate:
 
-  Start date of reference in cohort table.
+  Start date of reference in the target table.
 
 - targetEndDate:
 
-  End date of reference in cohort table. If NULL, incidence of target
-  event in the window will be considered as intersection, otherwise
-  prevalence of that event will be used as intersection (overlap between
-  cohort and event).
+  End date of reference in the target table. If `NULL`, incidence of
+  target event in the window will be considered as intersection,
+  otherwise prevalence of that event will be used as intersection
+  (overlap between cohort and event).
 
 - censorDate:
 
@@ -34,11 +34,12 @@ functions.
 
 - targetCohortTable:
 
-  Name of the cohort that we want to check for intersect.
+  Name of the cohort table that we want to check for intersect.
 
 - targetCohortId:
 
-  Vector of cohort definition ids to include.
+  Vector of cohort definition IDs to include. If `NULL`, all cohorts in
+  `targetCohortTable` are included.
 
 - tableName:
 
@@ -52,14 +53,9 @@ functions.
 
   Can be 'all', 'any', or a numeric vector (length 1 or 2) that
   specifies how many of the target cohorts must meet the intersection
-  requirement. Examples:
-
-  - 'all': must meet criteria for each of the target cohorts.
-
-  - 'any': must meet criteria for only one of the target cohorts.
-
-  - Single value: e.g., `4`, exactly 4 cohorts must meet the criteria.
-    If there were 4 target cohorts, this would be the same as 'all'.
-
-  - Range: e.g., `c(2, Inf)`, must meet criteria at last 2 of the target
-    cohorts. Note, `c(1, Inf)` is equivalent to 'any'.
+  requirement. Examples: 'all': must meet criteria for each of the
+  target cohorts. 'any': must meet criteria for at least one of the
+  target cohorts. Single value: e.g., `4`, exactly 4 cohorts must meet
+  the criteria. If there were 4 target cohorts, this would be the same
+  as 'all'. Range: e.g., `c(2, Inf)`, must meet criteria for at least 2
+  of the target cohorts. Note, `c(1, Inf)` is equivalent to 'any'.

@@ -7,9 +7,11 @@ Helper for consistent documentation of `conceptCohort` and
 
 - typeConceptId:
 
-  Type concept id used to subset tables. See:
+  Integerish numeric vector of type concept IDs used to subset tables.
+  See:
   https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
-  If `NULL` no filtering is applied.
+  If `NULL` (default) no filtering is applied; if an empty non-`NULL`
+  vector is provided, an empty cohort is returned.
 
 - useRecordsBeforeObservation:
 
@@ -29,9 +31,10 @@ Helper for consistent documentation of `conceptCohort` and
 
 - subsetCohort:
 
-  A character refering to a cohort table containing individuals for whom
-  cohorts will be generated. Only individuals in this table will appear
-  in the generated cohort.
+  A single character string referring to a cohort table in `cdm`
+  containing individuals for whom cohorts will be generated. Only
+  individuals in this table will appear in the generated cohort. If
+  `NULL` (default), no subsetting is applied.
 
 - subsetCohortId:
 

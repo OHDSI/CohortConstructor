@@ -36,8 +36,8 @@ padCohortStart(
 
 - collapse:
 
-  Whether to collapse the overlapping records (TRUE) or drop the records
-  that have an ongoing prior record.
+  Whether to collapse the overlapping records (`TRUE`, default) or drop
+  the records that have an ongoing prior record (`FALSE`).
 
 - requireFullContribution:
 
@@ -68,7 +68,7 @@ padCohortStart(
 
 ## Value
 
-Cohort table
+A `cohort_table` object with updated `cohort_start_date` values.
 
 ## Examples
 
@@ -76,7 +76,7 @@ Cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_diu' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 # add 10 days to each cohort entry
 cdm$cohort1 |>

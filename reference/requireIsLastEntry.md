@@ -1,7 +1,8 @@
 # Restrict cohort to last entry per person
 
 `requireIsLastEntry()` filters cohort records, keeping only the last
-cohort entry per person.
+cohort entry per person and cohort. If `cohortId` is specified, only
+those cohorts are modified and other cohorts are left unchanged.
 
 ## Usage
 
@@ -29,7 +30,7 @@ requireIsLastEntry(
 
 - reason:
 
-  A character vector to populate the reason in the attrition.
+  A single character string to populate the reason in the attrition.
 
 - name:
 
@@ -45,7 +46,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_mds' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsLastEntry(cdm$cohort1)
 #> Warning: The `name` argument was not provided.

@@ -6,5 +6,5 @@ Helper for consistent documentation of `collapse`.
 
 - collapse:
 
-  Whether to collapse the overlapping records (TRUE) or drop the records
-  that have an ongoing prior record.
+  Whether to collapse the overlapping records (`TRUE`, default) or drop
+  the records that have an ongoing prior record (`FALSE`).

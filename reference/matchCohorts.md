@@ -35,26 +35,30 @@ matchCohorts(
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - matchSex:
 
-  Whether to match in sex.
+  `TRUE` or `FALSE`. If TRUE, matched on sex.
 
 - matchYearOfBirth:
 
-  Whether to match in year of birth.
+  `TRUE` or `FALSE`. If TRUE, matched on year of birth.
 
 - ratio:
 
-  Number of allowed matches per individual in the target cohort.
+  Numeric of length 1 (`>= 0`) specifying the number of allowed matches
+  per record in the target cohort. Must be at least `1`.
 
 - keepOriginalCohorts:
 
-  If TRUE the original cohorts will be return together with the new
-  ones. If FALSE only the new cohort will be returned.
+  A logical of length 1. If `TRUE`, the original cohorts will be
+  returned together with the new ones. If `FALSE`, only the new
+  cohort(s) will be returned.
 
 - name:
 
@@ -71,7 +75,13 @@ matchCohorts(
 
 ## Value
 
-A cohort table.
+A `cohort_table` object stored in the `cdm` containing the matched
+target (`"_sampled"`) and control (`"_matched"`) cohorts, plus the
+original cohorts when `keepOriginalCohorts = TRUE`. Cohort settings
+include the additional columns `target_table_name`, `target_cohort_id`,
+`target_cohort_name`, `match_sex`, `match_year_of_birth`, and
+`match_status`. Returns an empty cohort table with a warning if
+`cohortId` is empty or invalid.
 
 ## Details
 

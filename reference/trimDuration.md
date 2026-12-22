@@ -1,7 +1,9 @@
 # Trim cohort dates to be within a certain interval of days
 
-`trimDuration()` resets the cohort start and end date, keeping only
-those which include the specified amount of days
+`trimDuration()` resets the cohort start and end dates relative to the
+original cohort start date, trimming entries to the specified range of
+days and dropping records whose trimmed start date falls after their end
+date. It also records the change in cohort attrition.
 
 ## Usage
 
@@ -23,10 +25,12 @@ trimDuration(
 
 - daysInCohort:
 
-  Number of days cohort relative to current cohort start dates. Cohort
-  entries will be trimmed to these dates. Note, cohort entry and exit on
-  the same day counts as one day in the cohort.Set lower bound to 1 if
-  keeping cohort start to the same as current cohort start.
+  Length-2 integer or numeric vector giving the minimum and maximum
+  number of days in the cohort relative to the current cohort start
+  date. Cohort entries are trimmed to these bounds (use `Inf` for the
+  upper bound to avoid trimming the end date). Note that cohort entry
+  and exit on the same day counts as one day in the cohort. Set the
+  lower bound to 1 to keep the cohort start date unchanged.
 
 - cohortId:
 
@@ -47,8 +51,9 @@ trimDuration(
 
 ## Value
 
-The cohort table with any cohort entries that last less or more than the
-required duration dropped
+A `cohort_table` object with cohort dates trimmed to the specified day
+range and any entries with `cohort_start_date > cohort_end_date`
+dropped. Cohort attrition is updated.
 
 ## Examples
 
@@ -56,7 +61,7 @@ required duration dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpBHEZmo/id_boq' already exists
+#> Warning: '/tmp/RtmpyTQ8Je/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

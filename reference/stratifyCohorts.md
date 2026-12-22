@@ -1,7 +1,15 @@
 # Create a new cohort table from stratifying an existing one
 
-`stratifyCohorts()` creates new cohorts, splitting an existing cohort
-based on specified columns on which to stratify on.
+`stratifyCohorts()` creates new cohorts by splitting existing cohorts
+according to specified columns in `cohort`. Settings, attrition, and
+codelist attributes are updated for each resulting stratum, with
+`target_cohort_id`, `target_cohort_name`, `target_cohort_table_name`,
+and `strata_columns` added to settings (overwriting any conflicting
+columns with an informational message). If `strata` is empty or the
+cohort has no records,
+[`subsetCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/subsetCohorts.md)
+is returned instead; if `cohortId` is empty or invalid, a warning is
+issued and an empty cohort table is returned.
 
 ## Usage
 
@@ -23,17 +31,23 @@ stratifyCohorts(
 
 - strata:
 
-  A strata list that point to columns in cohort table.
+  A list of character vectors (or a single character vector, which is
+  wrapped in a list) naming columns in `cohort` to stratify by. Each
+  element defines a separate stratification combination; if empty, no
+  stratification is applied.
 
 - cohortId:
 
-  Vector identifying which cohorts to include (cohort_definition_id or
-  cohort_name). Cohorts not included will be removed from the cohort
-  set.
+  Vector identifying which cohorts to include (`cohort_definition_id` or
+  `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
+  included are removed from the cohort set, unless retained via
+  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
+  `negate = TRUE`.
 
 - removeStrata:
 
-  Whether to remove strata columns from final cohort table.
+  `TRUE` or `FALSE`. If `TRUE` strata columns will be removed from the
+  final cohort table. If `FALSE` they will be kept.
 
 - name:
 
@@ -41,7 +55,12 @@ stratifyCohorts(
 
 ## Value
 
-Cohort table stratified.
+A `cohort_table` object in the CDM containing the stratified cohorts
+under `name`, with updated settings, attrition, and codelist attributes.
+If `cohortId` is empty or invalid, an empty `cohort_table` is returned
+with a warning. By default (unless
+`getOption("CohortConstructor.use_indexes")` is `FALSE`), an index is
+added on `subject_id` and `cohort_start_date`.
 
 ## Examples
 

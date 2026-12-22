@@ -64,8 +64,13 @@
 
 
 <dl><dt id="arg-conceptset">conceptSet<a class="anchor" aria-label="anchor" href="#arg-conceptset"></a></dt>
-<dd><p>A conceptSet, which can either be a codelist
-or a conceptSetExpression.</p></dd>
+<dd><p>A <code>conceptSet</code>, which can either be a <code>codelist</code> or a
+<code>conceptSetExpression</code> (validated with
+<code><a href="https://darwin-eu.github.io/omopgenerics/reference/validateConceptSetArgument.html" class="external-link">omopgenerics::validateConceptSetArgument()</a></code>). Only one
+entry is allowed in <code><a href="measurementCohort.html">measurementCohort()</a></code>. If empty,
+<code><a href="conceptCohort.html">conceptCohort()</a></code> and <code><a href="measurementCohort.html">measurementCohort()</a></code> return an
+empty cohort, and <code><a href="requireConceptIntersect.html">requireConceptIntersect()</a></code> returns the
+input cohort.</p></dd>
 
 </dl></div>
 
