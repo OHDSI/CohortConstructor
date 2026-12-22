@@ -15,11 +15,15 @@ yearCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{years}{Numeric vector of years to use to restrict observation to.}
+\item{years}{Numeric (integerish) vector of years to restrict cohort
+entries to. If empty, the cohort table is recomputed and
+returned without splitting.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -31,10 +35,22 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A cohort table (\code{cohort_table} object) containing one cohort for
+each combination of selected \code{cohortId} and \code{years}, with \code{year},
+\code{target_cohort_name}, and \code{target_cohort_definition_id} added to
+its settings. Returns an empty cohort table (with a warning) if
+\code{cohortId} is empty, or the recomputed input cohort table if
+\code{years} is empty.
 }
 \description{
 \code{yearCohorts()} splits a cohort into multiple cohorts, one for each year.
+For each specified year and selected cohort, \code{cohort_start_date} and
+\code{cohort_end_date} are trimmed to fall between 1 January and 31 December of
+that year, and records outside the year are excluded. New cohorts are named
+by appending \verb{_<year>} to the original cohort name, with attrition updated
+and cohort codelists retained. If \code{cohortId} is empty, an empty cohort
+table is returned with a warning; if \code{years} is empty, the cohort table is
+recomputed and returned without splitting.
 }
 \examples{
 \donttest{

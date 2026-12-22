@@ -21,27 +21,37 @@ conceptCohort(
 \arguments{
 \item{cdm}{A cdm reference.}
 
-\item{conceptSet}{A conceptSet, which can either be a codelist
-or a conceptSetExpression.}
+\item{conceptSet}{A \code{conceptSet}, which can either be a \code{codelist} or a
+\code{conceptSetExpression} (validated with
+\code{omopgenerics::validateConceptSetArgument()}). Only one
+entry is allowed in \code{measurementCohort()}. If empty,
+\code{conceptCohort()} and \code{measurementCohort()} return an
+empty cohort, and \code{requireConceptIntersect()} returns the
+input cohort.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
 \item{exit}{How the cohort end date is defined. Can be either
-"event_end_date" or "event_start_date".}
+\code{"event_end_date"} (default) or \code{"event_start_date"}.}
 
-\item{overlap}{How to deal with overlapping records. In all
-cases cohort start will be set as the earliest start date. If
-"merge", cohort end will be the latest end date. If "extend",
-cohort end date will be set by adding together the total days
-from each of the overlapping records.}
+\item{overlap}{How to deal with overlapping records. In all cases cohort
+start is set as the earliest start date. If \code{"merge"}
+(default), cohort end is the latest end date (or duplicate
+records are dropped when \code{exit = "event_start_date"}). If
+\code{"extend"}, cohort end date is set by adding together the
+total days from each of the overlapping records.}
 
-\item{table}{Name of OMOP tables to search for records of the concepts
-provided. If NULL, each concept will be search at the assigned domain in
-the concept table.}
+\item{table}{Character vector with names of OMOP tables to search for
+records of the concepts provided. If \code{NULL} (default), each
+concept is searched in its assigned domain in the \code{concept}
+table.}
 
-\item{typeConceptId}{Type concept id used to subset tables. See:
-https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept. If
-\code{NULL} no filtering is applied.}
+\item{typeConceptId}{Integerish numeric vector of type concept IDs used to
+subset tables. See:
+https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
+If \code{NULL} (default) no filtering is applied; if an
+empty non-\code{NULL} vector is provided, an empty cohort
+is returned.}
 
 \item{useRecordsBeforeObservation}{If FALSE, only records that fall entirely
 (start and end) within an observation period are used.
@@ -55,16 +65,23 @@ corresponding observation period.}
 used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
-\item{subsetCohort}{A character refering to a cohort table containing
-individuals for whom cohorts will be generated. Only individuals in this
-table will appear in the generated cohort.}
+\item{subsetCohort}{A single character string referring to a cohort table
+in \code{cdm} containing individuals for whom cohorts will
+be generated. Only individuals in this table will
+appear in the generated cohort. If \code{NULL} (default), no
+subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
 }
 \value{
-A cohort table
+A \code{cohort_table} object (\code{cdm[[name]]}) containing columns
+\code{cohort_definition_id}, \code{subject_id}, \code{cohort_start_date}, and
+\code{cohort_end_date}, along with cohort attributes (set, attrition,
+and codelist). Returns an empty \code{cohort_table} if no matching
+records are found or if \code{conceptSet}, \code{typeConceptId}, or the
+filtered \code{subsetCohort} is empty.
 }
 \description{
 \code{conceptCohort()} creates a cohort table from patient records from the

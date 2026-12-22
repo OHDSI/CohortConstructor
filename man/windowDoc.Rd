@@ -4,8 +4,10 @@
 \alias{windowDoc}
 \title{Helper for consistent documentation of \code{window}.}
 \arguments{
-\item{window}{A list of vectors specifying minimum and maximum days from
-\code{indexDate} to consider events over.}
+\item{window}{A numeric vector of length two (or a list containing a single
+length-two numeric vector) specifying the minimum and maximum
+days from \code{indexDate} over which to consider events. Only one
+time window is supported.}
 }
 \description{
 Helper for consistent documentation of \code{window}.

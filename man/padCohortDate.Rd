@@ -22,12 +22,16 @@ padCohortDate(
 \item{days}{Integer with the number of days to add or name of a column (that
 must be numeric) to add.}
 
-\item{cohortDate}{'cohort_start_date' or 'cohort_end_date'.}
+\item{cohortDate}{A character string specifying the column to update:
+\code{"cohort_start_date"} (default) or \code{"cohort_end_date"}.}
 
-\item{indexDate}{Variable in cohort that contains the index date to add.}
+\item{indexDate}{A character string specifying the column in \code{cohort} that
+contains the index date to add \code{days} to. Defaults to
+\code{"cohort_start_date"}.}
 
-\item{collapse}{Whether to collapse the overlapping records (TRUE) or drop
-the records that have an ongoing prior record.}
+\item{collapse}{Whether to collapse the overlapping records (\code{TRUE},
+default) or drop the records that have an ongoing prior
+record (\code{FALSE}).}
 
 \item{requireFullContribution}{Whether to require individuals to contribute all
 required days. If TRUE, those individuals for which adding days would take

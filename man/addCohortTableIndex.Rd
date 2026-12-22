@@ -10,7 +10,8 @@ addCohortTableIndex(cohort)
 \item{cohort}{A cohort table in a cdm reference.}
 }
 \value{
-The cohort table
+The validated \code{cohort} table (a \code{cohort_table} object), with an
+index added to the underlying database table when supported.
 }
 \description{
 Adds an index on subject_id and cohort_start_date to a cohort table. Note,

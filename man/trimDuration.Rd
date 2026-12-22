@@ -15,10 +15,12 @@ trimDuration(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{daysInCohort}{Number of days cohort relative to current cohort start
-dates. Cohort entries will be trimmed to these dates. Note, cohort entry and
-exit on the same day counts as one day in the cohort.Set lower bound
-to 1 if keeping cohort start to the same as current cohort start.}
+\item{daysInCohort}{Length-2 integer or numeric vector giving the minimum
+and maximum number of days in the cohort relative to the current cohort
+start date. Cohort entries are trimmed to these bounds (use \code{Inf} for the
+upper bound to avoid trimming the end date). Note that cohort entry and
+exit on the same day counts as one day in the cohort. Set the lower bound
+to 1 to keep the cohort start date unchanged.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
@@ -30,12 +32,15 @@ rest will remain unchanged.}
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-The cohort table with any cohort entries that last less or more than
-the required duration dropped
+A \code{cohort_table} object with cohort dates trimmed to the specified
+day range and any entries with \code{cohort_start_date > cohort_end_date} dropped.
+Cohort attrition is updated.
 }
 \description{
-\code{trimDuration()} resets the cohort start and end date, keeping only those
-which include the specified amount of days
+\code{trimDuration()} resets the cohort start and end dates relative to the
+original cohort start date, trimming entries to the specified range of days
+and dropping records whose trimmed start date falls after their end date.
+It also records the change in cohort attrition.
 }
 \examples{
 \donttest{

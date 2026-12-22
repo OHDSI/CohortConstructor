@@ -2,7 +2,10 @@
 #'
 #' @description
 #' `requireDemographics()` filters cohort records, keeping only records where
-#' individuals satisfy the specified demographic criteria.
+#' individuals satisfy the specified demographic criteria. The criteria cover
+#' age range (`ageRange`), sex (`sex`), minimum prior observation
+#' (`minPriorObservation`), and minimum future observation
+#' (`minFutureObservation`).
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc

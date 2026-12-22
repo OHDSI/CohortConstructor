@@ -17,8 +17,11 @@
 #' @inheritParams collapseDoc
 #' @inheritParams daysDoc
 #' @inheritParams requireFullContributionDoc
-#' @param cohortDate 'cohort_start_date' or 'cohort_end_date'.
-#' @param indexDate Variable in cohort that contains the index date to add.
+#' @param cohortDate A character string specifying the column to update:
+#'   `"cohort_start_date"` (default) or `"cohort_end_date"`.
+#' @param indexDate A character string specifying the column in `cohort` that
+#'   contains the index date to add `days` to. Defaults to
+#'   `"cohort_start_date"`.
 #' @inheritParams softValidationDoc
 #'
 #' @return Cohort table
@@ -78,7 +81,7 @@ padCohortDate <- function(cohort,
 #' @inheritParams requireFullContributionDoc
 #' @inheritParams softValidationDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object with updated `cohort_end_date` values.
 #' @export
 #'
 #' @examples
@@ -128,7 +131,7 @@ padCohortEnd <- function(cohort,
 #' @inheritParams requireFullContributionDoc
 #' @inheritParams softValidationDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object with updated `cohort_start_date` values.
 #' @export
 #'
 #' @examples

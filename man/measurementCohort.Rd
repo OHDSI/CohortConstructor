@@ -21,43 +21,38 @@ measurementCohort(
 \arguments{
 \item{cdm}{A cdm reference.}
 
-\item{conceptSet}{A conceptSet, which can either be a codelist
-or a conceptSetExpression.}
+\item{conceptSet}{A \code{conceptSet}, which can either be a \code{codelist} or a
+\code{conceptSetExpression} (validated with
+\code{omopgenerics::validateConceptSetArgument()}). Only one
+entry is allowed in \code{measurementCohort()}. If empty,
+\code{conceptCohort()} and \code{measurementCohort()} return an
+empty cohort, and \code{requireConceptIntersect()} returns the
+input cohort.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
 \item{valueAsConcept}{A named list defining cohorts based on measurement
 values as concept IDs. Each element name defines the name of cohort to
 create, and its value is a vector of concept IDs used to filter measurements
-by \code{value_as_concept_id.}
-If NULL, all records will be included regardless of \code{value_as_concept_id.}
-
-For instance, to create two bmi cohorts from a bmi \code{conceptSet} we can do the
-following:
-\code{valueAsConcept = list(high_bmi = c(4328749, 35819253), low_bmi = c(4267416, 45881666))}
-
-See more examples in the function examples.}
+by \code{value_as_concept_id}. If \code{NULL}, no filtering is applied on
+\code{value_as_concept_id}.}
 
 \item{valueAsNumber}{A named list defining cohorts based on numeric
 measurement ranges.
 Each list element should contain one or more numeric vectors of length two,
 specifying the allowed range(s) for the measurement value.
 If the numeric vector is named, the name should correspond to the
-\code{unit_concept_id} that will be used for that range.
+\code{unit_concept_id} that will be used for that range.}
 
-For example, the following creates a cohort named "low_weight" based on
-measurements recorded in kilograms (unit_concept_id = 9529) and stones
-(unit_concept_id = 21498905):
-\code{valueAsNumber = list("low_weight" = list("9529" = c(30, 40), "21498905" = c(4.7, 6.3))) }
+\item{table}{Character vector specifying which OMOP tables to use. Accepts
+"measurement", "observation", or both. Defaults to \code{NULL}.}
 
-See the examples below for how to define multiple cohorts based on different measurement filters.}
-
-\item{table}{Character vector specifying which OMOP tables to use.
-Accepts "measurement", "observation", or both.}
-
-\item{typeConceptId}{Type concept id used to subset tables. See:
-https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept. If
-\code{NULL} no filtering is applied.}
+\item{typeConceptId}{Integerish numeric vector of type concept IDs used to
+subset tables. See:
+https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
+If \code{NULL} (default) no filtering is applied; if an
+empty non-\code{NULL} vector is provided, an empty cohort
+is returned.}
 
 \item{useRecordsBeforeObservation}{If FALSE, only records that fall entirely
 (start and end) within an observation period are used.
@@ -71,16 +66,19 @@ corresponding observation period.}
 used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
-\item{subsetCohort}{A character refering to a cohort table containing
-individuals for whom cohorts will be generated. Only individuals in this
-table will appear in the generated cohort.}
+\item{subsetCohort}{A single character string referring to a cohort table
+in \code{cdm} containing individuals for whom cohorts will
+be generated. Only individuals in this table will
+appear in the generated cohort. If \code{NULL} (default), no
+subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
 }
 \value{
-A cohort table.
+A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing
+the cohort set, attrition, and codelist attributes.
 }
 \description{
 \code{measurementCohort()} creates cohorts based on patient records from the

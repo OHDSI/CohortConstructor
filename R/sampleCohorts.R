@@ -1,4 +1,4 @@
-#' Sample a cohort table for a given number of individuals.
+#' Sample a cohort table for a given number of individuals
 #'
 #' @description
 #' `sampleCohorts()` samples an existing cohort table for a given number of
@@ -7,12 +7,16 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param n Number of people to be sampled.
-#' @param independent If TRUE, cohorts will be sampled independently with each
-#' cohort randomly sampled for n. If FALSE, cohorts will be jointly sampled for
-#' n across all cohorts.
+#' @param n A single integer specifying the number of people to be sampled.
+#' @param independent A logical value of length 1 (default `TRUE`). If `TRUE`,
+#' cohorts are sampled independently with each cohort randomly sampled for `n`
+#' individuals. If `FALSE`, cohorts are jointly sampled for `n` individuals
+#' across the selected cohorts.
 #'
-#' @return Cohort table with the specified cohorts sampled.
+#' @return A `cohort_table` object with the specified cohorts sampled and
+#'   cohort attrition recorded, or the entry cohort unchanged if
+#'   `cohortId` is invalid or all specified cohorts have `n` or fewer
+#'   individuals.
 #'
 #' @export
 #'

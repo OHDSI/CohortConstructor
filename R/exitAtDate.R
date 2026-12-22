@@ -12,14 +12,19 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param persistAcrossObservationPeriods If FALSE, limits the cohort to one entry per
-#' person, ending at the current observation period. If TRUE, subsequent
-#' observation periods will create new cohort entries (starting from the start
-#' of that observation period and ending at the end of that observation
-#' period).
+#' @param persistAcrossObservationPeriods A logical value of length 1 (default
+#'   `FALSE`). If `FALSE`, each entry  ends at the end of its current
+#'   observation period, and overlapping entries within the same observation
+#'   period are merged. If `TRUE`, subsequent observation periods also
+#'   create new cohort entries starting at `observation_period_start_date`
+#'   and ending at `observation_period_end_date`.
 #' @inheritParams softValidationDoc
 #'
-#' @return The cohort table.
+#' @return A `cohort_table` object stored under `name` in the `cdm` reference
+#'   with updated `cohort_end_date` values, extra columns dropped,
+#'   overlapping entries merged, and updated cohort attrition. If
+#'   `cohortId` is empty or invalid, the entry cohort is returned
+#'   unchanged with a warning.
 #'
 #' @description
 #' This functions changes cohort end date to the end date of the observation
@@ -144,18 +149,24 @@ exitAtObservationEnd <- function(cohort,
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param requireDeath If TRUE, subjects without a death record will be dropped,
-#' while if FALSE their end date will be left as is.
+#' @param requireDeath A single logical value (default `FALSE`). If `TRUE`,
+#'   cohort records for subjects without a death record are
+#'   dropped; if `FALSE`, their end date is left as is.
 #' @inheritParams softValidationDoc
 #'
-#' @return The cohort table.
+#' @return A `cohort_table` object stored in the CDM under `name`, with cohort
+#'   end dates updated to the death date and overlapping periods merged.
+#'   Extra columns are dropped, cohorts not selected by `cohortId`
+#'   remain unchanged, and cohort attrition is updated. If no valid
+#'   `cohortId` is provided, a warning is issued and the entry cohort is
+#'   returned under `name`.
 #'
 #' @description
-#' This functions changes cohort end date to subject's death date. If no death
-#' is recorded, the original cohort end date is retained unless `requireDeath
-#' = TRUE`, in which case the record is excluded. In the case were this
-#' generates overlapping records in the cohort, those overlapping entries will
-#' be merged.
+#' This function changes cohort end date to the subject's death date. If no
+#' death is recorded, the original cohort end date is retained unless
+#' `requireDeath = TRUE`, in which case the record is excluded. In the case
+#' where this generates overlapping records in the cohort, those overlapping
+#' entries are merged. Any extra columns in the cohort table are dropped.
 #'
 #'
 #' @export

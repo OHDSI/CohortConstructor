@@ -1,16 +1,32 @@
 #' Create a new cohort table from stratifying an existing one
 #'
 #' @description
-#' `stratifyCohorts()` creates new cohorts, splitting an existing cohort based
-#' on specified columns on which to stratify on.
+#' `stratifyCohorts()` creates new cohorts by splitting existing cohorts
+#' according to specified columns in `cohort`. Settings, attrition, and
+#' codelist attributes are updated for each resulting stratum, with
+#' `target_cohort_id`, `target_cohort_name`, `target_cohort_table_name`, and
+#' `strata_columns` added to settings (overwriting any conflicting columns
+#' with an informational message). If `strata` is empty or the cohort has no
+#' records, `subsetCohorts()` is returned instead; if `cohortId` is empty or
+#' invalid, a warning is issued and an empty cohort table is returned.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
-#' @param strata A strata list that point to columns in cohort table.
-#' @param removeStrata Whether to remove strata columns from final cohort table.
+#' @param strata A list of character vectors (or a single character vector,
+#' which is wrapped in a list) naming columns in `cohort` to stratify by.
+#' Each element defines a separate stratification combination; if empty,
+#' no stratification is applied.
+#' @param removeStrata `TRUE` or `FALSE`. If `TRUE` strata
+#'  columns will be removed from the final cohort table. If `FALSE` they
+#'  will be kept.
 #'
-#' @return Cohort table stratified.
+#' @return A `cohort_table` object in the CDM containing the stratified
+#'   cohorts under `name`, with updated settings, attrition, and
+#'   codelist attributes. If `cohortId` is empty or invalid, an empty
+#'   `cohort_table` is returned with a warning. By default (unless
+#'   `getOption("CohortConstructor.use_indexes")` is `FALSE`), an index
+#'   is added on `subject_id` and `cohort_start_date`.
 #'
 #' @export
 #'

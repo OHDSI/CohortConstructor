@@ -4,7 +4,8 @@
 \alias{simpleReasonDoc}
 \title{Helper for consistent documentation of \code{reason}.}
 \arguments{
-\item{reason}{A character vector to populate the reason in the attrition.}
+\item{reason}{A single character string to populate the reason in the
+attrition.}
 }
 \description{
 Helper for consistent documentation of \code{reason}.

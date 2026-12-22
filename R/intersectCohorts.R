@@ -1,23 +1,30 @@
 #' Generate a combination cohort set between the intersection of different
-#' cohorts.
+#' cohorts
 #'
 #' @description
 #' `intersectCohorts()` combines different cohort entries, with those records
-#' that overlap combined and kept. Cohort entries are when an individual was in
-#' _both_ of the cohorts.
+#' that overlap combined and kept. Cohort entries are when an individual was
+#' in _all_ of the selected cohorts (or, when `returnNonOverlappingCohorts` is
+#' `TRUE`, also separate mutually exclusive cohorts for entries in only one
+#' cohort).
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams gapDoc
 #' @inheritParams nameDoc
 #' @inheritParams keepOriginalCohortsDoc
-#' @param returnNonOverlappingCohorts Whether the generated cohorts are mutually
-#' exclusive or not.
+#' @param returnNonOverlappingCohorts `TRUE` or `FALSE`. If `FALSE`, only the
+#' intersection cohort containing entries present in all selected cohorts is
+#' returned. If `TRUE`, mutually exclusive cohorts for entries present in only
+#' one of the selected cohorts (named with the prefix `only_in_`) are also
+#' returned.
 #' @inheritParams softValidationDoc
 #'
 #' @export
 #'
-#' @return A cohort table.
+#' @return A cohort table containing the intersected cohort(s) (and, if
+#'   requested, non-overlapping `only_in_` cohorts and/or the original
+#'   cohorts), written to the CDM under `name`.
 #'
 #' @examples
 #' \donttest{

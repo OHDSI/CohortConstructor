@@ -1,16 +1,16 @@
-#' Create cohorts based on a arbitrary fields in the OMOP CDM
+#' Create cohorts based on an arbitrary field in the OMOP CDM
 #'
 #' @description
-#' `customCohort()` creates a cohort table from patient records from the
-#' clinical tables in the OMOP CDM using user-specified values in a given
-#' `field`.
+#' `customCohort()` creates a cohort table from patient records in an OMOP CDM
+#' `table` using user-specified values in a given `field`.
 #'
 #' @inheritParams cdmDoc
-#' @param table Name of OMOP tables to search for records of the concepts
-#' provided. If NULL, each concept will be search at the assigned domain in
-#' the concept table.
+#' @param table Character string giving the name of an OMOP CDM table to
+#'   search for records matching `values` in `field`.
 #' @param field Field within which to search for the specified values
-#' @param values description
+#' @param values A named list of values to match against `field`. Each element
+#'   defines a separate cohort named after the element. If empty,
+#'   an empty cohort table is returned.
 #' @inheritParams nameDoc
 #' @inheritParams baseCohortDoc
 #' @param exit How the cohort end date is defined. Can be either
@@ -23,7 +23,9 @@
 #'
 #' @export
 #'
-#' @return A cohort table
+#' @return A `cohort_table` object stored in `cdm` under `name`. Returns an
+#'   empty cohort table if `values` is empty, if `subsetCohort` contains
+#'   no individuals, or if no matching records are found.
 #'
 #' @examples
 #' \donttest{

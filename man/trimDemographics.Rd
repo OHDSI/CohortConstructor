@@ -35,8 +35,11 @@ days in the database.}
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-The cohort table with only records for individuals satisfying the
-demographic requirements
+A \code{cohort_table} with trimmed \code{cohort_start_date} and
+\code{cohort_end_date} containing only records satisfying the
+demographic requirements, along with updated cohort settings and
+attrition. If \code{cohortId} is invalid or empty, a warning is issued
+and an empty \code{cohort_table} is returned.
 }
 \description{
 \code{trimDemographics()} resets the cohort start and end dates and filters

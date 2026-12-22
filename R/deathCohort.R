@@ -12,14 +12,17 @@
 #' `subject_id` is retained and attrition steps are recorded.
 #' @inheritParams cdmDoc
 #' @inheritParams nameDoc
-#' @param subsetCohort  A character refering to a cohort table containing
-#' individuals for whom cohorts will be generated. Only individuals in this
-#' table will appear in the generated cohort.
+#' @param subsetCohort A length-1 character string referring to a cohort table
+#'   containing individuals for whom cohorts will be
+#'   generated. Only individuals in this table will appear
+#'   in the generated cohort. If `NULL` (the default), no
+#'   subsetting is applied.
 #' @param subsetCohortId Optional. Specifies cohort IDs from the `subsetCohort`
 #' table to include. If none are provided, all cohorts from the `subsetCohort`
 #' are included.
 #'
-#' @return A cohort table with a death cohort in cdm
+#' @return A `cohort_table` object stored in `cdm` under `name` containing the
+#'   death cohort.
 #' @export
 #'
 #' @examples

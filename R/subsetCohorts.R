@@ -1,4 +1,4 @@
-#' Generate a cohort table keeping a subset of cohorts.
+#' Generate a cohort table keeping a subset of cohorts
 #'
 #' @description
 #' `subsetCohorts()` filters an existing cohort table, keeping only the
@@ -8,10 +8,15 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
-#' @param negate If TRUE, the cohorts specified in cohortId will be excluded
-#' and the remaining cohorts kept.
+#' @param negate `TRUE` or `FALSE`. If `TRUE`, the  cohorts specified in
+#' `cohortId` are excluded and the remaining cohorts are kept. If `FALSE`, the
+#' cohorts specified in `cohortId` are retained and the remaining cohorts
+#' are dropped.
 #'
-#' @return Cohort table with only cohorts in cohortId.
+#' @return A cohort table containing only the cohorts specified in `cohortId`,
+#'   or all other cohorts when `negate` is `TRUE`. If no valid
+#'   `cohortId` is supplied, a warning is issued and an empty cohort
+#'   table is returned.
 #'
 #' @export
 #'

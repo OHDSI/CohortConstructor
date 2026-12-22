@@ -4,8 +4,11 @@
 \alias{gapDoc}
 \title{Helper for consistent documentation of \code{gap}.}
 \arguments{
-\item{gap}{Number of days between two subsequent cohort entries to be merged
-in a single cohort record.}
+\item{gap}{Number of days between two subsequent cohort entries to be
+merged in a single cohort record. Must be a single non-negative
+integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
+and \code{unionCohorts}, \code{Inf} merges all entries within the same
+observation period.}
 }
 \description{
 Helper for consistent documentation of \code{gap}.

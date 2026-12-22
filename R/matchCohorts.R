@@ -32,12 +32,19 @@
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
 #' @inheritParams keepOriginalCohortsDoc
-#' @param matchSex Whether to match in sex.
-#' @param matchYearOfBirth Whether to match in year of birth.
-#' @param ratio Number of allowed matches per individual in the target cohort.
+#' @param matchSex `TRUE` or `FALSE`. If TRUE, matched on sex.
+#' @param matchYearOfBirth  `TRUE` or `FALSE`. If TRUE, matched on year of birth.
+#' @param ratio Numeric of length 1 (`>= 0`) specifying the number of allowed
+#'   matches per record in the target cohort. Must be at least `1`.
 #' @inheritParams softValidationDoc
 #'
-#' @return A cohort table.
+#' @return A `cohort_table` object stored in the `cdm` containing the matched
+#'   target (`"_sampled"`) and control (`"_matched"`) cohorts, plus the
+#'   original cohorts when `keepOriginalCohorts = TRUE`. Cohort settings
+#'   include the additional columns `target_table_name`,
+#'   `target_cohort_id`, `target_cohort_name`, `match_sex`,
+#'   `match_year_of_birth`, and `match_status`. Returns an empty cohort
+#'   table with a warning if `cohortId` is empty or invalid.
 #'
 #' @export
 #'

@@ -17,8 +17,9 @@ requireInDateRange(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{dateRange}{A date vector with the minimum and maximum dates between
-which the index date must have been observed.}
+\item{dateRange}{A date vector of length two with the minimum and maximum
+dates between which the index date must have been observed. Use \code{NA} to
+leave either bound open.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
@@ -28,8 +29,9 @@ rest will remain unchanged.}
 \item{indexDate}{Name of the column in the cohort that contains the date of
 interest.}
 
-\item{atFirst}{If FALSE the requirement will be applied to all records, if
-TRUE, it will only be required for the first entry of each subject.}
+\item{atFirst}{A logical value of length 1. If \code{FALSE} (the default), the
+requirement is applied to all records; if \code{TRUE}, it is only
+required for the first entry of each subject.}
 
 \item{reason}{Character vector with one reason per supplied date bound, in lower-then-upper order, or a glue expression producing that many reasons. Unbounded dates do not require a reason. Glue expressions can contain: \code{{indexDate}}, \code{{temporality}}, \code{{date}}, \code{{atFirst}}.}
 

@@ -31,19 +31,26 @@
 #' @inheritParams nameDoc
 #' @inheritParams baseCohortDoc
 #' @param exit How the cohort end date is defined. Can be either
-#' "event_end_date" or "event_start_date".
-#' @param overlap How to deal with overlapping records. In all
-#' cases cohort start will be set as the earliest start date. If
-#' "merge", cohort end will be the latest end date. If "extend",
-#' cohort end date will be set by adding together the total days
-#' from each of the overlapping records.
-#' @param table Name of OMOP tables to search for records of the concepts
-#' provided. If NULL, each concept will be search at the assigned domain in
-#' the concept table.
+#'   `"event_end_date"` (default) or `"event_start_date"`.
+#' @param overlap How to deal with overlapping records. In all cases cohort
+#'   start is set as the earliest start date. If `"merge"`
+#'   (default), cohort end is the latest end date (or duplicate
+#'   records are dropped when `exit = "event_start_date"`). If
+#'   `"extend"`, cohort end date is set by adding together the
+#'   total days from each of the overlapping records.
+#' @param table Character vector with names of OMOP tables to search for
+#'   records of the concepts provided. If `NULL` (default), each
+#'   concept is searched in its assigned domain in the `concept`
+#'   table.
 #'
 #' @export
 #'
-#' @return A cohort table
+#' @return A `cohort_table` object (`cdm[[name]]`) containing columns
+#'   `cohort_definition_id`, `subject_id`, `cohort_start_date`, and
+#'   `cohort_end_date`, along with cohort attributes (set, attrition,
+#'   and codelist). Returns an empty `cohort_table` if no matching
+#'   records are found or if `conceptSet`, `typeConceptId`, or the
+#'   filtered `subsetCohort` is empty.
 #'
 #' @examples
 #' \donttest{

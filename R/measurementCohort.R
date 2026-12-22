@@ -17,37 +17,22 @@
 #' @inheritParams conceptSetDoc
 #' @inheritParams nameDoc
 #' @inheritParams baseCohortDoc
-#'
 #' @param valueAsConcept A named list defining cohorts based on measurement
 #' values as concept IDs. Each element name defines the name of cohort to
 #' create, and its value is a vector of concept IDs used to filter measurements
-#' by `value_as_concept_id.`
-#' If NULL, all records will be included regardless of `value_as_concept_id.`
-#'
-#' For instance, to create two bmi cohorts from a bmi `conceptSet` we can do the
-#' following:
-#' `valueAsConcept = list(high_bmi = c(4328749, 35819253), low_bmi = c(4267416, 45881666))`
-#'
-#' See more examples in the function examples.
-#'
+#' by `value_as_concept_id`. If `NULL`, no filtering is applied on
+#' `value_as_concept_id`.
 #' @param valueAsNumber A named list defining cohorts based on numeric
 #' measurement ranges.
 #' Each list element should contain one or more numeric vectors of length two,
 #' specifying the allowed range(s) for the measurement value.
 #' If the numeric vector is named, the name should correspond to the
 #' `unit_concept_id` that will be used for that range.
+#' @param table Character vector specifying which OMOP tables to use. Accepts
+#'   "measurement", "observation", or both. Defaults to `NULL`.
 #'
-#' For example, the following creates a cohort named "low_weight" based on
-#' measurements recorded in kilograms (unit_concept_id = 9529) and stones
-#' (unit_concept_id = 21498905):
-#' `valueAsNumber = list("low_weight" = list("9529" = c(30, 40), "21498905" = c(4.7, 6.3))) `
-#'
-#' See the examples below for how to define multiple cohorts based on different measurement filters.
-#'
-#' @param table Character vector specifying which OMOP tables to use.
-#' Accepts "measurement", "observation", or both.
-#'
-#' @return A cohort table.
+#' @return A `cohort_table` object stored in `cdm` under `name`, containing
+#'   the cohort set, attrition, and codelist attributes.
 #'
 #' @export
 #'

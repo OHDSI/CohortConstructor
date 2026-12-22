@@ -2,14 +2,16 @@
 % Please edit documentation in R/renameCohort.R
 \name{renameCohort}
 \alias{renameCohort}
-\title{Utility function to change the name of a cohort.}
+\title{Utility function to change the name of a cohort}
 \usage{
 renameCohort(cohort, newCohortName, cohortId = NULL)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{newCohortName}{Character vector with same}
+\item{newCohortName}{A character vector of unique, non-empty new cohort
+names with the same length as \code{cohortId}, or a single string containing
+\code{{cohort_name}} to replace.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be

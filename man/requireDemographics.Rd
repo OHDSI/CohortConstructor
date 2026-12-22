@@ -37,8 +37,9 @@ days in the database.}
 \item{minFutureObservation}{A minimum number of continuous future observation
 days in the database.}
 
-\item{atFirst}{If FALSE the requirement will be applied to all records, if
-TRUE, it will only be required for the first entry of each subject.}
+\item{atFirst}{A logical value of length 1. If \code{FALSE} (the default), the
+requirement is applied to all records; if \code{TRUE}, it is only
+required for the first entry of each subject.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
@@ -48,7 +49,10 @@ demographic requirements
 }
 \description{
 \code{requireDemographics()} filters cohort records, keeping only records where
-individuals satisfy the specified demographic criteria.
+individuals satisfy the specified demographic criteria. The criteria cover
+age range (\code{ageRange}), sex (\code{sex}), minimum prior observation
+(\code{minPriorObservation}), and minimum future observation
+(\code{minFutureObservation}).
 }
 \examples{
 \donttest{

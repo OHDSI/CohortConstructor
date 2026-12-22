@@ -13,7 +13,12 @@
 #' @inheritParams conceptSetDoc
 #' @inheritParams atFirstDoc
 #'
-#' @return Cohort table
+#' @return The filtered `cohort_table` object stored as a non-temporary table
+#'   under `name` in the `cdm`, with updated attrition and cohort
+#'   codelist for the specified `cohortId` (cohorts not in `cohortId`
+#'   are kept unchanged). If `cohortId` is invalid or `conceptSet` is
+#'   empty, the entry cohort is returned unchanged after emitting a
+#'   warning or message.
 #'
 #' @export
 #'

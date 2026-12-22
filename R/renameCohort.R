@@ -1,5 +1,5 @@
 
-#' Utility function to change the name of a cohort.
+#' Utility function to change the name of a cohort
 #'
 #' @description
 #' `renameCohort()` updates the `cohort_name` attribute in a cohort table's
@@ -8,7 +8,9 @@
 #' cohort name across the table. The resulting `newCohortName` values must be
 #' unique, non-empty character strings matching the length of `cohortId`.
 #' @inheritParams cohortDoc
-#' @param newCohortName Character vector with same
+#' @param newCohortName A character vector of unique, non-empty new cohort
+#' names with the same length as `cohortId`, or a single string containing
+#' `{cohort_name}` to replace.
 #' @inheritParams cohortIdModifyDoc
 #'
 #' @return A cohort_table object.

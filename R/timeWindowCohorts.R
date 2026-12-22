@@ -24,7 +24,14 @@
 #'
 #' @export
 #'
-#' @return A cohort table
+#' @return A `cohort_table` object stored in `cdm` under `name`, containing
+#'   the time-window cohorts (along with the original cohorts when
+#'   `keepOriginalCohorts` is `TRUE`). Its settings retain the original
+#'   setting columns plus `window` and `target_cohort_name`, and its
+#'   attrition records the rows retained within each window. If
+#'   `cohortId` is empty, an empty cohort table is returned with a
+#'   warning; if `window` is empty or the input cohort has no records,
+#'   the subset specified by `cohortId` is returned.
 #'
 #' @examples
 #' \donttest{

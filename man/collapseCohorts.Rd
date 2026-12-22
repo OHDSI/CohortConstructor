@@ -2,7 +2,7 @@
 % Please edit documentation in R/collapseCohorts.R
 \name{collapseCohorts}
 \alias{collapseCohorts}
-\title{Collapse cohort entries using a certain gap to concatenate records.}
+\title{Collapse cohort entries using a certain gap to concatenate records}
 \usage{
 collapseCohorts(
   cohort,
@@ -21,8 +21,11 @@ collapseCohorts(
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{gap}{Number of days between two subsequent cohort entries to be merged
-in a single cohort record.}
+\item{gap}{Number of days between two subsequent cohort entries to be
+merged in a single cohort record. Must be a single non-negative
+integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
+and \code{unionCohorts}, \code{Inf} merges all entries within the same
+observation period.}
 
 \item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{gap}}. After gluing it must produce a length 1 character.}
 
@@ -36,7 +39,12 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table
+A \code{cohort_table} object stored in the \code{cdm} under \code{name}, with
+cohort records collapsed for the specified \code{cohortId} and attrition
+updated. Extra columns from the input \code{cohort} are dropped, and
+cohorts not in \code{cohortId} are kept unchanged. If no valid
+\code{cohortId} is supplied, a warning is issued and the entry cohort is
+returned unchanged.
 }
 \description{
 \code{collapseCohorts()} concatenates cohort records, allowing for some number

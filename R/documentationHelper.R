@@ -12,8 +12,11 @@ NULL
 #' Helper for consistent documentation of `cohortId`.
 #'
 #' @param cohortId Vector identifying which cohorts to include
-#' (cohort_definition_id or cohort_name). Cohorts not included will be
-#' removed from the cohort set.
+#'   (`cohort_definition_id` or `cohort_name`). If `NULL`, all
+#'   cohorts are included. Cohorts not included are removed from
+#'   the cohort set, unless retained via arguments such as
+#'   `keepOriginalCohorts = TRUE`, or excluded when `negate =
+#'   TRUE`.
 #'
 #' @name cohortIdSubsetDoc
 #' @keywords internal
@@ -43,8 +46,13 @@ NULL
 
 #' Helper for consistent documentation of `conceptSet`.
 #'
-#' @param conceptSet A conceptSet, which can either be a codelist
-#' or a conceptSetExpression.
+#' @param conceptSet A `conceptSet`, which can either be a `codelist` or a
+#'   `conceptSetExpression` (validated with
+#'   `omopgenerics::validateConceptSetArgument()`). Only one
+#'   entry is allowed in `measurementCohort()`. If empty,
+#'   `conceptCohort()` and `measurementCohort()` return an
+#'   empty cohort, and `requireConceptIntersect()` returns the
+#'   input cohort.
 #'
 #' @name conceptSetDoc
 #' @keywords internal
@@ -62,8 +70,11 @@ NULL
 
 #' Helper for consistent documentation of `gap`.
 #'
-#' @param gap Number of days between two subsequent cohort entries to be merged
-#' in a single cohort record.
+#' @param gap Number of days between two subsequent cohort entries to be
+#'   merged in a single cohort record. Must be a single non-negative
+#'   integerish numeric value (defaults to `0`). In `collapseCohorts`
+#'   and `unionCohorts`, `Inf` merges all entries within the same
+#'   observation period.
 #'
 #' @name gapDoc
 #' @keywords internal
@@ -89,8 +100,10 @@ NULL
 
 #' Helper for consistent documentation of `window`.
 #'
-#' @param window A list of vectors specifying minimum and maximum days from
-#' `indexDate` to consider events over.
+#' @param window A numeric vector of length two (or a list containing a single
+#'   length-two numeric vector) specifying the minimum and maximum
+#'   days from `indexDate` over which to consider events. Only one
+#'   time window is supported.
 #'
 #' @name windowDoc
 #' @keywords internal
@@ -105,29 +118,36 @@ NULL
 #' @param intersections A range indicating number of intersections for
 #' criteria to be fulfilled. If a single number is passed, the number of
 #' intersections must match this.
-#' @param targetStartDate Start date of reference in cohort table.
-#' @param targetEndDate End date of reference in cohort table. If NULL,
-#' incidence of target event in the window will be considered as intersection,
-#' otherwise prevalence of that event will be used as intersection (overlap
-#' between cohort and event).
+#' @param targetStartDate Start date of reference in the target table.
+#' @param targetEndDate End date of reference in the target table. If `NULL`,
+#'   incidence of target event in the window will be
+#'   considered as intersection, otherwise prevalence of
+#'   that event will be used as intersection (overlap
+#'   between cohort and event).
 #' @param censorDate Whether to censor overlap events at a specific date or a
 #' column date of the cohort.
-#' @param targetCohortTable Name of the cohort that we want to check for
-#' intersect.
-#' @param targetCohortId Vector of cohort definition ids to include.
+#' @param targetCohortTable Name of the cohort table that we want to check for
+#'   intersect.
+#' @param targetCohortId Vector of cohort definition IDs to include. If
+#'   `NULL`, all cohorts in `targetCohortTable` are
+#'   included.
 #' @param tableName Name of the table to check for intersect.
 #' @param inObservation If TRUE only records inside an observation period will
 #' be considered
 #' @param cohortCombinationCriteria Can be 'all', 'any', or a numeric vector
-#' (length 1 or 2) that specifies how many of the target cohorts must meet the
-#' intersection requirement.
-#' Examples:
-#' - 'all': must meet criteria for each of the target cohorts.
-#' - 'any': must meet criteria for only one of the target cohorts.
-#' - Single value: e.g., `4`, exactly 4 cohorts must meet the criteria. If
-#' there were 4 target cohorts, this would be the same as 'all'.
-#' - Range: e.g., `c(2, Inf)`, must meet criteria at last 2 of the
-#' target cohorts. Note, `c(1, Inf)` is equivalent to 'any'.
+#'   (length 1 or 2) that specifies how many of
+#'   the target cohorts must meet the
+#'   intersection requirement. Examples: 'all':
+#'   must meet criteria for each of the target
+#'   cohorts. 'any': must meet criteria for at
+#'   least one of the target cohorts. Single
+#'   value: e.g., `4`, exactly 4 cohorts must
+#'   meet the criteria. If there were 4 target
+#'   cohorts, this would be the same as 'all'.
+#'   Range: e.g., `c(2, Inf)`, must meet
+#'   criteria for at least 2 of the target
+#'   cohorts. Note, `c(1, Inf)` is equivalent
+#'   to 'any'.
 #'
 #'
 #' @name requireIntersectDoc
@@ -136,8 +156,9 @@ NULL
 
 #' Helper for consistent documentation of arguments in `atFirst`
 #' functions.
-#' @param atFirst If FALSE the requirement will be applied to all records, if
-#' TRUE, it will only be required for the first entry of each subject.
+#' @param atFirst A logical value of length 1. If `FALSE` (the default), the
+#'   requirement is applied to all records; if `TRUE`, it is only
+#'   required for the first entry of each subject.
 #' @name atFirstDoc
 #' @keywords internal
 NULL
@@ -163,8 +184,10 @@ NULL
 
 #' Helper for consistent documentation of `keepOriginalCohorts`.
 #'
-#' @param keepOriginalCohorts If TRUE the original cohorts will be return
-#' together with the new ones. If FALSE only the new cohort will be returned.
+#' @param keepOriginalCohorts A logical of length 1. If `TRUE`, the original
+#'   cohorts will be returned together with the new
+#'   ones. If `FALSE`, only the new cohort(s) will be
+#'   returned.
 #'
 #' @name keepOriginalCohortsDoc
 #' @keywords internal
@@ -172,8 +195,9 @@ NULL
 
 #' Helper for consistent documentation of `collapse`.
 #'
-#' @param collapse Whether to collapse the overlapping records (TRUE) or drop
-#' the records that have an ongoing prior record.
+#' @param collapse Whether to collapse the overlapping records (`TRUE`,
+#'   default) or drop the records that have an ongoing prior
+#'   record (`FALSE`).
 #'
 #' @name collapseDoc
 #' @keywords internal
@@ -214,9 +238,12 @@ NULL
 
 #' Helper for consistent documentation of `conceptCohort` and `measurementCohort`.
 #'
-#' @param typeConceptId Type concept id used to subset tables. See:
-#' https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept. If
-#' `NULL` no filtering is applied.
+#' @param typeConceptId Integerish numeric vector of type concept IDs used to
+#'   subset tables. See:
+#'   https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
+#'   If `NULL` (default) no filtering is applied; if an
+#'   empty non-`NULL` vector is provided, an empty cohort
+#'   is returned.
 #' @param useRecordsBeforeObservation If FALSE, only records that fall entirely
 #' (start and end) within an observation period are used.
 #' If TRUE, records that start before an observation period are included by
@@ -227,9 +254,11 @@ NULL
 #' @param useSourceFields If TRUE, the source concept_id fields will also be
 #' used when identifying relevant clinical records. If FALSE, only the standard
 #' concept_id fields will be used.
-#' @param subsetCohort  A character refering to a cohort table containing
-#' individuals for whom cohorts will be generated. Only individuals in this
-#' table will appear in the generated cohort.
+#' @param subsetCohort A single character string referring to a cohort table
+#'   in `cdm` containing individuals for whom cohorts will
+#'   be generated. Only individuals in this table will
+#'   appear in the generated cohort. If `NULL` (default), no
+#'   subsetting is applied.
 #' @param subsetCohortId Optional. Specifies cohort IDs from the `subsetCohort`
 #' table to include. If none are provided, all cohorts from the `subsetCohort`
 #' are included.
@@ -240,7 +269,8 @@ NULL
 
 #' Helper for consistent documentation of `reason`.
 #'
-#' @param reason A character vector to populate the reason in the attrition.
+#' @param reason A single character string to populate the reason in the
+#'   attrition.
 #'
 #' @name simpleReasonDoc
 #' @keywords internal

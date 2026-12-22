@@ -2,7 +2,7 @@
 % Please edit documentation in R/customCohort.R
 \name{customCohort}
 \alias{customCohort}
-\title{Create cohorts based on a arbitrary fields in the OMOP CDM}
+\title{Create cohorts based on an arbitrary field in the OMOP CDM}
 \usage{
 customCohort(
   cdm,
@@ -20,13 +20,14 @@ customCohort(
 \arguments{
 \item{cdm}{A cdm reference.}
 
-\item{table}{Name of OMOP tables to search for records of the concepts
-provided. If NULL, each concept will be search at the assigned domain in
-the concept table.}
+\item{table}{Character string giving the name of an OMOP CDM table to
+search for records matching \code{values} in \code{field}.}
 
 \item{field}{Field within which to search for the specified values}
 
-\item{values}{description}
+\item{values}{A named list of values to match against \code{field}. Each element
+defines a separate cohort named after the element. If empty,
+an empty cohort table is returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -47,21 +48,24 @@ observation period, and records that start or end outside an observation
 period are trimmed so that cohort records fall entirely within the
 corresponding observation period.}
 
-\item{subsetCohort}{A character refering to a cohort table containing
-individuals for whom cohorts will be generated. Only individuals in this
-table will appear in the generated cohort.}
+\item{subsetCohort}{A single character string referring to a cohort table
+in \code{cdm} containing individuals for whom cohorts will
+be generated. Only individuals in this table will
+appear in the generated cohort. If \code{NULL} (default), no
+subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
 }
 \value{
-A cohort table
+A \code{cohort_table} object stored in \code{cdm} under \code{name}. Returns an
+empty cohort table if \code{values} is empty, if \code{subsetCohort} contains
+no individuals, or if no matching records are found.
 }
 \description{
-\code{customCohort()} creates a cohort table from patient records from the
-clinical tables in the OMOP CDM using user-specified values in a given
-\code{field}.
+\code{customCohort()} creates a cohort table from patient records in an OMOP CDM
+\code{table} using user-specified values in a given \code{field}.
 }
 \examples{
 \donttest{

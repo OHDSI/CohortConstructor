@@ -16,29 +16,40 @@ requireMinCohortCount(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{minCohortCount}{The minimum count of sbjects for a cohort to be
-included.}
+\item{minCohortCount}{The minimum count of subjects (a single integer) for a
+cohort to be included. Cohorts in \code{cohortId} with fewer \code{number_subjects} are
+dropped.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{updateSettings}{If TRUE, dropped cohorts will also be removed
-from all cohort table attributes (i.e., settings, attrition, counts, and
-codelist). If FALSE, these attributes will be retained but updated to reflect
-that the affected cohorts have been suppressed.}
+\item{updateSettings}{A logical value indicating how dropped cohorts are
+handled in the cohort table attributes (default \code{FALSE}). If \code{TRUE}, dropped
+cohorts are removed from settings, attrition, counts, and codelist. If
+\code{FALSE}, these attributes are retained and attrition is recorded with
+\code{reason} for the evaluated cohorts.}
 
 \item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{minCohortCount}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-Cohort table
+A \code{cohort_table} object in the CDM reference (stored under \code{name})
+containing the retained cohort records, with attributes updated
+according to \code{updateSettings}. Indexes on \code{subject_id} and
+\code{cohort_start_date} are added unless
+\code{options(CohortConstructor.use_indexes = FALSE)}. If \code{cohortId} is
+empty, a warning is emitted and the entry cohort is returned.
 }
 \description{
 \code{requireMinCohortCount()} filters an existing cohort table, keeping only
-records from cohorts with a minimum number of individuals
+records from cohorts with a minimum number of individuals. Only cohorts
+specified in \code{cohortId} are evaluated against \code{minCohortCount} using
+\code{cohortCount()}; cohorts with fewer \code{number_subjects} are dropped, and
+\code{updateSettings} controls whether attrition is recorded or dropped cohorts
+are removed from the cohort table attributes.
 }
 \examples{
 \donttest{
