@@ -23,11 +23,18 @@ requireConceptIntersect(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{conceptSet}{A conceptSet, which can either be a codelist
-or a conceptSetExpression.}
+\item{conceptSet}{A \code{conceptSet}, which can either be a \code{codelist} or a
+\code{conceptSetExpression} (validated with
+\code{omopgenerics::validateConceptSetArgument()}). Only one
+entry is allowed in \code{measurementCohort()}. If empty,
+\code{conceptCohort()} and \code{measurementCohort()} return an
+empty cohort, and \code{requireConceptIntersect()} returns the
+input cohort.}
 
-\item{window}{A list of vectors specifying minimum and maximum days from
-\code{indexDate} to consider events over.}
+\item{window}{A numeric vector of length two (or a list containing a single
+length-two numeric vector) specifying the minimum and maximum
+days from \code{indexDate} over which to consider events. Only one
+time window is supported.}
 
 \item{intersections}{A range indicating number of intersections for
 criteria to be fulfilled. If a single number is passed, the number of
@@ -39,26 +46,29 @@ used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
 \item{cohortCombinationCriteria}{Can be 'all', 'any', or a numeric vector
-(length 1 or 2) that specifies how many of the target cohorts must meet the
-intersection requirement.
-Examples:
-\itemize{
-\item 'all': must meet criteria for each of the target cohorts.
-\item 'any': must meet criteria for only one of the target cohorts.
-\item Single value: e.g., \code{4}, exactly 4 cohorts must meet the criteria. If
-there were 4 target cohorts, this would be the same as 'all'.
-\item Range: e.g., \code{c(2, Inf)}, must meet criteria at last 2 of the
-target cohorts. Note, \code{c(1, Inf)} is equivalent to 'any'.
-}}
+(length 1 or 2) that specifies how many of
+the target cohorts must meet the
+intersection requirement. Examples: 'all':
+must meet criteria for each of the target
+cohorts. 'any': must meet criteria for at
+least one of the target cohorts. Single
+value: e.g., \code{4}, exactly 4 cohorts must
+meet the criteria. If there were 4 target
+cohorts, this would be the same as 'all'.
+Range: e.g., \code{c(2, Inf)}, must meet
+criteria for at least 2 of the target
+cohorts. Note, \code{c(1, Inf)} is equivalent
+to 'any'.}
 
 \item{indexDate}{Name of the column in the cohort that contains the date to
 compute the intersection.}
 
-\item{targetStartDate}{Start date of reference in cohort table.}
+\item{targetStartDate}{Start date of reference in the target table.}
 
-\item{targetEndDate}{End date of reference in cohort table. If NULL,
-incidence of target event in the window will be considered as intersection,
-otherwise prevalence of that event will be used as intersection (overlap
+\item{targetEndDate}{End date of reference in the target table. If \code{NULL},
+incidence of target event in the window will be
+considered as intersection, otherwise prevalence of
+that event will be used as intersection (overlap
 between cohort and event).}
 
 \item{inObservation}{If TRUE only records inside an observation period will
@@ -67,13 +77,19 @@ be considered}
 \item{censorDate}{Whether to censor overlap events at a specific date or a
 column date of the cohort.}
 
-\item{atFirst}{If FALSE the requirement will be applied to all records, if
-TRUE, it will only be required for the first entry of each subject.}
+\item{atFirst}{A logical value of length 1. If \code{FALSE} (the default), the
+requirement is applied to all records; if \code{TRUE}, it is only
+required for the first entry of each subject.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-Cohort table
+The filtered \code{cohort_table} object stored as a non-temporary table
+under \code{name} in the \code{cdm}, with updated attrition and cohort
+codelist for the specified \code{cohortId} (cohorts not in \code{cohortId}
+are kept unchanged). If \code{cohortId} is invalid or \code{conceptSet} is
+empty, the entry cohort is returned unchanged after emitting a
+warning or message.
 }
 \description{
 \code{requireConceptIntersect()} filters a cohort table based on a requirement

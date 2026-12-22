@@ -1,8 +1,10 @@
-#' Collapse cohort entries using a certain gap to concatenate records.
+#' Collapse cohort entries using a certain gap to concatenate records
 #'
 #' @description
 #' `collapseCohorts()` concatenates cohort records, allowing for some number
-#' of days between one finishing and the next starting.
+#' of days between one finishing and the next starting. Records are only
+#' collapsed within the same `cohort_definition_id`, `subject_id`, and
+#' `observation_period_id`.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
@@ -13,7 +15,12 @@
 #'
 #' @export
 #'
-#' @return A cohort table
+#' @return A `cohort_table` object stored in the `cdm` under `name`, with
+#'   cohort records collapsed for the specified `cohortId` and attrition
+#'   updated. Extra columns from the input `cohort` are dropped, and
+#'   cohorts not in `cohortId` are kept unchanged. If no valid
+#'   `cohortId` is supplied, a warning is issued and the entry cohort is
+#'   returned unchanged.
 #'
 #' @examples
 #' \donttest{

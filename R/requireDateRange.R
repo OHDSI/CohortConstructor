@@ -7,8 +7,9 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param dateRange A date vector with the minimum and maximum dates between
-#' which the index date must have been observed.
+#' @param dateRange A date vector of length two with the minimum and maximum
+#' dates between which the index date must have been observed. Use `NA` to
+#' leave either bound open.
 #' @param indexDate Name of the column in the cohort that contains the date of
 #' interest.
 #' @inheritParams atFirstDoc
@@ -100,23 +101,30 @@ requireInDateRange <- function(cohort,
 #'
 #' @description
 #' `trimToDateRange()` resets the cohort start and end date based on the
-#' specified date range.
+#' specified date range. Records that fall entirely outside the range are
+#' dropped, and cohort attrition is recorded separately for each supplied
+#' bound. Cohorts not listed in `cohortId` remain unchanged.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param dateRange A window of time during which the start and end date must
-#'  have been observed.
+#' @param dateRange A `Date` vector of length 2 giving the lower and upper
+#'   bounds to which `startDate` and `endDate` are trimmed. Use
+#'   `NA` for either bound to leave that side unbounded.
 #' @param reason Character vector with one reason per supplied date bound, in
 #' lower-then-upper order, or a glue expression producing one reason per bound.
 #' Glue expressions can contain `{startDate}`, `{endDate}`, and `{dateRange}`.
-#' @param startDate Variable with earliest date.
-#' @param endDate Variable with latest date.
+#' @param startDate Character string naming the date column in `cohort` with
+#'   the earliest date.
+#' @param endDate Character string naming the date column in `cohort` with the
+#'   latest date.
 #' @inheritParams softValidationDoc
 #'
-#' @return The cohort table with record timings updated to only be within the
-#' date range. Any records with all time outside of the range will have
-#' been dropped.
+#' @return A `cohort_table` object with record timings updated to only be
+#'   within the date range. Any records with all time outside of the
+#'   range are dropped, and cohort attrition is recorded for each
+#'   supplied bound. If no valid `cohortId` is supplied, the entry
+#'   cohort is returned with a warning.
 #'
 #' @export
 #'

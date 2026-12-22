@@ -19,17 +19,22 @@ matchCohorts(
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{matchSex}{Whether to match in sex.}
+\item{matchSex}{\code{TRUE} or \code{FALSE}. If TRUE, matched on sex.}
 
-\item{matchYearOfBirth}{Whether to match in year of birth.}
+\item{matchYearOfBirth}{\code{TRUE} or \code{FALSE}. If TRUE, matched on year of birth.}
 
-\item{ratio}{Number of allowed matches per individual in the target cohort.}
+\item{ratio}{Numeric of length 1 (\verb{>= 0}) specifying the number of allowed
+matches per record in the target cohort. Must be at least \code{1}.}
 
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -41,7 +46,13 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A \code{cohort_table} object stored in the \code{cdm} containing the matched
+target (\code{"_sampled"}) and control (\code{"_matched"}) cohorts, plus the
+original cohorts when \code{keepOriginalCohorts = TRUE}. Cohort settings
+include the additional columns \code{target_table_name},
+\code{target_cohort_id}, \code{target_cohort_name}, \code{match_sex},
+\code{match_year_of_birth}, and \code{match_status}. Returns an empty cohort
+table with a warning if \code{cohortId} is empty or invalid.
 }
 \description{
 \code{matchCohorts()} generates a new cohort matched to individuals in an

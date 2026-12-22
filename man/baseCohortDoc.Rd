@@ -4,9 +4,12 @@
 \alias{baseCohortDoc}
 \title{Helper for consistent documentation of \code{conceptCohort} and \code{measurementCohort}.}
 \arguments{
-\item{typeConceptId}{Type concept id used to subset tables. See:
-https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept. If
-\code{NULL} no filtering is applied.}
+\item{typeConceptId}{Integerish numeric vector of type concept IDs used to
+subset tables. See:
+https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept.
+If \code{NULL} (default) no filtering is applied; if an
+empty non-\code{NULL} vector is provided, an empty cohort
+is returned.}
 
 \item{useRecordsBeforeObservation}{If FALSE, only records that fall entirely
 (start and end) within an observation period are used.
@@ -20,9 +23,11 @@ corresponding observation period.}
 used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
-\item{subsetCohort}{A character refering to a cohort table containing
-individuals for whom cohorts will be generated. Only individuals in this
-table will appear in the generated cohort.}
+\item{subsetCohort}{A single character string referring to a cohort table
+in \code{cdm} containing individuals for whom cohorts will
+be generated. Only individuals in this table will
+appear in the generated cohort. If \code{NULL} (default), no
+subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}

@@ -1,12 +1,16 @@
 #' Copy a cohort table
 #'
 #' @description
-#' `copyCohorts()` copies an existing cohort table to a new location.
+#' `copyCohorts()` copies an existing cohort table to a new location. It can
+#' optionally restrict the operation to specific cohorts via `cohortId`, and
+#' when `n` is greater than 1 it replicates each cohort `n` times within the
+#' new table with suffixed cohort names and new `cohort_definition_id` values.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams nameDoc
 #' @inheritParams cohortIdSubsetDoc
-#' @param n Number of times to duplicate the selected cohorts.
+#' @param n A single finite integer greater than or equal to `1` specifying
+#'   the number of copies of each selected cohort in the new table.
 #'
 #' @return A new cohort table containing cohorts from the original cohort table.
 #' @export
@@ -24,7 +28,7 @@ copyCohorts <- function(cohort, name, n = 1, cohortId = NULL) {
   cdm <- omopgenerics::cdmReference(cohort)
   omopgenerics::validateNameArgument(name, cdm = cdm, validation = "warning")
   omopgenerics::assertNumeric(x = n, integerish = TRUE, min = 1, length = 1)
-  
+
   if (is.infinite(n)){
     cli::cli_abort("`n` cannot be infinite.")
   }

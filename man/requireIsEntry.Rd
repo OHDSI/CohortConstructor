@@ -15,7 +15,10 @@ requireIsEntry(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{entryRange}{Range for entries to include.}
+\item{entryRange}{Integerish numeric vector of length 1 or 2 specifying the
+entry numbers to include (values must be >= 0). A single value keeps only
+that exact entry; two values define the inclusive minimum and maximum
+entries, with \code{Inf} supported as the upper bound.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
@@ -31,8 +34,9 @@ table. Glue expressions can contain \code{{minEntry}} and \code{{maxEntry}}.}
 A cohort table in a cdm reference.
 }
 \description{
-\code{requireIsEntry()} filters cohort records, keeping only a range a specified
-cohort entries per person.
+\code{requireIsEntry()} filters cohort records, keeping only a range of
+specified cohort entries per person and cohort, ordered by
+\code{cohort_start_date}.
 }
 \examples{
 \donttest{

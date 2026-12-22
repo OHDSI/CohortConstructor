@@ -3,20 +3,31 @@
 #'
 #' @description
 #' `requireMinCohortCount()` filters an existing cohort table, keeping only
-#' records from cohorts with a minimum number of individuals
+#' records from cohorts with a minimum number of individuals. Only cohorts
+#' specified in `cohortId` are evaluated against `minCohortCount` using
+#' `cohortCount()`; cohorts with fewer `number_subjects` are dropped, and
+#' `updateSettings` controls whether attrition is recorded or dropped cohorts
+#' are removed from the cohort table attributes.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param minCohortCount The minimum count of sbjects for a cohort to be
-#' included.
-#' @param updateSettings If TRUE, dropped cohorts will also be removed
-#' from all cohort table attributes (i.e., settings, attrition, counts, and
-#' codelist). If FALSE, these attributes will be retained but updated to reflect
-#' that the affected cohorts have been suppressed.
+#' @param minCohortCount The minimum count of subjects (a single integer) for a
+#' cohort to be included. Cohorts in `cohortId` with fewer `number_subjects` are
+#' dropped.
+#' @param updateSettings A logical value indicating how dropped cohorts are
+#' handled in the cohort table attributes (default `FALSE`). If `TRUE`, dropped
+#' cohorts are removed from settings, attrition, counts, and codelist. If
+#' `FALSE`, these attributes are retained and attrition is recorded with
+#' `reason` for the evaluated cohorts.
 #' @param reason `r reasonDoc("min_cohort_count")`
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object in the CDM reference (stored under `name`)
+#'   containing the retained cohort records, with attributes updated
+#'   according to `updateSettings`. Indexes on `subject_id` and
+#'   `cohort_start_date` are added unless
+#'   `options(CohortConstructor.use_indexes = FALSE)`. If `cohortId` is
+#'   empty, a warning is emitted and the entry cohort is returned.
 #'
 #' @export
 #'

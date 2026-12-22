@@ -3,7 +3,7 @@
 \name{intersectCohorts}
 \alias{intersectCohorts}
 \title{Generate a combination cohort set between the intersection of different
-cohorts.}
+cohorts}
 \usage{
 intersectCohorts(
   cohort,
@@ -19,17 +19,27 @@ intersectCohorts(
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{gap}{Number of days between two subsequent cohort entries to be merged
-in a single cohort record.}
+\item{gap}{Number of days between two subsequent cohort entries to be
+merged in a single cohort record. Must be a single non-negative
+integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
+and \code{unionCohorts}, \code{Inf} merges all entries within the same
+observation period.}
 
-\item{returnNonOverlappingCohorts}{Whether the generated cohorts are mutually
-exclusive or not.}
+\item{returnNonOverlappingCohorts}{\code{TRUE} or \code{FALSE}. If \code{FALSE}, only the
+intersection cohort containing entries present in all selected cohorts is
+returned. If \code{TRUE}, mutually exclusive cohorts for entries present in only
+one of the selected cohorts (named with the prefix \code{only_in_}) are also
+returned.}
 
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -41,12 +51,16 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A cohort table containing the intersected cohort(s) (and, if
+requested, non-overlapping \code{only_in_} cohorts and/or the original
+cohorts), written to the CDM under \code{name}.
 }
 \description{
 \code{intersectCohorts()} combines different cohort entries, with those records
-that overlap combined and kept. Cohort entries are when an individual was in
-\emph{both} of the cohorts.
+that overlap combined and kept. Cohort entries are when an individual was
+in \emph{all} of the selected cohorts (or, when \code{returnNonOverlappingCohorts} is
+\code{TRUE}, also separate mutually exclusive cohorts for entries in only one
+cohort).
 }
 \examples{
 \donttest{

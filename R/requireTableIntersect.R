@@ -12,7 +12,10 @@
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object written to the CDM under `name`, with
+#'   cohort attrition updated for the cohorts specified in `cohortId`
+#'   (other cohorts remain unchanged). If `cohortId` has length 0, a
+#'   warning is issued and the entry cohort is returned unchanged.
 #'
 #' @export
 #'

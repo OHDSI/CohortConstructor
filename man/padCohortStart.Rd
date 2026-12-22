@@ -20,8 +20,9 @@ padCohortStart(
 \item{days}{Integer with the number of days to add or name of a column (that
 must be numeric) to add.}
 
-\item{collapse}{Whether to collapse the overlapping records (TRUE) or drop
-the records that have an ongoing prior record.}
+\item{collapse}{Whether to collapse the overlapping records (\code{TRUE},
+default) or drop the records that have an ongoing prior
+record (\code{FALSE}).}
 
 \item{requireFullContribution}{Whether to require individuals to contribute all
 required days. If TRUE, those individuals for which adding days would take
@@ -43,7 +44,7 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-Cohort table
+A \code{cohort_table} object with updated \code{cohort_start_date} values.
 }
 \description{
 \code{padCohortStart()} Adds (or subtracts) a certain number of days to the cohort

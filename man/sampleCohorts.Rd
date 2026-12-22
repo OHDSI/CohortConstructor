@@ -2,7 +2,7 @@
 % Please edit documentation in R/sampleCohorts.R
 \name{sampleCohorts}
 \alias{sampleCohorts}
-\title{Sample a cohort table for a given number of individuals.}
+\title{Sample a cohort table for a given number of individuals}
 \usage{
 sampleCohorts(
   cohort,
@@ -15,11 +15,12 @@ sampleCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{n}{Number of people to be sampled.}
+\item{n}{A single integer specifying the number of people to be sampled.}
 
-\item{independent}{If TRUE, cohorts will be sampled independently with each
-cohort randomly sampled for n. If FALSE, cohorts will be jointly sampled for
-n across all cohorts.}
+\item{independent}{A logical value of length 1 (default \code{TRUE}). If \code{TRUE},
+cohorts are sampled independently with each cohort randomly sampled for \code{n}
+individuals. If \code{FALSE}, cohorts are jointly sampled for \code{n} individuals
+across the selected cohorts.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
@@ -29,7 +30,10 @@ rest will remain unchanged.}
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-Cohort table with the specified cohorts sampled.
+A \code{cohort_table} object with the specified cohorts sampled and
+cohort attrition recorded, or the entry cohort unchanged if
+\code{cohortId} is invalid or all specified cohorts have \code{n} or fewer
+individuals.
 }
 \description{
 \code{sampleCohorts()} samples an existing cohort table for a given number of

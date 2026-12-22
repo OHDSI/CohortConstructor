@@ -19,7 +19,8 @@ requireIsFirstEntry(
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{reason}{A character vector to populate the reason in the attrition.}
+\item{reason}{A single character string to populate the reason in the
+attrition.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
@@ -28,7 +29,11 @@ A cohort table in a cdm reference.
 }
 \description{
 \code{requireIsFirstEntry()} filters cohort records, keeping only the first
-cohort entry per person.
+cohort entry (earliest \code{cohort_start_date}) per person within each cohort.
+When \code{cohortId} is specified, only those cohorts are modified while all
+other cohorts are kept unchanged. Attrition is recorded for the modified
+cohorts, and if \code{cohortId} is invalid (empty after validation), the entry
+cohort is returned unmodified with a warning.
 }
 \examples{
 \donttest{

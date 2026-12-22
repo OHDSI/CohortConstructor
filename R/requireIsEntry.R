@@ -1,13 +1,17 @@
 #' Restrict cohort to specific entry
 #'
 #' @description
-#' `requireIsEntry()` filters cohort records, keeping only a range a specified
-#' cohort entries per person.
+#' `requireIsEntry()` filters cohort records, keeping only a range of
+#' specified cohort entries per person and cohort, ordered by
+#' `cohort_start_date`.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param entryRange Range for entries to include.
+#' @param entryRange Integerish numeric vector of length 1 or 2 specifying the
+#' entry numbers to include (values must be >= 0). A single value keeps only
+#' that exact entry; two values define the inclusive minimum and maximum
+#' entries, with `Inf` supported as the upper bound.
 #' @param reason Character string or glue expression used in the attrition
 #' table. Glue expressions can contain `{minEntry}` and `{maxEntry}`.
 #'
@@ -129,7 +133,11 @@ requireIsEntry <- function(cohort,
 #'
 #' @description
 #' `requireIsFirstEntry()` filters cohort records, keeping only the first
-#' cohort entry per person.
+#' cohort entry (earliest `cohort_start_date`) per person within each cohort.
+#' When `cohortId` is specified, only those cohorts are modified while all
+#' other cohorts are kept unchanged. Attrition is recorded for the modified
+#' cohorts, and if `cohortId` is invalid (empty after validation), the entry
+#' cohort is returned unmodified with a warning.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
@@ -202,8 +210,9 @@ requireIsFirstEntry <- function(cohort,
 #' Restrict cohort to last entry per person
 #'
 #' @description
-#' `requireIsLastEntry()` filters cohort records, keeping only the last
-#' cohort entry per person.
+#' `requireIsLastEntry()` filters cohort records, keeping only the last cohort
+#' entry per person and cohort. If `cohortId` is specified, only those cohorts
+#' are modified and other cohorts are left unchanged.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc

@@ -1,14 +1,18 @@
 #' Trim cohort on patient demographics
 #'
 #' @description
-#' `trimDemographics()` resets the cohort start and end date based on the
-#' specified demographic criteria is satisfied.
+#' `trimDemographics()` resets the cohort start and end dates and filters
+#' records so that the specified demographic criteria (age range, sex, minimum
+#' prior observation, and minimum future observation) are satisfied.
 #'
 #' @inheritParams requireDemographics
 #' @inheritParams cohortIdModifyDoc
 #'
-#' @return The cohort table with only records for individuals satisfying the
-#' demographic requirements
+#' @return A `cohort_table` with trimmed `cohort_start_date` and
+#'   `cohort_end_date` containing only records satisfying the
+#'   demographic requirements, along with updated cohort settings and
+#'   attrition. If `cohortId` is invalid or empty, a warning is issued
+#'   and an empty `cohort_table` is returned.
 #'
 #' @export
 #'

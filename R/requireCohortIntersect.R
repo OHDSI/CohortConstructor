@@ -1,4 +1,4 @@
-#' Require cohort subjects are present (or absence) in another cohort
+#' Require cohort subjects are present (or absent) in another cohort
 #'
 #' @description
 #' `requireCohortIntersect()` filters a cohort table based on a requirement
@@ -12,7 +12,11 @@
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
 #'
-#' @return Cohort table with only those entries satisfying the criteria
+#' @return A `cohort_table` object with only those entries satisfying the
+#'   criteria for the specified `cohortId` (cohorts not in `cohortId`
+#'   are kept unchanged), with attrition recorded. If `cohortId` is
+#'   invalid (length 0), the entry `cohort` is returned unchanged with a
+#'   warning.
 #'
 #' @export
 #'

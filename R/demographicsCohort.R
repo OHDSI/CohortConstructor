@@ -10,7 +10,8 @@
 #' @inheritParams nameDoc
 #' @inheritParams requireDemographicsDoc
 #'
-#' @return A cohort table
+#' @return A cohort table (a `cohort_table` object) stored in `cdm` under
+#'   `name`.
 #'
 #' @export
 #'

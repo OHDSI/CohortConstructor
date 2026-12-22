@@ -23,19 +23,39 @@ subject's \code{cohort_end_date}. If the list is named, window names will be use
 to identify the output cohorts}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-A cohort table
+A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing
+the time-window cohorts (along with the original cohorts when
+\code{keepOriginalCohorts} is \code{TRUE}). Its settings retain the original
+setting columns plus \code{window} and \code{target_cohort_name}, and its
+attrition records the rows retained within each window. If
+\code{cohortId} is empty, an empty cohort table is returned with a
+warning; if \code{window} is empty or the input cohort has no records,
+the subset specified by \code{cohortId} is returned.
 }
 \description{
-Split cohorts based on time-windows
+\code{timeWindowCohorts()} creates new cohorts by restricting existing cohort
+records to one or more day-based time windows relative to each record's
+\code{cohort_start_date}. For each selected cohort in \code{cohortId} and each entry
+in \code{window}, \code{cohort_start_date} is shifted forward by the lower bound and
+\code{cohort_end_date} is set to the earlier of the shifted upper bound (or the
+original end date when the upper bound is infinite) and the original
+\code{cohort_end_date}. Records whose new start date falls after the original
+\code{cohort_end_date} are dropped and recorded in cohort attrition. New cohorts
+are named \verb{<target_cohort_name>_<window_name>} and are bound with the
+original cohorts when \code{keepOriginalCohorts} is \code{TRUE}.
 }
 \examples{
 \donttest{

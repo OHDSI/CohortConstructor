@@ -15,22 +15,40 @@ stratifyCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{strata}{A strata list that point to columns in cohort table.}
+\item{strata}{A list of character vectors (or a single character vector,
+which is wrapped in a list) naming columns in \code{cohort} to stratify by.
+Each element defines a separate stratification combination; if empty,
+no stratification is applied.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{removeStrata}{Whether to remove strata columns from final cohort table.}
+\item{removeStrata}{\code{TRUE} or \code{FALSE}. If \code{TRUE} strata
+columns will be removed from the final cohort table. If \code{FALSE} they
+will be kept.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-Cohort table stratified.
+A \code{cohort_table} object in the CDM containing the stratified
+cohorts under \code{name}, with updated settings, attrition, and
+codelist attributes. If \code{cohortId} is empty or invalid, an empty
+\code{cohort_table} is returned with a warning. By default (unless
+\code{getOption("CohortConstructor.use_indexes")} is \code{FALSE}), an index
+is added on \code{subject_id} and \code{cohort_start_date}.
 }
 \description{
-\code{stratifyCohorts()} creates new cohorts, splitting an existing cohort based
-on specified columns on which to stratify on.
+\code{stratifyCohorts()} creates new cohorts by splitting existing cohorts
+according to specified columns in \code{cohort}. Settings, attrition, and
+codelist attributes are updated for each resulting stratum, with
+\code{target_cohort_id}, \code{target_cohort_name}, \code{target_cohort_table_name}, and
+\code{strata_columns} added to settings (overwriting any conflicting columns
+with an informational message). If \code{strata} is empty or the cohort has no
+records, \code{subsetCohorts()} is returned instead; if \code{cohortId} is empty or
+invalid, a warning is issued and an empty cohort table is returned.
 }
 \examples{
 \donttest{

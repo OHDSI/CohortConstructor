@@ -38,7 +38,9 @@ the required duration dropped
 }
 \description{
 \code{requireDuration()} filters cohort records, keeping only those which last
-for the specified amount of days
+for the specified amount of days. Same-day entry and exit counts as one
+day, and duration is measured inclusively between \code{cohort_start_date} and
+\code{cohort_end_date}.
 }
 \examples{
 \donttest{

@@ -2,14 +2,28 @@
 #'
 #' @description
 #' `yearCohorts()` splits a cohort into multiple cohorts, one for each year.
+#' For each specified year and selected cohort, `cohort_start_date` and
+#' `cohort_end_date` are trimmed to fall between 1 January and 31 December of
+#' that year, and records outside the year are excluded. New cohorts are named
+#' by appending `_<year>` to the original cohort name, with attrition updated
+#' and cohort codelists retained. If `cohortId` is empty, an empty cohort
+#' table is returned with a warning; if `years` is empty, the cohort table is
+#' recomputed and returned without splitting.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
-#' @param years Numeric vector of years to use to restrict observation to.
+#' @param years Numeric (integerish) vector of years to restrict cohort
+#'   entries to. If empty, the cohort table is recomputed and
+#'   returned without splitting.
 #' @inheritParams softValidationDoc
 #'
-#' @return A cohort table.
+#' @return A cohort table (`cohort_table` object) containing one cohort for
+#'   each combination of selected `cohortId` and `years`, with `year`,
+#'   `target_cohort_name`, and `target_cohort_definition_id` added to
+#'   its settings. Returns an empty cohort table (with a warning) if
+#'   `cohortId` is empty, or the recomputed input cohort table if
+#'   `years` is empty.
 #'
 #' @export
 #'

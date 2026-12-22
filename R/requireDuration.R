@@ -3,7 +3,9 @@
 #'
 #' @description
 #' `requireDuration()` filters cohort records, keeping only those which last
-#' for the specified amount of days
+#' for the specified amount of days. Same-day entry and exit counts as one
+#' day, and duration is measured inclusively between `cohort_start_date` and
+#' `cohort_end_date`.
 #'
 #' @inheritParams cohortDoc
 #' @param daysInCohort Number of days cohort entries must last. Can be a vector
@@ -11,8 +13,8 @@
 #' of days. Note, cohort entry and exit on the same day counts as one day in
 #' the cohort. So if, for example, you wish to require individuals are in the
 #' cohort for at least one night then set daysInCohort to c(2, Inf). Meanwhile,
-#'  if set to c(30, 90) then only cohort entries that are 30 days or more
-#'  longer and shorter or equal to 90 days will be kept.
+#' if set to c(30, 90) then only cohort entries that are 30 days or more
+#' longer and shorter or equal to 90 days will be kept.
 #' @inheritParams cohortIdModifyDoc
 #' @param reason `r reasonDoc("duration")`
 #' @inheritParams nameDoc
@@ -68,20 +70,25 @@ requireDuration <- function(cohort,
 #' Trim cohort dates to be within a certain interval of days
 #'
 #' @description
-#' `trimDuration()` resets the cohort start and end date, keeping only those
-#' which include the specified amount of days
+#' `trimDuration()` resets the cohort start and end dates relative to the
+#' original cohort start date, trimming entries to the specified range of days
+#' and dropping records whose trimmed start date falls after their end date.
+#' It also records the change in cohort attrition.
 #'
 #' @inheritParams cohortDoc
-#' @param daysInCohort Number of days cohort relative to current cohort start
-#' dates. Cohort entries will be trimmed to these dates. Note, cohort entry and
-#' exit on the same day counts as one day in the cohort.Set lower bound
-#' to 1 if keeping cohort start to the same as current cohort start.
+#' @param daysInCohort Length-2 integer or numeric vector giving the minimum
+#' and maximum number of days in the cohort relative to the current cohort
+#' start date. Cohort entries are trimmed to these bounds (use `Inf` for the
+#' upper bound to avoid trimming the end date). Note that cohort entry and
+#' exit on the same day counts as one day in the cohort. Set the lower bound
+#' to 1 to keep the cohort start date unchanged.
 #' @inheritParams cohortIdModifyDoc
 #' @param reason `r reasonDoc("duration")`
 #' @inheritParams nameDoc
 #'
-#' @return The cohort table with any cohort entries that last less or more than
-#' the required duration dropped
+#' @return A `cohort_table` object with cohort dates trimmed to the specified
+#' day range and any entries with `cohort_start_date > cohort_end_date` dropped.
+#' Cohort attrition is updated.
 #' @export
 #'
 #' @examples

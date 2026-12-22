@@ -49,7 +49,7 @@ cohort entries}
 The cohort table.
 }
 \description{
-\code{entryAtLastDate()} resets cohort end date based on a set of specified
+\code{entryAtLastDate()} resets cohort start date based on a set of specified
 column dates. The last date is chosen.
 }
 \examples{

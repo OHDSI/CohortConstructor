@@ -1,21 +1,30 @@
 #' Generate cohort from the union of different cohorts
 #'
 #' @description
-#' `unionCohorts()` combines different cohort entries, with those records
-#' that overlap combined and kept. Cohort entries are when an individual was in
-#' _either_ of the cohorts.
+#' `unionCohorts()` combines different cohort entries, with those records that
+#' overlap combined and kept. Cohort entries are when an individual was in
+#' _either_ of the cohorts. Records within the same observation period that
+#' overlap or are separated by at most `gap` days are merged. At least two
+#' cohorts must be selected.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams gapDoc
 #' @inheritParams nameDoc
 #' @inheritParams keepOriginalCohortsDoc
-#' @param cohortName Name of the returned cohort. If NULL, the cohort name will
-#' be created by collapsing the individual cohort names, separated by "_".
+#' @param cohortName Single character string giving the name of the returned
+#'   cohort. If `NULL`, the cohort name is created by
+#'   collapsing the individual cohort names, separated by `_`.
+#'   When `keepOriginalCohorts` is `TRUE`, it must not match
+#'   an existing cohort name in `cohort`.
 #'
 #' @export
 #'
-#' @return A cohort table.
+#' @return A `cohort_table` object stored in `cdm` under `name`, containing
+#'   the unioned cohort and, when `keepOriginalCohorts` is `TRUE`, the
+#'   original cohorts. Unless the option `CohortConstructor.use_indexes`
+#'   is `FALSE`, an index is added on `subject_id` and
+#'   `cohort_start_date`.
 #'
 #' @examples
 #' \donttest{

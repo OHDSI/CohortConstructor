@@ -2,7 +2,7 @@
 % Please edit documentation in R/entryAtColumnDate.R
 \name{entryAtFirstDate}
 \alias{entryAtFirstDate}
-\title{Update cohort start date to be the first date from of a set of column dates}
+\title{Update cohort start date to be the first date from a set of column dates}
 \usage{
 entryAtFirstDate(
   cohort,

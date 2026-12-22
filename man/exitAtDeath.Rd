@@ -20,8 +20,9 @@ exitAtDeath(
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{requireDeath}{If TRUE, subjects without a death record will be dropped,
-while if FALSE their end date will be left as is.}
+\item{requireDeath}{A single logical value (default \code{FALSE}). If \code{TRUE},
+cohort records for subjects without a death record are
+dropped; if \code{FALSE}, their end date is left as is.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -33,12 +34,19 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-The cohort table.
+A \code{cohort_table} object stored in the CDM under \code{name}, with cohort
+end dates updated to the death date and overlapping periods merged.
+Extra columns are dropped, cohorts not selected by \code{cohortId}
+remain unchanged, and cohort attrition is updated. If no valid
+\code{cohortId} is provided, a warning is issued and the entry cohort is
+returned under \code{name}.
 }
 \description{
-This functions changes cohort end date to subject's death date. In the case
-were this generates overlapping records in the cohort, those overlapping
-entries will be merged.
+This function changes cohort end date to the subject's death date. If no
+death is recorded, the original cohort end date is retained unless
+\code{requireDeath = TRUE}, in which case the record is excluded. In the case
+where this generates overlapping records in the cohort, those overlapping
+entries are merged. Any extra columns in the cohort table are dropped.
 }
 \examples{
 \donttest{

@@ -1,15 +1,28 @@
 #' Create cohort based on the death table
 #'
+#' @description
+#' `deathCohort()` creates a cohort table named `name` in `cdm` from the
+#' `death` table, using `person_id` as `subject_id` and `death_date` for both
+#' `cohort_start_date` and `cohort_end_date`. The resulting cohort has
+#' `cohort_definition_id = 1` and `cohort_name = "death_cohort"`, and is
+#' restricted by standard cohort requirements via `fulfillCohortReqs()`
+#' (without using records before observation). If `subsetCohort` is supplied,
+#' records are inner-joined to subjects in that cohort table (and optionally
+#' filtered to `subsetCohortId`). Finally, only the earliest death record per
+#' `subject_id` is retained and attrition steps are recorded.
 #' @inheritParams cdmDoc
 #' @inheritParams nameDoc
-#' @param subsetCohort  A character refering to a cohort table containing
-#' individuals for whom cohorts will be generated. Only individuals in this
-#' table will appear in the generated cohort.
+#' @param subsetCohort A length-1 character string referring to a cohort table
+#'   containing individuals for whom cohorts will be
+#'   generated. Only individuals in this table will appear
+#'   in the generated cohort. If `NULL` (the default), no
+#'   subsetting is applied.
 #' @param subsetCohortId Optional. Specifies cohort IDs from the `subsetCohort`
 #' table to include. If none are provided, all cohorts from the `subsetCohort`
 #' are included.
 #'
-#' @return A cohort table with a death cohort in cdm
+#' @return A `cohort_table` object stored in `cdm` under `name` containing the
+#'   death cohort.
 #' @export
 #'
 #' @examples

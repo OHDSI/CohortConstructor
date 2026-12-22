@@ -17,27 +17,43 @@ unionCohorts(
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{gap}{Number of days between two subsequent cohort entries to be merged
-in a single cohort record.}
+\item{gap}{Number of days between two subsequent cohort entries to be
+merged in a single cohort record. Must be a single non-negative
+integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
+and \code{unionCohorts}, \code{Inf} merges all entries within the same
+observation period.}
 
-\item{cohortName}{Name of the returned cohort. If NULL, the cohort name will
-be created by collapsing the individual cohort names, separated by "_".}
+\item{cohortName}{Single character string giving the name of the returned
+cohort. If \code{NULL}, the cohort name is created by
+collapsing the individual cohort names, separated by \verb{_}.
+When \code{keepOriginalCohorts} is \code{TRUE}, it must not match
+an existing cohort name in \code{cohort}.}
 
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-A cohort table.
+A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing
+the unioned cohort and, when \code{keepOriginalCohorts} is \code{TRUE}, the
+original cohorts. Unless the option \code{CohortConstructor.use_indexes}
+is \code{FALSE}, an index is added on \code{subject_id} and
+\code{cohort_start_date}.
 }
 \description{
-\code{unionCohorts()} combines different cohort entries, with those records
-that overlap combined and kept. Cohort entries are when an individual was in
-\emph{either} of the cohorts.
+\code{unionCohorts()} combines different cohort entries, with those records that
+overlap combined and kept. Cohort entries are when an individual was in
+\emph{either} of the cohorts. Records within the same observation period that
+overlap or are separated by at most \code{gap} days are merged. At least two
+cohorts must be selected.
 }
 \examples{
 \donttest{
