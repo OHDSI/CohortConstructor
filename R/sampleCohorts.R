@@ -45,13 +45,10 @@ sampleCohorts <- function(cohort,
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_entry_")
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+    addIndex(
         cohort = cdm[[name]],
         cols = c("subject_id", "cohort_start_date")
       )
-    }
     return(cdm[[name]])
   }
 
@@ -65,13 +62,10 @@ sampleCohorts <- function(cohort,
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_return_")
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+    addIndex(
         cohort = cdm[[name]],
         cols = c("subject_id", "cohort_start_date")
       )
-    }
     return(cdm[[name]])
   }
 
@@ -132,13 +126,10 @@ sampleCohorts <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

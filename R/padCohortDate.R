@@ -237,13 +237,10 @@ padCohortStart <- function(cohort,
     dplyr::compute(name = tmpNewCohort, temporary = FALSE,
                    logPrefix = "CohortConstructor_.padCohortDate_intermediate_")
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   # solve observation
   newCohort <- newCohort |>
@@ -274,13 +271,10 @@ padCohortStart <- function(cohort,
   # drop temp table
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

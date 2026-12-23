@@ -135,7 +135,6 @@ measurementCohort <- function(cdm,
   omopgenerics::assertChoice(table, choices = c("measurement", "observation"), null = TRUE)
   table <- validateTable(table)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
   cohortSet <- measurementConceptSet(valueAsNumber, valueAsConcept, cdm)
   # empty concept set
   if (length(conceptSet) == 0) {
@@ -170,12 +169,10 @@ measurementCohort <- function(cdm,
     name = tableCohortSet,
     table = cohortSet
   )
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[tableCohortCodelist]],
       cols = "concept_id"
     )
-  }
 
   # subsetCohort
   if (!is.null(subsetCohort)) {
@@ -189,12 +186,10 @@ measurementCohort <- function(cdm,
       cli::cli_warn("There are no individuals in the `subsetCohort` and `subsetCohortId` provided. Returning empty cohort.")
       return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
     }
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+    addIndex(
         cohort = subsetIndividuals,
         cols = "subject_id"
       )
-    }
   } else {
     subsetIndividuals <- NULL
   }
@@ -271,18 +266,14 @@ measurementCohort <- function(cdm,
   }
 
   cli::cli_inform(c("i" = "Getting records in observation."))
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
   cdm[[name]] <- fulfillCohortReqs(
     cdm, name,
     useRecordsBeforeObservation = useRecordsBeforeObservation,
-    type = "start",
-    useIndexes = useIndexes
+    type = "start"
   )
 
   cdm[[name]] <- cdm[[name]] |>
@@ -301,12 +292,10 @@ measurementCohort <- function(cdm,
 
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cdm[[name]])
 }

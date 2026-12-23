@@ -263,13 +263,10 @@ exitAtColumnDate <- function(cohort,
       omopgenerics::newCohortTable(.softValidation = .softValidation)
   }
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

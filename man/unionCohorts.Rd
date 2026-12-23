@@ -44,9 +44,7 @@ returned.}
 \value{
 A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing
 the unioned cohort and, when \code{keepOriginalCohorts} is \code{TRUE}, the
-original cohorts. Unless the option \code{CohortConstructor.use_indexes}
-is \code{FALSE}, an index is added on \code{subject_id} and
-\code{cohort_start_date}.
+original cohorts.
 }
 \description{
 \code{unionCohorts()} combines different cohort entries, with those records that

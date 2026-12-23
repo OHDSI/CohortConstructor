@@ -109,8 +109,6 @@ conceptCohort <- function(cdm,
   }
   table <- validateTable(table)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-
   # prefix for names
   tmpPref <- omopgenerics::tmpPrefix()
   on.exit(omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tmpPref)))
@@ -138,12 +136,10 @@ conceptCohort <- function(cdm,
     table = table
   )
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[tableCohortCodelist]],
       cols = "concept_id"
     )
-  }
 
   # subsetCohort
   if (!is.null(subsetCohort)) {
@@ -159,13 +155,13 @@ conceptCohort <- function(cdm,
         cdm = cdm, name = name, cohortSetRef = cohortSet
       ))
     }
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+
+    addIndex(
         cohort = subsetIndividuals,
         cols = "subject_id",
         unique = TRUE
       )
-    }
+
   } else {
     subsetIndividuals <- NULL
   }
@@ -225,18 +221,15 @@ conceptCohort <- function(cdm,
       .softValidation = TRUE
     )
 
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   cli::cli_inform(c("i" = "Applying cohort requirements."))
   cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
                                    name = name,
-                                   useRecordsBeforeObservation = useRecordsBeforeObservation,
-                                   useIndexes = useIndexes)
+                                   useRecordsBeforeObservation = useRecordsBeforeObservation)
 
   if(overlap == "merge"){
     if (exit == "event_end_date") {
@@ -268,18 +261,15 @@ conceptCohort <- function(cdm,
     cli::cli_inform(c("i" = "Re-appplying cohort requirements."))
     cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
                                      name = name,
-                                     useRecordsBeforeObservation = useRecordsBeforeObservation,
-                                     useIndexes = useIndexes)
+                                     useRecordsBeforeObservation = useRecordsBeforeObservation)
   }
 
   cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
@@ -395,7 +385,7 @@ unerafiedConceptCohort <- function(cdm,
   return(cohort)
 }
 
-fulfillCohortReqs <- function(cdm, name, useRecordsBeforeObservation, type = "start_end", useIndexes) {
+fulfillCohortReqs <- function(cdm, name, useRecordsBeforeObservation, type = "start_end") {
 
   # start by inner join with observation to use indexes
   cdm[[name]] <- cdm[[name]] |>
@@ -651,8 +641,6 @@ getDomainCohort <- function(cdm,
                    name = paste0(tablePrefix, "temp_codelist"),
                    logPrefix = "CohortConstructor_tempCodelist_")
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]],
       cols = c("cohort_definition_id", "concept_id")
@@ -662,7 +650,7 @@ getDomainCohort <- function(cdm,
       cols = "concept_id",
       unique = TRUE
     )
-  }
+
   if (is.null(subsetIndividuals)) {
     tempCohort <- cdm[[table]] |>
       dplyr::select(

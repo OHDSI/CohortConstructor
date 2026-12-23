@@ -24,9 +24,7 @@
 #' @return A `cohort_table` object in the CDM containing the stratified
 #'   cohorts under `name`, with updated settings, attrition, and
 #'   codelist attributes. If `cohortId` is empty or invalid, an empty
-#'   `cohort_table` is returned with a warning. By default (unless
-#'   `getOption("CohortConstructor.use_indexes")` is `FALSE`), an index
-#'   is added on `subject_id` and `cohort_start_date`.
+#'   `cohort_table` is returned with a warning.
 #'
 #' @export
 #'
@@ -185,13 +183,10 @@ stratifyCohorts <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = nm)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

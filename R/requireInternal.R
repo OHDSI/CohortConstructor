@@ -70,13 +70,10 @@ requireInternal <- function(cohort,
     omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
   # add indexes
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

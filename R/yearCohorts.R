@@ -62,13 +62,10 @@ yearCohorts <- function(cohort,
                      logPrefix = "CohortConstructor_yearCohorts_entry_") |>
       omopgenerics::newCohortTable(.softValidation = TRUE)
 
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+  addIndex(
         cohort = cohort,
         cols = c("subject_id", "cohort_start_date")
       )
-    }
 
     return(cohort)
   }
@@ -213,13 +210,10 @@ yearCohorts <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cohort)
 }

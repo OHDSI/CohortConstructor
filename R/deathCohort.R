@@ -64,8 +64,6 @@ deathCohort <- function(
     subsetCohortId <- as.numeric(NA)
   }
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-
   cohortSetRef <- dplyr::tibble(
     "cohort_definition_id" = 1L,
     "cohort_name" = "death_cohort",
@@ -85,18 +83,15 @@ deathCohort <- function(
     omopgenerics::newCohortTable(cohortSetRef = cohortSetRef,
                                  .softValidation = TRUE)
 
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   cli::cli_inform(c("i" = "Applying cohort requirements."))
   cdm[[name]] <- fulfillCohortReqs(cdm, name,
                                    useRecordsBeforeObservation = FALSE,
-                                   type = "start",
-                                   useIndexes)
+                                   type = "start")
 
   if (!is.na(subsetCohort)){
     if (any(!is.na(subsetCohortId))){
@@ -145,12 +140,10 @@ deathCohort <- function(
   cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cdm[[name]])
 }

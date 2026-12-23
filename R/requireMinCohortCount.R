@@ -24,10 +24,7 @@
 #'
 #' @return A `cohort_table` object in the CDM reference (stored under `name`)
 #'   containing the retained cohort records, with attributes updated
-#'   according to `updateSettings`. Indexes on `subject_id` and
-#'   `cohort_start_date` are added unless
-#'   `options(CohortConstructor.use_indexes = FALSE)`. If `cohortId` is
-#'   empty, a warning is emitted and the entry cohort is returned.
+#'   according to `updateSettings`.
 #'
 #' @export
 #'
@@ -93,13 +90,10 @@ requireMinCohortCount <- function(cohort,
   }
 
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   cdm[[name]]
 }
