@@ -70,7 +70,7 @@ an index is added on `subject_id` and `cohort_start_date`.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
+#> Warning: '/tmp/RtmpW0yUUh/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort2 |>

@@ -1,16 +1,17 @@
-# Generate a new matched cohort
+# Generate a new age and sex matched cohort
 
 `matchCohorts()` generates a new cohort matched to individuals in an
-existing cohort. Individuals can be matched based on year of birth and
-sex. Matching is done at the record level, so if individuals have
-multiple cohort entries they can be matched to different individuals for
-each of their records.
-
-Two new cohorts will be created when matching. The first is those cohort
-entries which were matched (`"_sampled"` is added to the original cohort
-name for this cohort). The other is the matches found from the database
-population (`"_matched"` is added to the original cohort name for this
-cohort).
+existing cohort. Individuals are matched based on year of birth and sex.
+Matching is done at the record level, so if individuals have multiple
+cohort entries they can be matched to different individuals for each of
+their records. Two new cohorts are created for each match: the first
+contains those cohort entries which were matched (`_sampled` is appended
+to the cohort name), and the other contains the matches found from the
+database population or `targetCohortTable` (`_matched` is appended to
+the cohort name). When `targetCohortTable` is supplied, a pair of
+cohorts is created for each combination of input cohort and target
+cohort, named `<index_cohort_name>_<target_cohort_name>_sampled` and
+`<index_cohort_name>_<target_cohort_name>_matched`.
 
 ## Usage
 
@@ -18,8 +19,8 @@ cohort).
 matchCohorts(
   cohort,
   cohortId = NULL,
-  matchSex = TRUE,
-  matchYearOfBirth = TRUE,
+  targetCohortTable = NULL,
+  targetCohortId = NULL,
   ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
@@ -41,18 +42,21 @@ matchCohorts(
   arguments such as `keepOriginalCohorts = TRUE`, or excluded when
   `negate = TRUE`.
 
-- matchSex:
+- targetCohortTable:
 
-  `TRUE` or `FALSE`. If TRUE, matched on sex.
+  Name of a cohort table in the cdm to draw controls from. If `NULL`,
+  controls are drawn from the database population.
 
-- matchYearOfBirth:
+- targetCohortId:
 
-  `TRUE` or `FALSE`. If TRUE, matched on year of birth.
+  Cohort IDs or names in `targetCohortTable` to match against. If
+  `NULL`, all cohorts in `targetCohortTable` are used.
 
 - ratio:
 
-  Numeric of length 1 (`>= 0`) specifying the number of allowed matches
-  per record in the target cohort. Must be at least `1`.
+  Single non-negative numeric value specifying the number of allowed
+  matches per record in the input cohort. Set to `Inf` to use all
+  available matches.
 
 - keepOriginalCohorts:
 
@@ -75,25 +79,27 @@ matchCohorts(
 
 ## Value
 
-A `cohort_table` object stored in the `cdm` containing the matched
-target (`"_sampled"`) and control (`"_matched"`) cohorts, plus the
-original cohorts when `keepOriginalCohorts = TRUE`. Cohort settings
-include the additional columns `target_table_name`, `target_cohort_id`,
-`target_cohort_name`, `match_sex`, `match_year_of_birth`, and
-`match_status`. Returns an empty cohort table with a warning if
-`cohortId` is empty or invalid.
+A `cohort_table` object containing the sampled and matched cohorts (and
+the original cohorts if `keepOriginalCohorts = TRUE`). Its settings
+include `index_cohort_name`, `target_cohort_name`
+(`"None (database population)"` when `targetCohortTable` is `NULL`), and
+`match_status` (`"sampled"` or `"matched"`). Returns an empty cohort
+table with a warning if `cohortId` is empty or `targetCohortTable` has
+no valid cohorts.
 
 ## Details
 
-For each target cohort, `matchCohorts()` removes cases from the database
-population, randomly pairs eligible controls with target records sharing
-the same matching characteristics (sex and/or year of birth), keeps only
-controls who are in observation on their paired target record's start
-date, and caps the number of controls per target record at `ratio`.
-Target records with no eligible control in observation are excluded.
+For each input cohort, `matchCohorts()` removes cases from the eligible
+control pool (either the database population or each selected cohort in
+`targetCohortTable`), randomly pairs eligible controls with input cohort
+records sharing the same matching characteristics (sex and year of
+birth), keeps only controls who are in observation (or actively in
+`targetCohortTable`) on their paired record's start date, and caps the
+number of controls per record at `ratio`. Input cohort records with no
+eligible control are excluded.
 
 To speed up matching when multiple cohorts are processed together, the
-same random ordering of the database population is reused across all
+same random ordering of the control pool is reused across all input
 cohorts in the call. This means the same individuals are more likely to
 be selected as controls across different cohorts. Each matched cohort is
 still a valid random sample on its own, but if you need completely
@@ -120,14 +126,11 @@ cdm$new_matched_cohort <- cdm$cohort2 |>
   matchCohorts(
     name = "new_matched_cohort",
     cohortId = 2,
-    matchSex = TRUE,
-    matchYearOfBirth = TRUE,
     ratio = 1)
 #> Starting matching
 #> ℹ Creating copy of target cohort.
 #> • 1 cohort to be matched.
-#> ℹ Preparing pre-shuffled population strata and filtering unmatched target
-#>   records.
+#> ℹ Preparing population and cohort to match
 #> • Matching target and control per cohort
 #> • Excluding target records whose pair is not in observation
 #> Binding cohorts

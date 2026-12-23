@@ -67,7 +67,7 @@ is empty, or the recomputed input cohort table if `years` is empty.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpyTQ8Je/id_mds' already exists
+#> Warning: '/tmp/RtmpW0yUUh/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>

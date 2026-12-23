@@ -84,7 +84,7 @@ warning.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpyTQ8Je/id_xab' already exists
+#> Warning: '/tmp/RtmpW0yUUh/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort1 |>
