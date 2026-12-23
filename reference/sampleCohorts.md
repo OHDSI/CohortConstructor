@@ -55,7 +55,7 @@ invalid or all specified cohorts have `n` or fewer individuals.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmppM2TcA/id_boq' already exists
+#> Warning: '/tmp/Rtmp8NxiTC/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 |> sampleCohorts(cohortId = 1, n = 10)

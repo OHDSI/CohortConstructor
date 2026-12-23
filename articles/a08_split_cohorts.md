@@ -96,19 +96,19 @@ cdm$medications <- cdm$medications |>
   addSex()
 cdm$medications
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpEsAuVU/file25367ca03951.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpIGtnaQ/file25f93a96e1bc.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date sex   
 #>                   <int>      <int> <date>            <date>          <chr> 
-#>  1                    1         95 2002-08-01        2002-08-29      Male  
-#>  2                    1        123 1972-02-13        1972-02-20      Male  
-#>  3                    1        123 2006-08-17        2006-08-24      Male  
-#>  4                    1        219 1975-10-06        1975-10-20      Male  
-#>  5                    1        245 1961-07-08        1961-07-15      Male  
-#>  6                    1        245 2014-07-23        2014-07-30      Male  
-#>  7                    1        245 2015-09-20        2015-10-20      Male  
-#>  8                    1        276 1983-08-18        1983-08-25      Female
-#>  9                    1        331 2006-11-20        2006-12-04      Male  
-#> 10                    1        399 1968-03-30        1968-04-29      Male  
+#>  1                    1         95 1973-11-04        1973-11-11      Male  
+#>  2                    1         99 1994-04-02        1994-04-16      Female
+#>  3                    1        123 1952-02-03        1952-02-10      Male  
+#>  4                    1        148 2008-09-09        2008-09-23      Female
+#>  5                    1        219 1991-11-27        1991-12-11      Male  
+#>  6                    1        245 1991-04-10        1991-04-17      Male  
+#>  7                    1        245 1996-07-21        1996-08-04      Male  
+#>  8                    1        245 2012-11-23        2012-11-30      Male  
+#>  9                    1        263 1988-09-04        1988-09-11      Male  
+#> 10                    1        331 1968-01-10        1968-01-24      Male  
 #> # ℹ more rows
 ```
 
@@ -224,22 +224,22 @@ So let’s use it in one example:
 ``` r
 
 cdm$medications_year <- cdm$medications |>
-  yearCohorts(years = c(1990:1993), name = "medications_year")
+  yearCohorts(years = c(1990, 1993), 
+              name = "medications_year")
 settings(cdm$medications_year)
 #> # A tibble: 8 × 7
-#>   cohort_definition_id cohort_name        target_cohort_definition…¹ cdm_version
-#>                  <int> <chr>                                   <int> <chr>      
-#> 1                    1 acetaminophen_1990                          1 5.3        
-#> 2                    2 diclofenac_1990                             2 5.3        
-#> 3                    3 acetaminophen_1991                          1 5.3        
-#> 4                    4 diclofenac_1991                             2 5.3        
-#> 5                    5 acetaminophen_1992                          1 5.3        
-#> 6                    6 diclofenac_1992                             2 5.3        
-#> 7                    7 acetaminophen_1993                          1 5.3        
-#> 8                    8 diclofenac_1993                             2 5.3        
-#> # ℹ abbreviated name: ¹​target_cohort_definition_id
-#> # ℹ 3 more variables: vocabulary_version <chr>, year <int>,
-#> #   target_cohort_name <chr>
+#>   cohort_definition_id cohort_name        target_cohort_definition_id  year
+#>                  <int> <chr>                                    <int> <int>
+#> 1                    1 acetaminophen_1990                           1  1990
+#> 2                    2 diclofenac_1990                              2  1990
+#> 3                    3 acetaminophen_1991                           1  1991
+#> 4                    4 diclofenac_1991                              2  1991
+#> 5                    5 acetaminophen_1992                           1  1992
+#> 6                    6 diclofenac_1992                              2  1992
+#> 7                    7 acetaminophen_1993                           1  1993
+#> 8                    8 diclofenac_1993                              2  1993
+#> # ℹ 3 more variables: target_cohort_name <chr>, cdm_version <chr>,
+#> #   vocabulary_version <chr>
 cohortCount(cdm$medications_year)
 #> # A tibble: 8 × 3
 #>   cohort_definition_id number_records number_subjects
@@ -263,15 +263,15 @@ records:
 cdm$medications |> 
   filter(subject_id == 4383)
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpEsAuVU/file25367ca03951.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpIGtnaQ/file25f93a96e1bc.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date sex  
 #>                  <int>      <int> <date>            <date>          <chr>
-#> 1                    1       4383 1990-10-13        1990-10-27      Male 
-#> 2                    1       4383 1990-12-20        1991-01-03      Male 
-#> 3                    1       4383 1992-07-18        1992-08-22      Male 
-#> 4                    1       4383 2004-05-21        2004-06-11      Male 
-#> 5                    1       4383 1971-02-06        1971-02-13      Male 
-#> 6                    1       4383 2000-03-12        2000-03-19      Male
+#> 1                    1       4383 2000-03-12        2000-03-19      Male 
+#> 2                    1       4383 1990-10-13        1990-10-27      Male 
+#> 3                    1       4383 1990-12-20        1991-01-03      Male 
+#> 4                    1       4383 1992-07-18        1992-08-22      Male 
+#> 5                    1       4383 2004-05-21        2004-06-11      Male 
+#> 6                    1       4383 1971-02-06        1971-02-13      Male
 ```
 
 From the 6 records only 3 are within our period of interest `1990-1993`,
@@ -287,11 +287,11 @@ to see 4 cohort contributions for this subject (2 in 1990, 1 in 1991 and
 cdm$medications_year |>
   filter(subject_id == 4383)
 #> # A query:  ?? x 5
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpEsAuVU/file25367ca03951.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpIGtnaQ/file25f93a96e1bc.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date sex  
 #>                  <int>      <int> <date>            <date>          <chr>
 #> 1                    1       4383 1990-10-13        1990-10-27      Male 
-#> 2                    1       4383 1990-12-20        1990-12-31      Male 
+#> 2                    5       4383 1992-07-18        1992-08-22      Male 
 #> 3                    3       4383 1991-01-01        1991-01-03      Male 
-#> 4                    5       4383 1992-07-18        1992-08-22      Male
+#> 4                    1       4383 1990-12-20        1990-12-31      Male
 ```

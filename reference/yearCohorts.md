@@ -1,20 +1,18 @@
 # Generate a new cohort table restricting cohort entries to certain years
 
-`yearCohorts()` splits a cohort into multiple cohorts, one for each
-year. For each specified year and selected cohort, `cohort_start_date`
-and `cohort_end_date` are trimmed to fall between 1 January and 31
-December of that year, and records outside the year are excluded. New
-cohorts are named by appending `_<year>` to the original cohort name,
-with attrition updated and cohort codelists retained. If `cohortId` is
-empty, an empty cohort table is returned with a warning; if `years` is
-empty, the cohort table is recomputed and returned without splitting.
+`yearCohorts()` splits a cohort into multiple cohorts, one for each year
+within the specified range. For each year and selected cohort,
+`cohort_start_date` and `cohort_end_date` are trimmed to fall between 1
+January and 31 December of that year, and records outside the year are
+excluded. New cohorts are named by appending `_<year>` to the original
+cohort name, with attrition updated and cohort codelists retained.
 
 ## Usage
 
 ``` r
 yearCohorts(
   cohort,
-  years,
+  years = c(NA, NA),
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -29,8 +27,11 @@ yearCohorts(
 
 - years:
 
-  Numeric (integerish) vector of years to restrict cohort entries to. If
-  empty, the cohort table is recomputed and returned without splitting.
+  Length-2 numeric (integerish) vector `c(min_year, max_year)`
+  specifying the inclusive lower and upper year bounds. Use `NA` for
+  either bound to leave it unrestricted (inferred from the cohort's
+  minimum `cohort_start_date` or maximum `cohort_end_date`). Defaults to
+  `c(NA, NA)` (no restriction).
 
 - cohortId:
 
@@ -56,10 +57,11 @@ yearCohorts(
 ## Value
 
 A cohort table (`cohort_table` object) containing one cohort for each
-combination of selected `cohortId` and `years`, with `year`,
-`target_cohort_name`, and `target_cohort_definition_id` added to its
-settings. Returns an empty cohort table (with a warning) if `cohortId`
-is empty, or the recomputed input cohort table if `years` is empty.
+combination of selected `cohortId` and year in the resolved range, with
+`year`, `target_cohort_name`, and `target_cohort_definition_id` added to
+its settings. Returns an empty cohort table (with a warning) if
+`cohortId` is empty or if no records fall within the resolved year
+bounds.
 
 ## Examples
 
@@ -67,11 +69,11 @@ is empty, or the recomputed input cohort table if `years` is empty.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmppM2TcA/id_mds' already exists
+#> Warning: '/tmp/Rtmp8NxiTC/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>
-  yearCohorts(years = 2000:2002)
+  yearCohorts(years = c(2000, 2002))
 #> Warning: The `name` argument was not provided.
 #> ℹ The original "cohort1" table will be overwritten.
 #> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.

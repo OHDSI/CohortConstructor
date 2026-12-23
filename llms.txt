@@ -427,6 +427,12 @@ manipulating cohorts. See the package vignettes for more details.
 - [`yearCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/yearCohorts.md)
   : Generate a new cohort table restricting cohort entries to certain
   years
+- [`quarterCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/quarterCohorts.md)
+  : Generate a new cohort table restricting cohort entries to quarters
+  of certain years
+- [`monthCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/monthCohorts.md)
+  : Generate a new cohort table restricting cohort entries to months of
+  certain years
 - [`stratifyCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/stratifyCohorts.md)
   : Create a new cohort table from stratifying an existing one
 - [`timeWindowCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/timeWindowCohorts.md)

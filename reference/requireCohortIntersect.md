@@ -114,7 +114,7 @@ unchanged), with attrition recorded. If `cohortId` is invalid (length
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmppM2TcA/id_boq' already exists
+#> Warning: '/tmp/Rtmp8NxiTC/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireCohortIntersect(targetCohortTable = "cohort2",
