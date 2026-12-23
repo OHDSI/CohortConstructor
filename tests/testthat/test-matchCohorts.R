@@ -229,7 +229,7 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
   matchedDates <- cdm[["new_cohort"]] |>
     dplyr::collect() |>
     dplyr::inner_join(omopgenerics::settings(cdm[["new_cohort"]]), by = "cohort_definition_id") |>
-    dplyr::filter(.data$match_status == "control") |>
+    dplyr::filter(.data$match_status == "matched") |>
     dplyr::pull("cohort_start_date")
   expect_true(all(matchedDates %in% as.Date(c("2017-10-30", "2003-01-04", "2014-12-15", "2010-09-09"))))
 
@@ -278,10 +278,10 @@ test_that("matching keeps cohorts with the same demographics separate", {
   controls <- matched |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
-    dplyr::filter(.data$match_status == "control")
+    dplyr::filter(.data$match_status == "matched")
 
-  first <- controls |> dplyr::filter(.data$target_cohort_id == 10L)
-  second <- controls |> dplyr::filter(.data$target_cohort_id == 20L)
+  first <- controls |> dplyr::filter(.data$index_cohort_name == "cohort_10")
+  second <- controls |> dplyr::filter(.data$index_cohort_name == "cohort_20")
   expect_setequal(first$subject_id, 2:6L)
   expect_setequal(second$subject_id, c(1L, 5L, 6L))
   expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
@@ -328,8 +328,8 @@ test_that("matching preserves individual target records and observation periods"
   records <- matched |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id")
-  targets <- records |> dplyr::filter(.data$match_status == "target")
-  controls <- records |> dplyr::filter(.data$match_status == "control")
+  targets <- records |> dplyr::filter(.data$match_status == "sampled")
+  controls <- records |> dplyr::filter(.data$match_status == "matched")
   expect_equal(nrow(targets), 3L)
   expect_equal(dplyr::n_distinct(targets$cluster_id), 3L)
   expect_setequal(controls$subject_id, c(3:8L, 10:12L))
@@ -394,7 +394,7 @@ test_that("matchCohorts samples controls randomly and respects ratio per cluster
   controls <- matched |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
-    dplyr::filter(.data$match_status == "control")
+    dplyr::filter(.data$match_status == "matched")
   perCluster <- controls |> dplyr::count(.data$cluster_id)
   expect_equal(nrow(perCluster), 2L)
   expect_true(all(perCluster$n == 2L))
@@ -408,7 +408,7 @@ test_that("matchCohorts samples controls randomly and respects ratio per cluster
       ids <- res |>
         dplyr::collect() |>
         dplyr::inner_join(settings(res), by = "cohort_definition_id") |>
-        dplyr::filter(.data$match_status == "control") |>
+        dplyr::filter(.data$match_status == "matched") |>
         dplyr::pull("subject_id") |>
         sort()
       paste(ids, collapse = ",")
@@ -433,19 +433,17 @@ test_that("keepOriginalCohorts works", {
   expect_identical(settings(cohort), dplyr::tibble(
     cohort_definition_id = as.integer(1:3),
     cohort_name = c("cohort_1", "cohort_1_sampled", "cohort_1_matched"),
-    target_table_name = c(NA, rep("cohort2", 2)),
-    target_cohort_id = c(NA, 1L, 1L),
-    target_cohort_name = c(NA, "cohort_1_sampled", "cohort_1_sampled"),
-    match_status = c(NA, "target", "control")
+    index_cohort_name = c(NA, "cohort_1", "cohort_1"),
+    target_cohort_name = c(NA, rep("None (database population)", 2)),
+    match_status = c(NA, "sampled", "matched")
   ))
   expect_warning(cohort <- cdm$cohort2 |> matchCohorts(keepOriginalCohorts = TRUE))
   expect_identical(settings(cohort), dplyr::tibble(
     cohort_definition_id = as.integer(1:6),
     cohort_name = c("cohort_1", "cohort_2", "cohort_1_sampled", "cohort_2_sampled", "cohort_1_matched", "cohort_2_matched"),
-    target_table_name = c(NA, NA, rep("cohort2", 4)),
-    target_cohort_id = c(NA, NA, 1L, 2L, 1L, 2L),
-    target_cohort_name = c(NA, NA, "cohort_1_sampled", "cohort_2_sampled", "cohort_1_sampled", "cohort_2_sampled"),
-    match_status = c(NA, NA, "target", "target", "control", "control")
+    index_cohort_name = c(NA, NA, "cohort_1", "cohort_2", "cohort_1", "cohort_2"),
+    target_cohort_name = c(NA, NA, rep("None (database population)", 4)),
+    match_status = c(NA, NA, "sampled", "sampled", "matched", "matched")
   ))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
@@ -484,7 +482,7 @@ test_that("test indexes - postgres", {
   }
 })
 
-test_that("matchCohorts with controlCohortTable and controlCohortId", {
+test_that("matchCohorts with targetCohortTable and targetCohortId", {
   skip_on_cran()
 
   cdm <- omopgenerics::cdmFromTables(
@@ -530,10 +528,10 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
   ) |>
     copyCdm()
 
-  # Pairwise matching across all target and control cohorts
+  # Pairwise matching across all input and target cohorts
   matched <- matchCohorts(
     cohort = cdm$cohort,
-    controlCohortTable = "controls",
+    targetCohortTable = "controls",
     ratio = Inf,
     name = "matched_ctrl"
   )
@@ -548,16 +546,9 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
         "cohort_1_cohort_1_matched", "cohort_1_cohort_2_matched",
         "cohort_2_cohort_1_matched", "cohort_2_cohort_2_matched"
       ),
-      target_table_name = rep("cohort", 8),
-      target_cohort_id = c(1L, 1L, 2L, 2L, 1L, 1L, 2L, 2L),
-      target_cohort_name = rep(c(
-        "cohort_1_cohort_1_sampled", "cohort_1_cohort_2_sampled",
-        "cohort_2_cohort_1_sampled", "cohort_2_cohort_2_sampled"
-      ), 2),
-      control_table_name = rep("controls", 8),
-      control_cohort_id = c(1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L),
-      control_cohort_name = rep(c("cohort_1", "cohort_2"), 4),
-      match_status = c(rep("target", 4), rep("control", 4))
+      index_cohort_name = rep(c("cohort_1", "cohort_1", "cohort_2", "cohort_2"), 2),
+      target_cohort_name = rep(c("cohort_1", "cohort_2"), 4),
+      match_status = c(rep("sampled", 4), rep("matched", 4))
     )
   )
 
@@ -565,7 +556,7 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id")
 
-  # Target 1 vs Control 1: excludes case (1), inactive (5), wrong sex (9), wrong yob (10), non-members (6,7,8)
+  # Cohort 1 vs Target 1: excludes case (1), inactive (5), wrong sex (9), wrong yob (10), non-members (6,7,8)
   c11 <- records |> dplyr::filter(.data$cohort_name == "cohort_1_cohort_1_matched")
   expect_setequal(c11$subject_id, c(3L, 4L))
   expect_equal(c11$cohort_start_date, rep(as.Date("2005-01-01"), 2))
@@ -574,17 +565,17 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
     as.Date(c("2010-01-01", "2008-01-01"))
   )
 
-  # Target 1 vs Control 2: only subject 6 is active on 2005-01-01
+  # Cohort 1 vs Target 2: only subject 6 is active on 2005-01-01
   c12 <- records |> dplyr::filter(.data$cohort_name == "cohort_1_cohort_2_matched")
   expect_equal(c12$subject_id, 6L)
   expect_equal(c12$cohort_start_date, as.Date("2005-01-01"))
   expect_equal(c12$cohort_end_date, as.Date("2020-01-01"))
 
-  # Target 2 vs Control 1: no active controls on 2015-01-01 -> target and control both empty
+  # Cohort 2 vs Target 1: no active controls on 2015-01-01 -> sampled and matched both empty
   expect_equal(nrow(records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_1_sampled")), 0L)
   expect_equal(nrow(records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_1_matched")), 0L)
 
-  # Target 2 vs Control 2: excludes case (2), keeps active controls 6 and 7
+  # Cohort 2 vs Target 2: excludes case (2), keeps active controls 6 and 7
   c22 <- records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_2_matched")
   expect_setequal(c22$subject_id, c(6L, 7L))
   expect_equal(c22$cohort_start_date, rep(as.Date("2015-01-01"), 2))
@@ -593,12 +584,12 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
     as.Date(c("2020-01-01", "2018-01-01"))
   )
 
-  # Subsetting with controlCohortId and ratio = 1
+  # Subsetting with targetCohortId and ratio = 1
   matched_sub <- matchCohorts(
     cohort = cdm$cohort,
     cohortId = 1L,
-    controlCohortTable = "controls",
-    controlCohortId = 1L,
+    targetCohortTable = "controls",
+    targetCohortId = 1L,
     ratio = 1,
     name = "matched_sub"
   )
@@ -606,39 +597,39 @@ test_that("matchCohorts with controlCohortTable and controlCohortId", {
   sub_controls <- matched_sub |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched_sub), by = "cohort_definition_id") |>
-    dplyr::filter(.data$match_status == "control")
+    dplyr::filter(.data$match_status == "matched")
   expect_equal(nrow(sub_controls), 1L)
   expect_true(sub_controls$subject_id %in% c(3L, 4L))
 
-  # Attrition references control cohort name
+  # Attrition references target cohort name
   att <- attrition(matched_sub)
   expect_true("First record per person in cohort_1" %in% att$reason)
   expect_true("Exclude individuals not in cohort_1" %in% att$reason)
   expect_true("Exclude individuals that do not have any match in cohort_1" %in% att$reason)
   expect_true("No possible pairs in cohort_1" %in% att$reason)
 
-  # Tidyselect support for controlCohortId
+  # Tidyselect support for targetCohortId
   expect_no_error(
     matched_tidy <- matchCohorts(
       cohort = cdm$cohort,
       cohortId = 2L,
-      controlCohortTable = "controls",
-      controlCohortId = dplyr::ends_with("_2"),
+      targetCohortTable = "controls",
+      targetCohortId = dplyr::ends_with("_2"),
       ratio = 1,
       name = "matched_tidy"
     )
   )
-  expect_equal(settings(matched_tidy)$control_cohort_name, c("cohort_2", "cohort_2"))
+  expect_equal(settings(matched_tidy)$target_cohort_name, c("cohort_2", "cohort_2"))
 
   # Validation errors and warnings
   expect_error(
-    matchCohorts(cdm$cohort, controlCohortTable = "not_in_cdm", name = "matched_err")
+    matchCohorts(cdm$cohort, targetCohortTable = "not_in_cdm", name = "matched_err")
   )
   expect_error(
-    matchCohorts(cdm$cohort, controlCohortTable = "controls", controlCohortId = 99L, name = "matched_err")
+    matchCohorts(cdm$cohort, targetCohortTable = "controls", targetCohortId = 99L, name = "matched_err")
   )
   expect_warning(
-    matchCohorts(cdm$cohort, controlCohortId = 1L, name = "matched_warn")
+    matchCohorts(cdm$cohort, targetCohortId = 1L, name = "matched_warn")
   )
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)

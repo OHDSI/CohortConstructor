@@ -7,6 +7,8 @@
 matchCohorts(
   cohort,
   cohortId = NULL,
+  targetCohortTable = NULL,
+  targetCohortId = NULL,
   ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
@@ -22,7 +24,13 @@ cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{ratio}{Number of allowed matches per individual in the target cohort.}
+\item{targetCohortTable}{Name of a cohort table in the cdm to draw controls
+from. If \code{NULL} (default), controls are drawn from the database population.}
+
+\item{targetCohortId}{Cohort IDs or names in \code{targetCohortTable} to match
+against. If \code{NULL} (default), all cohorts in \code{targetCohortTable} are used.}
+
+\item{ratio}{Number of allowed matches per individual in the input cohort.}
 
 \item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
 cohorts will be returned together with the new
@@ -51,19 +59,21 @@ records.
 Two new cohorts will be created when matching. The first is those
 cohort entries which were matched (\code{"_sampled"} is added to the original
 cohort name for this cohort). The other is the matches found from the
-database population (\code{"_matched"} is added to the original cohort name
-for this cohort).
+database population or \code{targetCohortTable} (\code{"_matched"} is added to the
+cohort name for this cohort).
 }
 \details{
-For each target cohort, \code{matchCohorts()} removes cases from the database
-population, randomly pairs eligible controls with target records sharing the
-same matching characteristics (sex and year of birth), keeps only controls
-who are in observation on their paired target record's start date, and caps
-the number of controls per target record at \code{ratio}. Target records with no
-eligible control in observation are excluded.
+For each input cohort, \code{matchCohorts()} removes cases from the eligible
+control pool (either the database population or each selected cohort in
+\code{targetCohortTable}), randomly pairs eligible controls with input cohort
+records sharing the same matching characteristics (sex and year of birth),
+keeps only controls who are in observation (or actively in
+\code{targetCohortTable}) on their paired record's start date, and caps the number
+of controls per record at \code{ratio}. Input cohort records with no eligible
+control are excluded.
 
 To speed up matching when multiple cohorts are processed together, the same
-random ordering of the database population is reused across all cohorts in
+random ordering of the control pool is reused across all input cohorts in
 the call. This means the same individuals are more likely to be selected as
 controls across different cohorts. Each matched cohort is still a valid
 random sample on its own, but if you need completely independent control
