@@ -90,25 +90,3 @@ As well as specifying a minimum amount of prior observation, we can
 require some mimimum amount of follow-up by using
 [`requireFutureObservation()`](https://ohdsi.github.io/CohortConstructor/reference/requireFutureObservation.md)
 in a similar way.
-
-## Applying multiple demographic requirements to a cohort
-
-We can implement multiple demographic requirements at the same time by
-using the more general
-[`requireDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/requireDemographics.md)
-function.
-
-``` r
-
-cdm$fracture <- conceptCohort(cdm = cdm, 
-                                 conceptSet = fracture_codes, 
-                                 name = "fracture") |> 
-  requireDemographics(indexDate = "cohort_start_date",
-                      ageRange = c(18,100),
-                      sex = "Female",
-                      minPriorObservation = 365, 
-                      minFutureObservation = 30)
-
-summary_attrition <- summariseCohortAttrition(cdm$fracture)
-plotCohortAttrition(summary_attrition)
-```

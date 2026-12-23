@@ -71,34 +71,3 @@ requireDemographics(
 
 The cohort table with only records for individuals satisfying the
 demographic requirements
-
-## Examples
-
-``` r
-# \donttest{
-library(CohortConstructor)
-cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp8NxiTC/id_boq' already exists
-#> ℹ Reading GiBleed tables.
-
-cdm$cohort1 |>
-  requireDemographics(indexDate = "cohort_start_date",
-                      ageRange = list(c(18, 65)),
-                      sex = "Female",
-                      minPriorObservation = 365)
-#> Warning: The `name` argument was not provided.
-#> ℹ The original "cohort1" table will be overwritten.
-#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
-#> # A tibble: 8 × 4
-#>   cohort_definition_id subject_id cohort_start_date cohort_end_date
-#> *                <int>      <int> <date>            <date>         
-#> 1                    1         17 2008-06-28        2008-12-28     
-#> 2                    1         21 2018-10-05        2018-12-14     
-#> 3                    1         31 2002-01-29        2006-07-30     
-#> 4                    1         38 1989-05-15        1990-06-02     
-#> 5                    1         51 1995-06-13        1998-10-11     
-#> 6                    1         73 2000-06-13        2001-09-01     
-#> 7                    1         75 2000-04-15        2000-05-17     
-#> 8                    1         85 2011-04-02        2012-11-06     
-# }
-```
