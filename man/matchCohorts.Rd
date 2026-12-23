@@ -25,12 +25,14 @@ the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
 \item{targetCohortTable}{Name of a cohort table in the cdm to draw controls
-from. If \code{NULL} (default), controls are drawn from the database population.}
+from. If \code{NULL}, controls are drawn from the database population.}
 
 \item{targetCohortId}{Cohort IDs or names in \code{targetCohortTable} to match
-against. If \code{NULL} (default), all cohorts in \code{targetCohortTable} are used.}
+against. If \code{NULL}, all cohorts in \code{targetCohortTable} are used.}
 
-\item{ratio}{Number of allowed matches per individual in the input cohort.}
+\item{ratio}{Single non-negative numeric value specifying the number of
+allowed matches per record in the input cohort. Set to \code{Inf} to use all
+available matches.}
 
 \item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
 cohorts will be returned together with the new
@@ -47,20 +49,26 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A \code{cohort_table} object containing the sampled and matched cohorts
+(and the original cohorts if \code{keepOriginalCohorts = TRUE}). Its
+settings include \code{index_cohort_name}, \code{target_cohort_name} (\code{"None (database population)"} when \code{targetCohortTable} is \code{NULL}), and
+\code{match_status} (\code{"sampled"} or \code{"matched"}). Returns an empty
+cohort table with a warning if \code{cohortId} is empty or
+\code{targetCohortTable} has no valid cohorts.
 }
 \description{
 \code{matchCohorts()} generates a new cohort matched to individuals in an
 existing cohort. Individuals are matched based on year of birth and sex.
 Matching is done at the record level, so if individuals have multiple
-cohort entries they can be matched to different individuals for each of their
-records.
-
-Two new cohorts will be created when matching. The first is those
-cohort entries which were matched (\code{"_sampled"} is added to the original
-cohort name for this cohort). The other is the matches found from the
-database population or \code{targetCohortTable} (\code{"_matched"} is added to the
-cohort name for this cohort).
+cohort entries they can be matched to different individuals for each of
+their records. Two new cohorts are created for each match: the first
+contains those cohort entries which were matched (\verb{_sampled} is appended to
+the cohort name), and the other contains the matches found from the
+database population or \code{targetCohortTable} (\verb{_matched} is appended to the
+cohort name). When \code{targetCohortTable} is supplied, a pair of cohorts is
+created for each combination of input cohort and target cohort, named
+\verb{<index_cohort_name>_<target_cohort_name>_sampled} and
+\verb{<index_cohort_name>_<target_cohort_name>_matched}.
 }
 \details{
 For each input cohort, \code{matchCohorts()} removes cases from the eligible

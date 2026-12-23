@@ -4,14 +4,15 @@
 #' `matchCohorts()` generates a new cohort matched to individuals in an
 #' existing cohort. Individuals are matched based on year of birth and sex.
 #' Matching is done at the record level, so if individuals have multiple
-#' cohort entries they can be matched to different individuals for each of their
-#' records.
-#'
-#' Two new cohorts will be created when matching. The first is those
-#' cohort entries which were matched (`"_sampled"` is added to the original
-#' cohort name for this cohort). The other is the matches found from the
-#' database population or `targetCohortTable` (`"_matched"` is added to the
-#' cohort name for this cohort).
+#' cohort entries they can be matched to different individuals for each of
+#' their records. Two new cohorts are created for each match: the first
+#' contains those cohort entries which were matched (`_sampled` is appended to
+#' the cohort name), and the other contains the matches found from the
+#' database population or `targetCohortTable` (`_matched` is appended to the
+#' cohort name). When `targetCohortTable` is supplied, a pair of cohorts is
+#' created for each combination of input cohort and target cohort, named
+#' `<index_cohort_name>_<target_cohort_name>_sampled` and
+#' `<index_cohort_name>_<target_cohort_name>_matched`.
 #'
 #' @details
 #' For each input cohort, `matchCohorts()` removes cases from the eligible
@@ -33,15 +34,23 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @param targetCohortTable Name of a cohort table in the cdm to draw controls
-#' from. If `NULL` (default), controls are drawn from the database population.
+#' from. If `NULL`, controls are drawn from the database population.
 #' @param targetCohortId Cohort IDs or names in `targetCohortTable` to match
-#' against. If `NULL` (default), all cohorts in `targetCohortTable` are used.
-#' @param ratio Number of allowed matches per individual in the input cohort.
+#' against. If `NULL`, all cohorts in `targetCohortTable` are used.
+#' @param ratio Single non-negative numeric value specifying the number of
+#'   allowed matches per record in the input cohort. Set to `Inf` to use all
+#'   available matches.
 #' @inheritParams keepOriginalCohortsDoc
 #' @inheritParams nameDoc
 #' @inheritParams softValidationDoc
 #'
-#' @return A cohort table.
+#' @return A `cohort_table` object containing the sampled and matched cohorts
+#'   (and the original cohorts if `keepOriginalCohorts = TRUE`). Its
+#'   settings include `index_cohort_name`, `target_cohort_name` (`"None
+#'   (database population)"` when `targetCohortTable` is `NULL`), and
+#'   `match_status` (`"sampled"` or `"matched"`). Returns an empty
+#'   cohort table with a warning if `cohortId` is empty or
+#'   `targetCohortTable` has no valid cohorts.
 #'
 #' @export
 #'
