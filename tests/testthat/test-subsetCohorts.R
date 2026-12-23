@@ -162,6 +162,12 @@ test_that("Expected behaviour", {
                      dplyr::collect(),
                    cdm$cohort1 |>
                      dplyr::collect())
+  expect_error(subsetCohorts(cdm$cohort1, name = "cohort2"))
+  expect_error(subsetCohorts(cdm$cohort1))
+  wrapper <- function(cohort, cohortId, name) {
+    subsetCohorts(cohort = cohort, cohortId = {{cohortId}}, name = name)
+  }
+  expect_error(wrapper(cdm$cohort1, name = "cohort2"))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
