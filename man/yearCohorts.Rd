@@ -15,9 +15,9 @@ yearCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{years}{Numeric (integerish) vector of years to restrict cohort
-entries to. If empty, the cohort table is recomputed and
-returned without splitting.}
+\item{years}{Numeric (integerish) vector of unique years to restrict cohort
+entries to. If empty, the cohort table is recomputed and returned without
+splitting.}
 
 \item{cohortId}{Vector identifying which cohorts to include
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all

@@ -58,6 +58,8 @@ reference:
 - subtitle: Split cohorts
 - contents:
   - yearCohorts
+  - quarterCohorts
+  - monthCohorts
   - stratifyCohorts
   - timeWindowCohorts
 - subtitle: Combine cohorts
