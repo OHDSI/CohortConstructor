@@ -65,7 +65,7 @@ customCohort <- function(cdm,
                          overlap = "merge",
                          useRecordsBeforeObservation = FALSE,
                          subsetCohort = NULL,
-                         subsetCohortId = NULL){
+                         subsetCohortId = NULL) {
 
   # initial input validation
   name <- omopgenerics::validateNameArgument(name, validation = "warning")
@@ -74,13 +74,39 @@ customCohort <- function(cdm,
   omopgenerics::assertChoice(overlap, c("merge", "extend"), length = 1)
   omopgenerics::assertLogical(useRecordsBeforeObservation, length = 1)
   omopgenerics::assertCharacter(subsetCohort, length = 1, null = TRUE)
+
+  isSubsetCohortTable <- FALSE
+  subsetPersonCol <- NULL
   if (!is.null(subsetCohort)) {
-    subsetCohort <- omopgenerics::validateCohortArgument(cdm[[subsetCohort]])
-    subsetCohortId <- omopgenerics::validateCohortIdArgument({{subsetCohortId}}, subsetCohort, validation = "warning")
+    omopgenerics::assertChoice(subsetCohort, choices = names(cdm), length = 1)
+    isSubsetCohortTable <- inherits(cdm[[subsetCohort]], "cohort_table")
+
+    if (isSubsetCohortTable) {
+      subsetCohort <- omopgenerics::validateCohortArgument(cdm[[subsetCohort]])
+      subsetCohortId <- omopgenerics::validateCohortIdArgument(
+        {{ subsetCohortId }}, subsetCohort, validation = "warning"
+      )
+    } else {
+      subsetCohort <- cdm[[subsetCohort]]
+      omopgenerics::assertClass(subsetCohort, "cdm_table")
+      idCols <- intersect(c("person_id", "subject_id"), colnames(subsetCohort))
+      if (length(idCols) == 0) {
+        cli::cli_abort(
+          "`subsetCohort` must be a cohort table or a cdm table containing a `person_id` or `subject_id` column."
+        )
+      }
+      subsetPersonCol <- idCols[1]
+      if (!is.null(subsetCohortId)) {
+        cli::cli_warn(
+          "`subsetCohortId` is ignored because `subsetCohort` is a cdm table rather than a cohort table."
+        )
+        subsetCohortId <- NULL
+      }
+    }
   }
   table <- validateTable(table)
   omopgenerics::assertCharacter(field, length = 1)
-  if(!field %in% colnames(cdm[[table]])){
+  if (!field %in% colnames(cdm[[table]])) {
     cli::cli_abort("{field} not found in table {table}")
   }
   omopgenerics::assertList(values, named = TRUE)
@@ -112,13 +138,30 @@ customCohort <- function(cdm,
   # subsetCohort
   if (!is.null(subsetCohort)) {
     subsetName <- omopgenerics::uniqueTableName(prefix = tmpPref)
-    subsetIndividuals <- subsetCohort |>
-      dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
-      dplyr::distinct(.data$subject_id) |>
-      dplyr::compute(name = subsetName, temporary = FALSE,
-                     logPrefix = "CohortConstructor_conceptCohort_subsetCohort_")
+    if (isSubsetCohortTable) {
+      subsetIndividuals <- subsetCohort |>
+        dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
+        dplyr::distinct(.data$subject_id)
+    } else {
+      subsetIndividuals <- subsetCohort |>
+        dplyr::select("subject_id" = dplyr::all_of(subsetPersonCol)) |>
+        dplyr::distinct()
+    }
+
+    subsetIndividuals <- subsetIndividuals |>
+      dplyr::compute(
+        name = subsetName,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_customCohort_subsetCohort_"
+      )
+
     if (omopgenerics::isTableEmpty(subsetIndividuals)) {
-      cli::cli_warn("There are no individuals in the `subsetCohort` and `subsetCohortId` provided. Returning empty cohort.")
+      msg <- if (isSubsetCohortTable) {
+        "There are no individuals in the `subsetCohort` and `subsetCohortId` provided. Returning empty cohort."
+      } else {
+        "There are no individuals in the `subsetCohort` table provided. Returning empty cohort."
+      }
+      cli::cli_warn(msg)
       cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
       cdm[[name]] <- cdm[[name]] |>
         omopgenerics::newCohortTable(
@@ -132,16 +175,17 @@ customCohort <- function(cdm,
         )
       return(cdm[[name]])
     }
-      addIndex(
-        cohort = subsetIndividuals,
-        cols = "subject_id",
-        unique = TRUE
-      )
+
+    addIndex(
+      cohort = subsetIndividuals,
+      cols = "subject_id",
+      unique = TRUE
+    )
   } else {
     subsetIndividuals <- NULL
   }
 
-cdm[[name]] <- unerafiedValuesCohort(
+  cdm[[name]] <- unerafiedValuesCohort(
     cdm = cdm,
     cohortSet = cohortSet,
     cohortCodelist = cohortCodelist,
@@ -153,21 +197,32 @@ cdm[[name]] <- unerafiedValuesCohort(
     tablePrefix = tmpPref
   )
 
+  cdm[[tableCohortCodelist]] <- NULL
 
-cdm[[tableCohortCodelist]] <- NULL
+  if (cdm[[name]] |>
+      utils::head(1) |>
+      dplyr::tally() |>
+      dplyr::pull("n") == 0) {
+    cli::cli_inform(c("i" = "No cohort entries found, returning empty cohort table."))
+    cdm[[name]] <- cdm[[name]] |>
+      dplyr::select(
+        "cohort_definition_id",
+        "subject_id",
+        "cohort_start_date",
+        "cohort_end_date"
+      ) |>
+      omopgenerics::newCohortTable(
+        cohortSetRef = cohortSet,
+        cohortAttritionRef = NULL,
+        cohortCodelistRef = NULL,
+        .softValidation = TRUE
+      )
 
-if (cdm[[name]] |>
-    utils::head(1) |>
-    dplyr::tally() |>
-    dplyr::pull("n") == 0) {
-  cli::cli_inform(c("i" = "No cohort entries found, returning empty cohort table."))
+    return(cdm[[name]])
+  }
+
+  cli::cli_inform(c("i" = "Creating cohort attributes."))
   cdm[[name]] <- cdm[[name]] |>
-    dplyr::select(
-      "cohort_definition_id",
-      "subject_id",
-      "cohort_start_date",
-      "cohort_end_date"
-    ) |>
     omopgenerics::newCohortTable(
       cohortSetRef = cohortSet,
       cohortAttritionRef = NULL,
@@ -175,72 +230,63 @@ if (cdm[[name]] |>
       .softValidation = TRUE
     )
 
-  return(cdm[[name]])
-}
-
-cli::cli_inform(c("i" = "Creating cohort attributes."))
-cdm[[name]] <- cdm[[name]] |>
-  omopgenerics::newCohortTable(
-    cohortSetRef = cohortSet,
-    cohortAttritionRef = NULL,
-    cohortCodelistRef = NULL,
-    .softValidation = TRUE
-  )
-
   addIndex(
     cohort = cdm[[name]],
     cols = c("subject_id", "cohort_start_date")
   )
 
-cli::cli_inform(c("i" = "Applying cohort requirements."))
-cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
-                                 name = name,
-                                 useRecordsBeforeObservation = useRecordsBeforeObservation)
+  cli::cli_inform(c("i" = "Applying cohort requirements."))
+  cdm[[name]] <- fulfillCohortReqs(
+    cdm = cdm,
+    name = name,
+    useRecordsBeforeObservation = useRecordsBeforeObservation
+  )
 
-if(overlap == "merge"){
-  if (exit == "event_end_date") {
-    cli::cli_inform(c("i" = "Merging overlapping records."))
-    reason <- "Merge overlapping records"
-    cdm[[name]] <- cdm[[name]] |>
-      joinOverlap(name = name, gap = 0)  |>
-      omopgenerics::recordCohortAttrition(reason = reason)
-  } else if (exit == "event_start_date") {
-    cli::cli_inform(c("i" = "Dropping duplicated records."))
-    reason <- "Drop duplicate records"
-    cdm[[name]] <- cdm[[name]] |>
-      dplyr::distinct(
-        .data$cohort_definition_id, .data$subject_id, .data$cohort_start_date,
-        .data$cohort_end_date
-      ) |>
-      dplyr::compute(name = name) |>
-      omopgenerics::recordCohortAttrition(reason = reason)
+  if (overlap == "merge") {
+    if (exit == "event_end_date") {
+      cli::cli_inform(c("i" = "Merging overlapping records."))
+      reason <- "Merge overlapping records"
+      cdm[[name]] <- cdm[[name]] |>
+        joinOverlap(name = name, gap = 0) |>
+        omopgenerics::recordCohortAttrition(reason = reason)
+    } else if (exit == "event_start_date") {
+      cli::cli_inform(c("i" = "Dropping duplicated records."))
+      reason <- "Drop duplicate records"
+      cdm[[name]] <- cdm[[name]] |>
+        dplyr::distinct(
+          .data$cohort_definition_id, .data$subject_id, .data$cohort_start_date,
+          .data$cohort_end_date
+        ) |>
+        dplyr::compute(name = name) |>
+        omopgenerics::recordCohortAttrition(reason = reason)
+    }
   }
-}
 
-if(overlap == "extend"){
-  cli::cli_inform(c("i" = "Adding overlapping records."))
-  cdm[[name]] <- cdm[[name]] |>
-    extendOverlap(name = name)  |>
-    omopgenerics::recordCohortAttrition(reason = "Add overlapping records")
+  if (overlap == "extend") {
+    cli::cli_inform(c("i" = "Adding overlapping records."))
+    cdm[[name]] <- cdm[[name]] |>
+      extendOverlap(name = name) |>
+      omopgenerics::recordCohortAttrition(reason = "Add overlapping records")
 
-  # adding days might mean we no longer satisfy cohort requirements
-  cli::cli_inform(c("i" = "Re-appplying cohort requirements."))
-  cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
-                                   name = name,
-                                   useRecordsBeforeObservation = useRecordsBeforeObservation)
-}
+    # adding days might mean we no longer satisfy cohort requirements
+    cli::cli_inform(c("i" = "Re-appplying cohort requirements."))
+    cdm[[name]] <- fulfillCohortReqs(
+      cdm = cdm,
+      name = name,
+      useRecordsBeforeObservation = useRecordsBeforeObservation
+    )
+  }
 
-cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
+  cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
 
   addIndex(
     cohort = cdm[[name]],
     cols = c("subject_id", "cohort_start_date")
   )
 
-cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
+  cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
-return(cdm[[name]])
-
+  return(cdm[[name]])
 }
 
 
