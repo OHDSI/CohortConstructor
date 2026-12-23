@@ -60,7 +60,7 @@ requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpyE3BsE/id_boq' already exists
+#> Warning: '/tmp/RtmppM2TcA/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireSex(sex = "Female")

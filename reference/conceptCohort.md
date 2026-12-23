@@ -146,7 +146,7 @@ found or if `conceptSet`, `typeConceptId`, or the filtered
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpyE3BsE/id_mds' already exists
+#> Warning: '/tmp/RtmppM2TcA/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")
