@@ -147,8 +147,8 @@ We can also add restrictions on patient characteristics such as age (on cohort s
 
 ```{r}
 cdm$fractures <- cdm$fractures |> 
-  requireDemographics(ageRange = list(c(40, 65)),
-                      sex = "Female")
+    requireAge(ageRange = list(c(40, 65))) |>
+    requireSex(sex = "Female") 
 ```
 
 Again we can see how many individuals we've lost after applying these criteria.

@@ -4,9 +4,12 @@
 # CohortConstructor <img src="man/figures/logo.png" align="right" height="180"/>
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/CohortConstructor)](https://CRAN.R-project.org/package=CohortConstructor)
+
+[![CRAN
+status](https://www.r-pkg.org/badges/version/CohortConstructor)](https://CRAN.R-project.org/package=CohortConstructor)
 [![R-CMD-check](https://github.com/OHDSI/CohortConstructor/workflows/R-CMD-check/badge.svg)](https://github.com/OHDSI/CohortConstructor/actions)
-[![Codecov test coverage](https://codecov.io/gh/OHDSI/CohortConstructor/graph/badge.svg)](https://app.codecov.io/gh/OHDSI/CohortConstructor)
+[![Codecov test
+coverage](https://codecov.io/gh/OHDSI/CohortConstructor/graph/badge.svg)](https://app.codecov.io/gh/OHDSI/CohortConstructor)
 [![Lifecycle:Experimental](https://img.shields.io/badge/Lifecycle-Experimental-339999)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
@@ -15,14 +18,14 @@ manipulation of study cohorts in data mapped to the OMOP CDM.
 
 ## Tested sources
 
-| Source                      | Driver            | CDM reference                   | Status                                                                                                                                                                                                              |
-|-----------------------------|-------------------|---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Local R dataframe           | N/A               | `omopgenerics::cdmFromTables()` | [![](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-local-omopgenerics.yaml/badge.svg?branch=main)](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-local-omopgenerics.yaml)   |
-| In-memory duckdb datatabase | duckdb            | `CDMConnector::cdmFromCon()`    | [![](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-duckdb-CDMConnector.yaml/badge.svg?branch=main)](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-duckdb-CDMConnector.yaml) |
-| Postgres database           | RPostgres         | `CDMConnector::cdmFromCon()`    |                                                                                                                                                                                                                     |
-| Postgres database           | DatabaseConnector | `CDMConnector::cdmFromCon()`    |                                                                                                                                                                                                                     |
-| SQL Server database         | odbc              | `CDMConnector::cdmFromCon()`    |                                                                                                                                                                                                                     |
-| SQL Server database         | DatabaseConnector | `CDMConnector::cdmFromCon()`    |                                                                                                                                                                                                                     |
+| Source | Driver | CDM reference | Status |
+|----|----|----|----|
+| Local R dataframe | N/A | `omopgenerics::cdmFromTables()` | [![](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-local-omopgenerics.yaml/badge.svg?branch=main)](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-local-omopgenerics.yaml) |
+| In-memory duckdb datatabase | duckdb | `CDMConnector::cdmFromCon()` | [![](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-duckdb-CDMConnector.yaml/badge.svg?branch=main)](https://github.com/OHDSI/CohortConstructor/actions/workflows/test-duckdb-CDMConnector.yaml) |
+| Postgres database | RPostgres | `CDMConnector::cdmFromCon()` |  |
+| Postgres database | DatabaseConnector | `CDMConnector::cdmFromCon()` |  |
+| SQL Server database | odbc | `CDMConnector::cdmFromCon()` |  |
+| SQL Server database | DatabaseConnector | `CDMConnector::cdmFromCon()` |  |
 
 ## Installation
 
@@ -57,8 +60,9 @@ library(CohortCharacteristics)
 
 ``` r
 cdm <- mockCdmFromDataset(datasetName = "GiBleed")
-#> ℹ Reading GiBleed tables.
+#> ℹ Loading bundled GiBleed tables from package data.
 #> ℹ Adding drug_strength table.
+#> ℹ Creating local <cdm_reference> object.
 cdm
 #> 
 #> ── # OMOP CDM reference (local) of GiBleed ─────────────────────────────────────
@@ -83,9 +87,17 @@ synthetic data with a subset of the full vocabularies).
 
 ``` r
 library(CodelistGenerator)
+#> Registered S3 method overwritten by 'CodelistGenerator':
+#>   method            from        
+#>   print.code_search omopgenerics
+#> 
+#> Attaching package: 'CodelistGenerator'
+#> The following objects are masked from 'package:omopgenerics':
+#> 
+#>     emptyCodeSearch, exportCodeSearch, importCodeSearch, searchStrategy
 
 hip_fx_codes <- getCandidateCodes(cdm, "hip fracture")
-#> Limiting to domains of interest
+#> Limiting to concept type, domains, and vocabularies of interest
 #> Getting concepts to include
 #> Adding descendants
 #> Search completed. Finishing up.
@@ -93,7 +105,7 @@ hip_fx_codes <- getCandidateCodes(cdm, "hip fracture")
 #> 
 #> Time taken: 0 minutes and 0 seconds
 forearm_fx_codes <- getCandidateCodes(cdm, "forearm fracture")
-#> Limiting to domains of interest
+#> Limiting to concept type, domains, and vocabularies of interest
 #> Getting concepts to include
 #> Adding descendants
 #> Search completed. Finishing up.
@@ -131,6 +143,9 @@ end).
 ``` r
 cdm$fractures <- cdm$fractures |> 
   padCohortEnd(days = 180)
+#> Warning in .padCohortDate(cohort, cohortDate = "cohort_end_date", indexDate = "cohort_end_date", : The `name` argument was not provided.
+#> ℹ The original "fractures" table will be overwritten.
+#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
 ```
 
 We can see that our starting cohorts, before we add any additional
@@ -152,15 +167,15 @@ cohortCount(cdm$fractures) |> glimpse()
 #> $ number_records       <int> 569, 138
 #> $ number_subjects      <int> 510, 132
 attrition(cdm$fractures) |> glimpse()
-#> Rows: 10
+#> Rows: 8
 #> Columns: 7
-#> $ cohort_definition_id <int> 1, 1, 1, 1, 1, 2, 2, 2, 2, 2
-#> $ number_records       <int> 569, 569, 569, 569, 569, 138, 138, 138, 138, 138
-#> $ number_subjects      <int> 510, 510, 510, 510, 510, 132, 132, 132, 132, 132
-#> $ reason_id            <int> 1, 2, 3, 4, 5, 1, 2, 3, 4, 5
+#> $ cohort_definition_id <int> 1, 1, 1, 1, 2, 2, 2, 2
+#> $ number_records       <int> 569, 569, 569, 569, 138, 138, 138, 138
+#> $ number_subjects      <int> 510, 510, 510, 510, 132, 132, 132, 132
+#> $ reason_id            <int> 1, 2, 3, 4, 1, 2, 3, 4
 #> $ reason               <chr> "Initial qualifying events", "Record in observati…
-#> $ excluded_records     <int> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-#> $ excluded_subjects    <int> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+#> $ excluded_records     <int> 0, 0, 0, 0, 0, 0, 0, 0
+#> $ excluded_subjects    <int> 0, 0, 0, 0, 0, 0, 0, 0
 ```
 
 ### Create an overall fracture cohort
@@ -203,6 +218,9 @@ range.
 ``` r
 cdm$fractures <- cdm$fractures |> 
   requireInDateRange(dateRange = as.Date(c("2000-01-01", "2020-01-01")))
+#> Warning in requireInDateRange(cdm$fractures, dateRange = as.Date(c("2000-01-01", : The `name` argument was not provided.
+#> ℹ The original "fractures" table will be overwritten.
+#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
 ```
 
 Now that we’ve applied this date restriction, we can see that our cohort
@@ -236,8 +254,14 @@ cohort start date by default) and sex.
 
 ``` r
 cdm$fractures <- cdm$fractures |> 
-  requireDemographics(ageRange = list(c(40, 65)),
-                      sex = "Female")
+    requireAge(ageRange = list(c(40, 65))) |>
+    requireSex(sex = "Female") 
+#> Warning in demographicsFilter(cohort = cohort, cohortId = {: The `name` argument was not provided.
+#> ℹ The original "fractures" table will be overwritten.
+#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
+#> Warning in demographicsFilter(cohort = cohort, cohortId = {: The `name` argument was not provided.
+#> ℹ The original "fractures" table will be overwritten.
+#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
 ```
 
 Again we can see how many individuals we’ve lost after applying these
@@ -252,7 +276,7 @@ attrition(cdm$fractures) |>
 #> $ cohort_definition_id <int> 1, 2, 3
 #> $ number_records       <int> 64, 22, 86
 #> $ number_subjects      <int> 62, 22, 83
-#> $ reason_id            <int> 8, 8, 4
+#> $ reason_id            <int> 7, 7, 4
 #> $ reason               <chr> "Age requirement: 40 to 65", "Age requirement: 40…
 #> $ excluded_records     <int> 88, 40, 128
 #> $ excluded_subjects    <int> 81, 38, 113
@@ -265,7 +289,7 @@ attrition(cdm$fractures) |>
 #> $ cohort_definition_id <int> 1, 2, 3
 #> $ number_records       <int> 37, 12, 49
 #> $ number_subjects      <int> 36, 12, 48
-#> $ reason_id            <int> 9, 9, 5
+#> $ reason_id            <int> 8, 8, 5
 #> $ reason               <chr> "Sex requirement: Female", "Sex requirement: Fema…
 #> $ excluded_records     <int> 27, 10, 37
 #> $ excluded_subjects    <int> 26, 10, 35
@@ -287,6 +311,9 @@ cdm$fractures <- cdm$fractures |>
   requireCohortIntersect(targetCohortTable = "gibleed",
                          intersections = 0,
                          window = c(-Inf, 0))
+#> Warning in requireCohortIntersect(cdm$fractures, targetCohortTable = "gibleed", : The `name` argument was not provided.
+#> ℹ The original "fractures" table will be overwritten.
+#> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.
 ```
 
 ``` r

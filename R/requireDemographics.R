@@ -16,18 +16,6 @@
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
 #' @export
-#'
-#' @examples
-#' \donttest{
-#' library(CohortConstructor)
-#' cdm <- mockCohortConstructor()
-#'
-#' cdm$cohort1 |>
-#'   requireDemographics(indexDate = "cohort_start_date",
-#'                       ageRange = list(c(18, 65)),
-#'                       sex = "Female",
-#'                       minPriorObservation = 365)
-#' }
 requireDemographics <- function(cohort,
                                 cohortId = NULL,
                                 indexDate = "cohort_start_date",
@@ -37,26 +25,13 @@ requireDemographics <- function(cohort,
                                 minFutureObservation = 0,
                                 atFirst = FALSE,
                                 name = tableName(cohort)) {
-  cohort <- demographicsFilter(
-    cohort = cohort,
-    cohortId = {{cohortId}},
-    indexDate = indexDate,
-    ageRange = ageRange,
-    sex = sex,
-    minPriorObservation = minPriorObservation,
-    minFutureObservation = minFutureObservation,
-    missingName = missing(name),
-    name = name,
-    reqAge = TRUE,
-    reqSex = TRUE,
-    reqPriorObservation = TRUE,
-    reqFutureObservation = TRUE,
-    atFirst = atFirst,
-    reason = c(
-      "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
-      "Sex requirement: {sex}{atFirst}",
-      "Prior observation requirement: {minPriorObservation} days{atFirst}",
-      "Future observation requirement: {minFutureObservation} days{atFirst}"
+
+
+  lifecycle::deprecate_stop(
+    when = "0.7.0",
+    what = "requireDemographics()",
+    details = c(
+      i = "Use `requireAge()`, `requireSex()`, `requirePriorObservation()`, and/or `requireFutureObservation()` in a pipeline instead"
     )
   )
 
