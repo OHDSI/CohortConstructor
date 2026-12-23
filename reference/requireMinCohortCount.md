@@ -62,10 +62,7 @@ requireMinCohortCount(
 
 A `cohort_table` object in the CDM reference (stored under `name`)
 containing the retained cohort records, with attributes updated
-according to `updateSettings`. Indexes on `subject_id` and
-`cohort_start_date` are added unless
-`options(CohortConstructor.use_indexes = FALSE)`. If `cohortId` is
-empty, a warning is emitted and the entry cohort is returned.
+according to `updateSettings`.
 
 ## Examples
 
@@ -73,7 +70,7 @@ empty, a warning is emitted and the entry cohort is returned.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpW0yUUh/id_mds' already exists
+#> Warning: '/tmp/RtmpyE3BsE/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

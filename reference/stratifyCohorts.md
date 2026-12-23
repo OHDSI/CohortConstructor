@@ -58,9 +58,7 @@ stratifyCohorts(
 A `cohort_table` object in the CDM containing the stratified cohorts
 under `name`, with updated settings, attrition, and codelist attributes.
 If `cohortId` is empty or invalid, an empty `cohort_table` is returned
-with a warning. By default (unless
-`getOption("CohortConstructor.use_indexes")` is `FALSE`), an index is
-added on `subject_id` and `cohort_start_date`.
+with a warning.
 
 ## Examples
 

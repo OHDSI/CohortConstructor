@@ -57,22 +57,22 @@ individual.
 cdm$medications |>
   filter(subject_id == 1)
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpDXKYq2/file248d42eaa5a3.duckdb]
-#>   cohort_definition_id subject_id cohort_start_date cohort_end_date
-#>                  <int>      <int> <date>            <date>         
-#> 1                    1          1 1980-03-15        1980-03-29     
-#> 2                    1          1 1982-09-11        1982-10-02     
-#> 3                    1          1 1976-10-20        1976-11-03     
-#> 4                    1          1 1971-01-04        1971-01-18
-cdm$medications_collapsed |>
-  filter(subject_id == 1)
-#> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpDXKYq2/file248d42eaa5a3.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpceVxFq/file254ab255001.duckdb]
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                  <int>      <int> <date>            <date>         
 #> 1                    1          1 1971-01-04        1971-01-18     
 #> 2                    1          1 1976-10-20        1976-11-03     
-#> 3                    1          1 1980-03-15        1982-10-02
+#> 3                    1          1 1980-03-15        1980-03-29     
+#> 4                    1          1 1982-09-11        1982-10-02
+cdm$medications_collapsed |>
+  filter(subject_id == 1)
+#> # A query:  ?? x 4
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpceVxFq/file254ab255001.duckdb]
+#>   cohort_definition_id subject_id cohort_start_date cohort_end_date
+#>                  <int>      <int> <date>            <date>         
+#> 1                    1          1 1971-01-04        1971-01-18     
+#> 2                    1          1 1980-03-15        1982-10-02     
+#> 3                    1          1 1976-10-20        1976-11-03
 ```
 
 Subject 1 initially had 4 records between 1971 and 1982. After

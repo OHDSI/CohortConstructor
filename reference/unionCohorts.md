@@ -61,8 +61,7 @@ unionCohorts(
 
 A `cohort_table` object stored in `cdm` under `name`, containing the
 unioned cohort and, when `keepOriginalCohorts` is `TRUE`, the original
-cohorts. Unless the option `CohortConstructor.use_indexes` is `FALSE`,
-an index is added on `subject_id` and `cohort_start_date`.
+cohorts.
 
 ## Examples
 
@@ -70,7 +69,7 @@ an index is added on `subject_id` and `cohort_start_date`.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpW0yUUh/id_mds' already exists
+#> Warning: '/tmp/RtmpyE3BsE/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort2 |>
