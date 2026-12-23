@@ -6,7 +6,7 @@
 \usage{
 quarterCohorts(
   cohort,
-  years,
+  years = c(NA, NA),
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -15,9 +15,11 @@ quarterCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{years}{Numeric (integerish) vector of unique years to split into
-quarters. If empty, the cohort table is recomputed and returned without
-splitting.}
+\item{years}{Length-2 numeric (integerish) vector \code{c(min_year, max_year)}
+specifying the inclusive lower and upper year bounds. Use \code{NA} for either
+bound to leave it unrestricted (inferred from the cohort's minimum
+\code{cohort_start_date} or maximum \code{cohort_end_date}). Defaults to
+\code{c(NA, NA)} (no restriction).}
 
 \item{cohortId}{Vector identifying which cohorts to include
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
@@ -36,22 +38,19 @@ cohort entries}
 }
 \value{
 A cohort table (\code{cohort_table} object) containing one cohort for
-each quarter of each specified year and selected \code{cohortId}, with \code{year},
-\code{quarter}, \code{target_cohort_name}, and \code{target_cohort_definition_id} added
-to its settings. Returns an empty cohort table (with a warning) if
-\code{cohortId} is empty, or the recomputed input cohort table if \code{years} is
-empty.
+each quarter of each year in the resolved range and selected \code{cohortId},
+with \code{year}, \code{quarter}, \code{target_cohort_name}, and
+\code{target_cohort_definition_id} added to its settings. Returns an empty
+cohort table (with a warning) if \code{cohortId} is empty or if no records fall
+within the resolved year bounds.
 }
 \description{
 \code{quarterCohorts()} splits a cohort into multiple cohorts, one for each
-calendar quarter (Q1–Q4) of each specified year. For each quarter and
-selected cohort, \code{cohort_start_date} and \code{cohort_end_date} are trimmed to
-fall within the quarter boundaries, and records outside the quarter are
+calendar quarter (Q1–Q4) within the specified year range. For each quarter
+and selected cohort, \code{cohort_start_date} and \code{cohort_end_date} are trimmed
+to fall within the quarter boundaries, and records outside the quarter are
 excluded. New cohorts are named by appending \verb{_<year>_q<quarter>} to the
 original cohort name, with attrition updated and cohort codelists retained.
-If \code{cohortId} is empty, an empty cohort table is returned with a warning; if
-\code{years} is empty, the cohort table is recomputed and returned without
-splitting.
 }
 \examples{
 \donttest{
@@ -59,7 +58,7 @@ library(CohortConstructor)
 cdm <- mockCohortConstructor()
 
 cdm$cohort1 <- cdm$cohort1 |>
-  quarterCohorts(years = 2000:2001)
+  quarterCohorts(years = c(2000, 2001))
 
 settings(cdm$cohort1)
 }

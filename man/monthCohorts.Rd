@@ -6,7 +6,7 @@
 \usage{
 monthCohorts(
   cohort,
-  years,
+  years = c(NA, NA),
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -15,9 +15,11 @@ monthCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{years}{Numeric (integerish) vector of unique years to split into
-months. If empty, the cohort table is recomputed and returned without
-splitting.}
+\item{years}{Length-2 numeric (integerish) vector \code{c(min_year, max_year)}
+specifying the inclusive lower and upper year bounds. Use \code{NA} for either
+bound to leave it unrestricted (inferred from the cohort's minimum
+\code{cohort_start_date} or maximum \code{cohort_end_date}). Defaults to
+\code{c(NA, NA)} (no restriction).}
 
 \item{cohortId}{Vector identifying which cohorts to include
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
@@ -36,21 +38,20 @@ cohort entries}
 }
 \value{
 A cohort table (\code{cohort_table} object) containing one cohort for
-each month of each specified year and selected \code{cohortId}, with \code{year},
-\code{month}, \code{target_cohort_name}, and \code{target_cohort_definition_id} added to
-its settings. Returns an empty cohort table (with a warning) if \code{cohortId}
-is empty, or the recomputed input cohort table if \code{years} is empty.
+each month of each year in the resolved range and selected \code{cohortId},
+with \code{year}, \code{month}, \code{target_cohort_name}, and
+\code{target_cohort_definition_id} added to its settings. Returns an empty
+cohort table (with a warning) if \code{cohortId} is empty or if no records fall
+within the resolved year bounds.
 }
 \description{
 \code{monthCohorts()} splits a cohort into multiple cohorts, one for each
-calendar month (1–12) of each specified year. For each month and selected
-cohort, \code{cohort_start_date} and \code{cohort_end_date} are trimmed to fall within
-the calendar month (including leap years), and records outside the month are
-excluded. New cohorts are named by appending \verb{_<year>_<month>} (zero-padded)
-to the original cohort name, with attrition updated and cohort codelists
-retained. If \code{cohortId} is empty, an empty cohort table is returned with a
-warning; if \code{years} is empty, the cohort table is recomputed and returned
-without splitting.
+calendar month (1–12) within the specified year range. For each month and
+selected cohort, \code{cohort_start_date} and \code{cohort_end_date} are trimmed to
+fall within the calendar month (including leap years), and records outside
+the month are excluded. New cohorts are named by appending
+\verb{_<year>_<month>} (zero-padded) to the original cohort name, with attrition
+updated and cohort codelists retained.
 }
 \examples{
 \donttest{
@@ -58,7 +59,7 @@ library(CohortConstructor)
 cdm <- mockCohortConstructor()
 
 cdm$cohort1 <- cdm$cohort1 |>
-  monthCohorts(years = 2000)
+  monthCohorts(years = c(2000, 2000))
 
 settings(cdm$cohort1)
 }
