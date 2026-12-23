@@ -54,15 +54,3 @@ age range (\code{ageRange}), sex (\code{sex}), minimum prior observation
 (\code{minPriorObservation}), and minimum future observation
 (\code{minFutureObservation}).
 }
-\examples{
-\donttest{
-library(CohortConstructor)
-cdm <- mockCohortConstructor()
-
-cdm$cohort1 |>
-  requireDemographics(indexDate = "cohort_start_date",
-                      ageRange = list(c(18, 65)),
-                      sex = "Female",
-                      minPriorObservation = 365)
-}
-}

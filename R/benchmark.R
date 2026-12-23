@@ -357,10 +357,8 @@ getCovid <- function(cdm, codes, pref, name = "cc1_covid", base = FALSE) {
 getCovidStrata <- function(cdm, codes, sex, ageRange, name, pref) {
   cdm <- getCovid(cdm, codes, pref, name = name)
   cdm[[paste0(pref, name)]] <- cdm[[paste0(pref, name)]] |>
-    requireDemographics(
-      ageRange = ageRange,
-      sex = sex
-    )
+    requireAge(ageRange = ageRange) |>
+    requireSex(sex = sex)
   return(cdm)
 }
 
@@ -394,10 +392,8 @@ getEndometriosisProcedure <- function(cdm, codes, pref, name = NULL) {
       targetEndDate = NULL,
       inObservation = TRUE
     ) |>
-    requireDemographics(
-      ageRange = list(c(15, 49)),
-      sex = "Female"
-    ) |>
+    requireAge(ageRange = list(c(15, 49))) |>
+    requireSex(sex = "Female") |>
     exitAtObservationEnd() |>
     omopgenerics::newCohortTable(
       cohortSetRef = settings(cdm[[paste0(pref, name)]]) |> dplyr::mutate("cohort_name" = name),

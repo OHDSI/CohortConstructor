@@ -37,7 +37,8 @@ Imports:
     rlang,
     tibble,
     tidyr,
-    utils
+    utils,
+    lifecycle
 Suggests: 
     CDMConnector (>= 1.7.0),
     CirceR,

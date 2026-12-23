@@ -47,56 +47,19 @@ test_that("test it works and expected errors", {
     omopgenerics::insertTable(name = "person", table = person) |>
     copyCdm()
 
-  # A combined call must match four individual requirements, including attrition.
   for (atFirst in c(FALSE, TRUE)) {
-    combined <- requireDemographics(
-      cdm$cohort, ageRange = c(4, 35), sex = "Both",
-      minPriorObservation = 10, minFutureObservation = 40,
-      atFirst = atFirst, name = "combined"
-    )
     separate <- cdm$cohort |>
       requireAge(c(4, 35), atFirst = atFirst, name = "separate") |>
       requireSex("Both", atFirst = atFirst, name = "separate") |>
       requirePriorObservation(10, atFirst = atFirst, name = "separate") |>
       requireFutureObservation(40, atFirst = atFirst, name = "separate")
-    expect_equal(collectCohort(combined, 1), collectCohort(separate, 1))
-    expect_equal(settings(combined), settings(separate))
-    expect_equal(attrition(combined), attrition(separate))
-    expect_identical(colnames(combined), colnames(cdm$cohort))
+    expect_identical(colnames(separate), colnames(cdm$cohort))
     if (atFirst) {
-      expect_equal(sort(dplyr::pull(combined, "subject_id")), c(3L, 4L))
-      expect_equal(attrition(combined)$number_records, c(10, 4, 4, 2, 2))
+      expect_equal(sort(dplyr::pull(separate, "subject_id")), c(3L, 4L))
+      expect_equal(attrition(separate)$number_records, c(10, 4, 4, 2, 2))
     }
     expect_false(any(grepl("og_", omopgenerics::listSourceTables(cdm))))
   }
-
-  cdm$cohort1 <- cdm$cohort |>
-    requireDemographics(
-      ageRange = c(0, 35),
-      indexDate = "cohort_start_date",
-      sex = "Both",
-      minPriorObservation = 10,
-      minFutureObservation = 40,
-      name = "cohort1"
-    )
-  expect_true(inherits(cdm$cohort1, "cohort_table"))
-  expect_true(all(cdm$cohort1 |> dplyr::pull("subject_id") |> sort() == c(1, 1, 3, 4)))
-  expect_true(all(cdm$cohort1 |> dplyr::pull("cohort_start_date") |> sort() ==
-                    c("1996-06-30", "2001-05-30", "2003-05-02", "2015-01-27")))
-  expect_identical(settings(cdm$cohort1), dplyr::tibble(
-    cohort_definition_id = 1L,
-    cohort_name = "cohort_1",
-    age_range = "0_35",
-    sex = "Both",
-    min_prior_observation = 10,
-    min_future_observation = 40
-  ))
-  expect_true(all(
-    attrition(cdm$cohort1)$reason ==
-      c('Initial qualifying events', 'Age requirement: 0 to 35',
-        'Sex requirement: Both', 'Prior observation requirement: 10 days',
-        'Future observation requirement: 40 days')
-  ))
 
   expect_warning(expect_warning(expect_warning(expect_warning(
     cdm$cohort <- cdm$cohort |>
@@ -107,7 +70,6 @@ test_that("test it works and expected errors", {
   ))))
 
   expect_true(inherits(cdm$cohort, "cohort_table"))
-  expect_identical(omopgenerics::attrition(cdm$cohort), omopgenerics::attrition(cdm$cohort1))
   expect_true(all(cdm$cohort |> dplyr::pull("subject_id") |> sort() == c(1, 1, 3, 4)))
   expect_true(all(cdm$cohort |> dplyr::pull("cohort_start_date") |> sort() ==
                     c("1996-06-30", "2001-05-30", "2003-05-02", "2015-01-27")))
@@ -127,65 +89,66 @@ test_that("test it works and expected errors", {
   ))
 
   # expect errors
-  expect_error(expect_warning(requireDemographics(cohort = "cohort")))
-  expect_error(expect_warning(requireDemographics(cohort = cdm$person)))
-  expect_error(requireDemographics(
+  expect_error(expect_warning(requireAge(cohort = "cohort", ageRange = c(0, 50))))
+  expect_error(expect_warning(requireAge(cohort = cdm$person, ageRange = c(0, 50))))
+  expect_error(requireAge(
     cohort = cdm$cohort,
+    ageRange = c(0, 50),
     indexDate = "aaa",
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireAge(
     cohort = cdm$cohort2,
     ageRange = c(0, 50),
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireAge(
     cohort = cdm$cohort,
     ageRange = list(c(0, 50, 100)),
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireAge(
     cohort = cdm$cohort,
     ageRange = list(c(50, 0)),
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireSex(
     cohort = cdm$cohort,
     sex = "all",
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireAge(
     cohort = cdm$cohort,
     ageRange = list(c(-10, 40)),
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireAge(
     cohort = cdm$cohort,
     ageRange = list(c(0, "a")),
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireSex(
     cohort = cdm$cohort,
     sex = "a",
     name = "hi"
   ))
 
-  expect_error(requireDemographics(
+  expect_error(requirePriorObservation(
     cohort = cdm$cohort,
     minPriorObservation = -10,
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requirePriorObservation(
     cohort = cdm$cohort2,
     minPriorObservation = "a",
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireFutureObservation(
     cohort = cdm$cohort,
     minFutureObservation = -10,
     name = "hi"
   ))
-  expect_error(requireDemographics(
+  expect_error(requireFutureObservation(
     cohort = cdm$cohort,
     minFutureObservation = "a",
     name = "hi"
@@ -200,43 +163,35 @@ test_that("restrictions applied to single cohort", {
   skip_on_cran()
 
   cdm <- omock::mockCdmReference() |>
-    omock::mockPerson(n = 1,seed = 1) |>
+    omock::mockPerson(n = 1, seed = 1) |>
     omock::mockObservationPeriod(seed = 1) |>
-    omock::mockCohort(recordPerson = 3,seed = 1) |>
+    omock::mockCohort(recordPerson = 3, seed = 1) |>
     copyCdm()
 
   cdm$cohort1 <- cdm$cohort |>
-    requireDemographics(ageRange = list(c(0, 5)), name = "cohort1")
+    requireAge(ageRange = list(c(0, 5)), name = "cohort1")
   expect_true(all(c("2001-03-30", "2003-06-15") == cdm$cohort1 |> dplyr::pull("cohort_start_date")))
   expect_true(all(
-    c("Initial qualifying events", "Age requirement: 0 to 5", "Sex requirement: Both",
-      "Prior observation requirement: 0 days", "Future observation requirement: 0 days") ==
+    c("Initial qualifying events", "Age requirement: 0 to 5") ==
       omopgenerics::attrition(cdm$cohort1)$reason))
   expect_true(all(c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")
                   == colnames(cdm$cohort1)))
   expect_true(settings(cdm$cohort1)$cohort_definition_id == 1)
   expect_true(settings(cdm$cohort1)$cohort_name == "cohort_1")
   expect_true(settings(cdm$cohort1)$age_range == "0_5")
-  expect_true(settings(cdm$cohort1)$sex == "Both")
-  expect_true(settings(cdm$cohort1)$min_prior_observation == 0)
-  expect_true(settings(cdm$cohort1)$min_future_observation == 0)
 
   cdm$cohort2 <- cdm$cohort |>
-    requireDemographics(sex = "Male", name = "cohort2")
+    requireSex(sex = "Male", name = "cohort2")
   expect_identical(dplyr::collect(cdm$cohort)$cohort_start_date |> sort(),
                    dplyr::collect(cdm$cohort2)$cohort_start_date |> sort())
   expect_true(all(
-    c("Initial qualifying events", "Age requirement: 0 to 150", "Sex requirement: Male",
-      "Prior observation requirement: 0 days", "Future observation requirement: 0 days") ==
+    c("Initial qualifying events", "Sex requirement: Male") ==
       omopgenerics::attrition(cdm$cohort2)$reason))
   expect_true(all(c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")
                   == colnames(cdm$cohort2)))
   expect_true(settings(cdm$cohort2)$cohort_definition_id == 1)
   expect_true(settings(cdm$cohort2)$cohort_name == "cohort_1")
-  expect_true(settings(cdm$cohort2)$age_range == "0_150")
   expect_true(settings(cdm$cohort2)$sex == "Male")
-  expect_true(settings(cdm$cohort2)$min_prior_observation == 0)
-  expect_true(settings(cdm$cohort2)$min_future_observation == 0)
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -310,13 +265,13 @@ test_that("ignore existing cohort extra variables", {
   dropCreatedTables(cdm = cdm)
 })
 
-test_that("external columns kept after requireDemographics", {
+test_that("external columns kept after demographic requirements", {
   skip_on_cran()
 
   cdm <- omock::mockCdmReference() |>
-    omock::mockPerson(n = 1,seed = 1) |>
+    omock::mockPerson(n = 1, seed = 1) |>
     omock::mockObservationPeriod(seed = 1) |>
-    omock::mockCohort(recordPerson = 3,seed = 1)
+    omock::mockCohort(recordPerson = 3, seed = 1)
   cdm$cohort <- cdm$cohort |>
     dplyr::mutate(
       col_extra1 = as.numeric(subject_id) + 1,
@@ -327,7 +282,7 @@ test_that("external columns kept after requireDemographics", {
 
   expect_warning(
     cdm$cohort <- cdm$cohort |>
-      requireDemographics(indexDate = "new_index_date", ageRange = list(c(0,5)))
+      requireAge(indexDate = "new_index_date", ageRange = list(c(0, 5)))
   )
 
   expect_true(all(c("col_extra1", "col_extra2", "new_index_date") %in% colnames(cdm$cohort)))
@@ -382,11 +337,11 @@ test_that("cohortIds", {
     requirePriorObservation(cohortId = "cohort_3", minPriorObservation = 1000, name = "new_cohort")
   expect_true(all(
     omopgenerics::attrition(cdm$new_cohort)$reason ==
-      c("Initial qualifying events", "Sex requirement: Male", "Initial qualifying events" ,
+      c("Initial qualifying events", "Sex requirement: Male", "Initial qualifying events",
         "Initial qualifying events", "Prior observation requirement: 1000 days")
   ))
-  expect_true(all(cdm$new_cohort |> dplyr::pull("cohort_definition_id") == c(2,2,2)))
-  expect_true(all(cdm$new_cohort |> dplyr::pull("subject_id") == c(1,1,1)))
+  expect_true(all(cdm$new_cohort |> dplyr::pull("cohort_definition_id") == c(2, 2, 2)))
+  expect_true(all(cdm$new_cohort |> dplyr::pull("subject_id") == c(1, 1, 1)))
 
   # settings applied correctly
   expect_identical(settings(cdm$new_cohort)$sex, c("Male", NA, NA))
@@ -409,7 +364,7 @@ test_that("settings with extra columns", {
   skip_on_cran()
 
   cdm <- omock::mockCdmReference() |>
-    omock::mockPerson(n = 3,seed = 1) |>
+    omock::mockPerson(n = 3, seed = 1) |>
     omock::mockObservationPeriod(seed = 1) |>
     omock::mockCohort(numberCohorts = 3, seed = 4) |>
     copyCdm()
@@ -428,7 +383,7 @@ test_that("settings with extra columns", {
     sex = c(rep("Both", 3))
   ))
   expect_true(all(colnames(attrition(cdm$cohort)) ==
-                    c("cohort_definition_id", "number_records", "number_subjects", "reason_id", "reason", "excluded_records", "excluded_subjects" )))
+                    c("cohort_definition_id", "number_records", "number_subjects", "reason_id", "reason", "excluded_records", "excluded_subjects")))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -439,18 +394,18 @@ test_that("Inf age", {
   skip_on_cran()
 
   cdm <- omock::mockCdmReference() |>
-    omock::mockPerson(n = 3,seed = 1) |>
+    omock::mockPerson(n = 3, seed = 1) |>
     omock::mockObservationPeriod(seed = 1) |>
     omock::mockCohort(numberCohorts = 3, seed = 4) |>
     copyCdm()
 
   expect_no_error(cdm$cohort1 <- cdm$cohort |>
-                    requireDemographics(ageRange = c(0, Inf),
-                                        name = "cohort1"))
-  expect_error(cdm$cohort2 <-cdm$cohort |>
-                 requireDemographics(ageRange = list(c(0, 17),
-                                                     c(18,Inf)),
-                                     name = "cohort2"))
+                    requireAge(ageRange = c(0, Inf),
+                               name = "cohort1"))
+  expect_error(cdm$cohort2 <- cdm$cohort |>
+                 requireAge(ageRange = list(c(0, 17),
+                                            c(18, Inf)),
+                            name = "cohort2"))
 
   dropCreatedTables(cdm = cdm)
 })
@@ -510,14 +465,10 @@ test_that("Missing sex/year of birth", {
   cdm <- cdm_local |> copyCdm()
 
   cdm$cohort1 <- cdm$cohort |>
-    requireDemographics(
-      ageRange = c(0, 150),
-      indexDate = "cohort_start_date",
-      sex = "Both",
-      minPriorObservation = 10,
-      minFutureObservation = 40,
-      name = "cohort1"
-    )
+    requireAge(ageRange = c(0, 150), indexDate = "cohort_start_date", name = "cohort1") |>
+    requireSex(sex = "Both", name = "cohort1") |>
+    requirePriorObservation(minPriorObservation = 10, indexDate = "cohort_start_date", name = "cohort1") |>
+    requireFutureObservation(minFutureObservation = 40, indexDate = "cohort_start_date", name = "cohort1")
   expect_equal(
     collectCohort(cdm$cohort1, 1),
     dplyr::tibble(
@@ -569,7 +520,7 @@ test_that("test indexes - postgres, and atFirst", {
 
     omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::contains("og_"))
 
-    expect_warning(cdm$my_cohort <- requireDemographics(cdm$my_cohort))
+    expect_warning(cdm$my_cohort <- requireAge(cdm$my_cohort, ageRange = c(0, 150)))
     expect_true(
       DBI::dbGetQuery(con, paste0("SELECT * FROM pg_indexes WHERE tablename = 'cc_my_cohort';")) |> dplyr::pull("indexdef") ==
         "CREATE INDEX cc_my_cohort_subject_id_cohort_start_date_idx ON public.cc_my_cohort USING btree (subject_id, cohort_start_date)"
@@ -596,15 +547,10 @@ test_that("test indexes - postgres, and atFirst", {
     cdm$cohort <- cdm$cohort |> omopgenerics::newCohortTable()
 
     cdm$cohort1 <- cdm$cohort |>
-      requireDemographics(
-        ageRange = c(60, 70),
-        indexDate = "cohort_start_date",
-        sex = "Both",
-        minPriorObservation = 10,
-        minFutureObservation = 40,
-        atFirst = TRUE,
-        name = "cohort1"
-      )
+      requireAge(ageRange = c(60, 70), indexDate = "cohort_start_date", atFirst = TRUE, name = "cohort1") |>
+      requireSex(sex = "Both", atFirst = TRUE, name = "cohort1") |>
+      requirePriorObservation(minPriorObservation = 10, indexDate = "cohort_start_date", atFirst = TRUE, name = "cohort1") |>
+      requireFutureObservation(minFutureObservation = 40, indexDate = "cohort_start_date", atFirst = TRUE, name = "cohort1")
     expect_true(all(cdm$cohort1 |> dplyr::pull("subject_id") |> sort() == c(3, 7, 7)))
     expect_true(all(cdm$cohort1 |> dplyr::pull("cohort_start_date") |> sort() ==
                       c("2009-01-27", "2009-03-07", "2009-03-08")))
@@ -622,4 +568,3 @@ test_that("test indexes - postgres, and atFirst", {
   }
 
 })
-

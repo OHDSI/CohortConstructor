@@ -16,18 +16,6 @@
 #' @return The cohort table with only records for individuals satisfying the
 #' demographic requirements
 #' @export
-#'
-#' @examples
-#' \donttest{
-#' library(CohortConstructor)
-#' cdm <- mockCohortConstructor()
-#'
-#' cdm$cohort1 |>
-#'   requireDemographics(indexDate = "cohort_start_date",
-#'                       ageRange = list(c(18, 65)),
-#'                       sex = "Female",
-#'                       minPriorObservation = 365)
-#' }
 requireDemographics <- function(cohort,
                                 cohortId = NULL,
                                 indexDate = "cohort_start_date",
@@ -37,30 +25,13 @@ requireDemographics <- function(cohort,
                                 minFutureObservation = 0,
                                 atFirst = FALSE,
                                 name = tableName(cohort)) {
-  cohort <- demographicsFilter(
-    cohort = cohort,
-    cohortId = {{cohortId}},
-    indexDate = indexDate,
-    ageRange = ageRange,
-    sex = sex,
-    minPriorObservation = minPriorObservation,
-    minFutureObservation = minFutureObservation,
-    missingName = missing(name),
-    name = name,
-    reqAge = TRUE,
-    reqSex = TRUE,
-    reqPriorObservation = TRUE,
-    reqFutureObservation = TRUE,
-    atFirst = atFirst,
-    reason = c(
-      "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
-      "Sex requirement: {sex}{atFirst}",
-      "Prior observation requirement: {minPriorObservation} days{atFirst}",
-      "Future observation requirement: {minFutureObservation} days{atFirst}"
+  lifecycle::deprecate_stop(
+    when = "0.7.0",
+    what = "requireDemographics()",
+    details = c(
+      i = "Use `requireAge()`, `requireSex()`, `requirePriorObservation()`, and/or `requireFutureObservation()` in a pipeline instead"
     )
   )
-
-  return(cohort)
 }
 
 #' Restrict cohort on age
@@ -91,7 +62,7 @@ requireAge <- function(cohort,
                        atFirst = FALSE,
                        reason = "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
                        name = tableName(cohort)) {
-  demographicsFilter(
+  cohort <- demographicsFilter(
     cohort = cohort,
     cohortId = {{cohortId}},
     indexDate = indexDate,
@@ -108,6 +79,8 @@ requireAge <- function(cohort,
     atFirst = atFirst,
     reason = reason
   )
+
+  return(cohort)
 }
 
 #' Restrict cohort on sex
@@ -278,7 +251,6 @@ demographicsFilter <- function(cohort,
   validateCohortColumn(indexDate, cohort, class = "date")
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   ageRange <- validateDemographicRequirements(ageRange, sex, minPriorObservation, minFutureObservation)
-  ids <- omopgenerics::settings(cohort)$cohort_definition_id
   omopgenerics::assertLogical(atFirst, length = 1)
   atFirstReason <- ifelse(atFirst, ". Requirement applied to the first entry", "")
   requirementIds <- which(c(reqAge, reqSex, reqPriorObservation, reqFutureObservation))
@@ -297,27 +269,33 @@ demographicsFilter <- function(cohort,
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |>
       dplyr::compute(
-        name = name, temporary = FALSE,
+        name = name,
+        temporary = FALSE,
         logPrefix = "CohortConstructor_demographicsFilter_entry_"
       )
     return(cdm[[name]])
   }
 
   # output cohort attributes ----
-  reqCols <- c("age_range",  "sex", "min_prior_observation","min_future_observation")[c(
+  reqCols <- c("age_range", "sex", "min_prior_observation", "min_future_observation")[c(
     reqAge, reqSex, reqPriorObservation, reqFutureObservation
   )]
 
   # new settings
   presentCols <- reqCols[reqCols %in% colnames(settings(cohort))]
   if (length(presentCols) > 0) {
-    # only if the setting is not NA (eg been applied to a different cohort)
-    if(nrow(settings(cohort) |>
-      dplyr::filter(dplyr::if_all(dplyr::any_of(presentCols), ~ !is.na(.))) |>
-      dplyr::filter(.data$cohort_definition_id %in% cohortId)) > 0){
+    # only if any existing setting is not NA (eg been applied to a different cohort)
+    hasExisting <- settings(cohort) |>
+      dplyr::filter(
+        .data$cohort_definition_id %in% .env$cohortId,
+        dplyr::if_any(dplyr::any_of(presentCols), ~ !is.na(.))
+      ) |>
+      nrow() > 0
+    if (hasExisting) {
       cli::cli_warn("{presentCols} column{?s} are already in settings and will be updated")
     }
   }
+
   newSet <- settings(cohort)
   # https://github.com/darwin-eu-dev/omopgenerics/issues/830
   if (length(presentCols) > 0) {
@@ -334,8 +312,7 @@ demographicsFilter <- function(cohort,
         "age_range" = paste0(ageRange[[1]][1], "_", ageRange[[1]][2]),
         "sex" = sex,
         "min_prior_observation" = minPriorObservation,
-        "min_future_observation" = minFutureObservation,
-        "at_first" = atFirst
+        "min_future_observation" = minFutureObservation
       ) |>
         dplyr::select(dplyr::all_of(c("cohort_definition_id", reqCols))),
       by = "cohort_definition_id"
@@ -363,7 +340,7 @@ demographicsFilter <- function(cohort,
   cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
     PatientProfiles::addDemographics(
       indexDate = indexDate,
-      age  = reqAge,
+      age = reqAge,
       ageName = newCols[1],
       sex = reqSex,
       sexName = newCols[2],
@@ -374,10 +351,9 @@ demographicsFilter <- function(cohort,
       name = tmpNewCohort
     )
 
-  # atFirst
   min_age <- ageRange[[1]][1]
   max_age <- ageRange[[1]][2]
-  if (is.infinite(max_age)){
+  if (is.infinite(max_age)) {
     filterAge <- glue::glue(".data${newCols[1]} >= {min_age}") |> rlang::parse_exprs()
   } else {
     filterAge <- glue::glue(".data${newCols[1]} >= {min_age} & .data${newCols[1]} <= {max_age}") |> rlang::parse_exprs()
@@ -385,51 +361,57 @@ demographicsFilter <- function(cohort,
   filterSex <- glue::glue(".data${newCols[2]} == '{sex}' | (.env$sex == 'Both' & .data${newCols[2]} %in% c('Female', 'Male'))") |> rlang::parse_exprs()
   filterPriorObservation <- glue::glue(".data${newCols[3]} >= {minPriorObservation}") |> rlang::parse_exprs()
   filterFutureObservation <- glue::glue(".data${newCols[4]} >= {minFutureObservation}") |> rlang::parse_exprs()
-  atFirstReason <- NULL
+
+  # atFirst ----
   tmpNewCohortFirst <- NULL
   if (atFirst) {
     tmpNewCohortFirst <- paste0(tmpNewCohort, "_1")
     cdm[[tmpNewCohortFirst]] <- cdm[[tmpNewCohort]] |>
       dplyr::group_by(.data$cohort_definition_id, .data$subject_id) |>
-      dplyr::filter(.data$cohort_start_date == base::min(.data$cohort_start_date)) |>
+      dplyr::filter(.data$cohort_start_date == min(.data$cohort_start_date, na.rm = TRUE)) |>
       dplyr::ungroup() |>
-      dplyr::compute(name = tmpNewCohortFirst, temporary = FALSE,
-                     logPrefix = "CohortConstructor_demographicsFilter_arrange_")
-    atFirstReason <- ". Requirement applied to the first entry"
+      dplyr::compute(
+        name = tmpNewCohortFirst,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_demographicsFilter_first_"
+      )
   }
 
   # filter + record attrition ----
-  # age
   if (reqAge) {
-    # filter
-    cdm <- applyDemographicsFilter(cdm, atFirst, filterAge, tmpNewCohort, tmpNewCohortFirst)
+    cdm <- applyDemographicsFilter(
+      cdm, atFirst, filterAge, tmpNewCohort, tmpNewCohortFirst, reqName = "reqAge"
+    )
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
         reason = reason[match(1L, requirementIds)],
         cohortId = cohortId
       )
   }
-  # sex
   if (reqSex) {
-    cdm <- applyDemographicsFilter(cdm, atFirst, filterSex, tmpNewCohort, tmpNewCohortFirst, sex = sex)
+    cdm <- applyDemographicsFilter(
+      cdm, atFirst, filterSex, tmpNewCohort, tmpNewCohortFirst, reqName = "reqSex", sex = sex
+    )
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
         reason = reason[match(2L, requirementIds)],
         cohortId = cohortId
       )
   }
-  # prior observation
   if (reqPriorObservation) {
-    cdm <- applyDemographicsFilter(cdm, atFirst, filterPriorObservation, tmpNewCohort, tmpNewCohortFirst)
+    cdm <- applyDemographicsFilter(
+      cdm, atFirst, filterPriorObservation, tmpNewCohort, tmpNewCohortFirst, reqName = "reqPriorObservation"
+    )
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
         reason = reason[match(3L, requirementIds)],
         cohortId = cohortId
       )
   }
-  # future observation
   if (reqFutureObservation) {
-    cdm <- applyDemographicsFilter(cdm, atFirst, filterFutureObservation, tmpNewCohort, tmpNewCohortFirst)
+    cdm <- applyDemographicsFilter(
+      cdm, atFirst, filterFutureObservation, tmpNewCohort, tmpNewCohortFirst, reqName = "reqFutureObservation"
+    )
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       omopgenerics::recordCohortAttrition(
         reason = reason[match(4L, requirementIds)],
@@ -438,21 +420,30 @@ demographicsFilter <- function(cohort,
   }
 
   cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
-    dplyr::select(!dplyr::any_of(c(newCols))) |>
-    dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                   logPrefix = "CohortConstructor_demographicsFilter_select_")
+    dplyr::select(!dplyr::any_of(newCols)) |>
+    dplyr::compute(
+      name = tmpNewCohort,
+      temporary = FALSE,
+      logPrefix = "CohortConstructor_demographicsFilter_select_"
+    )
 
   if (isTRUE(needsIdFilter(cohort, cohortId))) {
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       # join non modified cohorts
       dplyr::union_all(cdm[[tmpUnchanged]]) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_demographicsFilter_union_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_demographicsFilter_union_"
+      )
   }
 
   cdm[[name]] <- cdm[[tmpNewCohort]] |>
-    dplyr::compute(name = name, temporary = FALSE,
-                   logPrefix = "CohortConstructor_demographicsFilter_name_") |>
+    dplyr::compute(
+      name = name,
+      temporary = FALSE,
+      logPrefix = "CohortConstructor_demographicsFilter_name_"
+    ) |>
     omopgenerics::newCohortTable(
       .softValidation = TRUE,
       cohortSetRef = newSet
@@ -461,9 +452,9 @@ demographicsFilter <- function(cohort,
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
   addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(cdm[[name]])
 }
@@ -557,7 +548,7 @@ reqDemographicsCohortSet <- function(set,
         dplyr::mutate(
           age_range = "0_150",
           sex = "Both",
-          min_prior_observation  = 0,
+          min_prior_observation = 0,
           min_future_observation = 0,
           group_id = 1,
           requirements = FALSE
@@ -607,28 +598,32 @@ newAttribute <- function(newSet, att, cohortId) {
     dplyr::union_all(att |> dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId))
 }
 
-applyDemographicsFilter <- function(cdm, atFirst, filt, tmpNewCohort, tmpNewCohortFirst, sex = NULL) {
+applyDemographicsFilter <- function(cdm, atFirst, filt, tmpNewCohort, tmpNewCohortFirst, reqName, sex = NULL) {
   if (atFirst) {
     cdm[[tmpNewCohortFirst]] <- cdm[[tmpNewCohortFirst]] |>
       dplyr::filter(!!!filt) |>
       dplyr::compute(
-        name = tmpNewCohortFirst, temporary = FALSE,
-        logPrefix = "CohortConstructor_demographicsFilter_reqAge1_"
+        name = tmpNewCohortFirst,
+        temporary = FALSE,
+        logPrefix = paste0("CohortConstructor_demographicsFilter_", reqName, "1_")
       )
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
-      dplyr::inner_join(
-        cdm[[tmpNewCohortFirst]] |>
-          dplyr::select(dplyr::all_of(c("cohort_definition_id", "subject_id"))),
+      dplyr::semi_join(
+        cdm[[tmpNewCohortFirst]],
         by = c("cohort_definition_id", "subject_id")
       ) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_demographicsFilter_reqAge2_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = paste0("CohortConstructor_demographicsFilter_", reqName, "2_")
+      )
   } else {
     cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
       dplyr::filter(!!!filt) |>
       dplyr::compute(
-        name = tmpNewCohort, temporary = FALSE,
-        logPrefix = "CohortConstructor_demographicsFilter_reqAge_"
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = paste0("CohortConstructor_demographicsFilter_", reqName, "_")
       )
   }
   return(cdm)
