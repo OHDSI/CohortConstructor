@@ -70,13 +70,12 @@ requireIsEntry <- function(cohort,
         reason,
         cohortId = cohortId
       )
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
+
       addIndex(
         cohort = cohort,
         cols = c("subject_id", "cohort_start_date")
       )
-    }
+
     return(cohort)
   }
 
@@ -116,13 +115,10 @@ requireIsEntry <- function(cohort,
       cohortId = cohortId
     )
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cohort)
 }
@@ -196,13 +192,10 @@ requireIsFirstEntry <- function(cohort,
     omopgenerics::newCohortTable(.softValidation = TRUE) |>
     omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cohort)
 }
@@ -272,13 +265,10 @@ requireIsLastEntry <- function(cohort,
     omopgenerics::newCohortTable(.softValidation = TRUE) |>
     omopgenerics::recordCohortAttrition(reason, cohortId = cohortId)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cohort)
 }

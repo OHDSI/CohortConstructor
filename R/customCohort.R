@@ -85,8 +85,6 @@ customCohort <- function(cdm,
   }
   omopgenerics::assertList(values, named = TRUE)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-
   # prefix for names
   tmpPref <- omopgenerics::tmpPrefix()
   on.exit(omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tmpPref)))
@@ -134,13 +132,11 @@ customCohort <- function(cdm,
         )
       return(cdm[[name]])
     }
-    if (!isFALSE(useIndexes)) {
       addIndex(
         cohort = subsetIndividuals,
         cols = "subject_id",
         unique = TRUE
       )
-    }
   } else {
     subsetIndividuals <- NULL
   }
@@ -191,18 +187,15 @@ cdm[[name]] <- cdm[[name]] |>
     .softValidation = TRUE
   )
 
-if (!isFALSE(useIndexes)) {
   addIndex(
     cohort = cdm[[name]],
     cols = c("subject_id", "cohort_start_date")
   )
-}
 
 cli::cli_inform(c("i" = "Applying cohort requirements."))
 cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
                                  name = name,
-                                 useRecordsBeforeObservation = useRecordsBeforeObservation,
-                                 useIndexes = useIndexes)
+                                 useRecordsBeforeObservation = useRecordsBeforeObservation)
 
 if(overlap == "merge"){
   if (exit == "event_end_date") {
@@ -234,18 +227,15 @@ if(overlap == "extend"){
   cli::cli_inform(c("i" = "Re-appplying cohort requirements."))
   cdm[[name]] <- fulfillCohortReqs(cdm = cdm,
                                    name = name,
-                                   useRecordsBeforeObservation = useRecordsBeforeObservation,
-                                   useIndexes = useIndexes)
+                                   useRecordsBeforeObservation = useRecordsBeforeObservation)
 }
 
 cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
 
-if (!isFALSE(useIndexes)) {
   addIndex(
     cohort = cdm[[name]],
     cols = c("subject_id", "cohort_start_date")
   )
-}
 
 cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
@@ -406,8 +396,6 @@ getValuesCohort <- function(cdm,
                    name = paste0(tablePrefix, "temp_codelist"),
                    logPrefix = "CohortConstructor_tempCodelist_")
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
     addIndex(
       cohort = cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]],
       cols = c("cohort_definition_id", "value")
@@ -417,7 +405,7 @@ getValuesCohort <- function(cdm,
       cols = "value",
       unique = TRUE
     )
-  }
+
   if (is.null(subsetIndividuals)) {
     tempCohort <- cdm[[table]] |>
       dplyr::select(

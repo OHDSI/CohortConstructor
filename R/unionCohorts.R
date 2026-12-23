@@ -22,9 +22,7 @@
 #'
 #' @return A `cohort_table` object stored in `cdm` under `name`, containing
 #'   the unioned cohort and, when `keepOriginalCohorts` is `TRUE`, the
-#'   original cohorts. Unless the option `CohortConstructor.use_indexes`
-#'   is `FALSE`, an index is added on `subject_id` and
-#'   `cohort_start_date`.
+#'   original cohorts.
 #'
 #' @examples
 #' \donttest{
@@ -124,13 +122,10 @@ unionCohorts <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tmpTable))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cdm[[name]])
 }

@@ -83,8 +83,6 @@ timeWindowCohorts <- function (cohort,
 
   # prefix
   prefix <- omopgenerics::tmpPrefix()
-  # indexes
-  useIndexes <- getOption("CohortConstructor.use_indexes")
 
   # New cohort settings
   newSetName <- omopgenerics::uniqueTableName(prefix = prefix)
@@ -118,12 +116,10 @@ timeWindowCohorts <- function (cohort,
   cdm <- omopgenerics::insertTable(
     cdm = cdm, name = newSetName, table = newSet
   )
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[newSetName]],
       cols = c("cohort_name")
     )
-  }
 
   # New cohort attrition
   newAttrition <- attrition(cohort) |>
@@ -153,12 +149,12 @@ timeWindowCohorts <- function (cohort,
     dplyr::rename("target_cohort_id" = "cohort_definition_id") |>
     dplyr::select(!dplyr::any_of(colsDrop)) |>
     dplyr::compute(name = newCohortName, temporary = FALSE)
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+
+  addIndex(
       cohort = newCohort,
       cols = c("cohort_name")
     )
-  }
+
   newCohort <- newCohort |>
     dplyr::inner_join(cdm[[newSetName]], by = "target_cohort_id") |>
     dplyr::compute(name = newCohortName, temporary = FALSE) |>
@@ -214,12 +210,10 @@ timeWindowCohorts <- function (cohort,
       omopgenerics::newCohortTable()
   }
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(prefix))
 

@@ -36,9 +36,7 @@ will be kept.}
 A \code{cohort_table} object in the CDM containing the stratified
 cohorts under \code{name}, with updated settings, attrition, and
 codelist attributes. If \code{cohortId} is empty or invalid, an empty
-\code{cohort_table} is returned with a warning. By default (unless
-\code{getOption("CohortConstructor.use_indexes")} is \code{FALSE}), an index
-is added on \code{subject_id} and \code{cohort_start_date}.
+\code{cohort_table} is returned with a warning.
 }
 \description{
 \code{stratifyCohorts()} creates new cohorts by splitting existing cohorts

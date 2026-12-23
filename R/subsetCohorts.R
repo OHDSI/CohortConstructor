@@ -102,13 +102,10 @@ subsetCohorts <- function(cohort,
       )
   }
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(cdm[[name]])
 }

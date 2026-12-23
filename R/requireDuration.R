@@ -151,10 +151,7 @@ trimDuration <- function(cohort,
       cohortId = cohortId
     )
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(cohort = cohort, cols = c("subject_id", "cohort_start_date"))
-  }
+  addIndex(cohort = cohort, cols = c("subject_id", "cohort_start_date"))
 
   cohort
 }

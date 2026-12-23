@@ -38,10 +38,7 @@ cohorts are removed from settings, attrition, counts, and codelist. If
 \value{
 A \code{cohort_table} object in the CDM reference (stored under \code{name})
 containing the retained cohort records, with attributes updated
-according to \code{updateSettings}. Indexes on \code{subject_id} and
-\code{cohort_start_date} are added unless
-\code{options(CohortConstructor.use_indexes = FALSE)}. If \code{cohortId} is
-empty, a warning is emitted and the entry cohort is returned.
+according to \code{updateSettings}.
 }
 \description{
 \code{requireMinCohortCount()} filters an existing cohort table, keeping only
