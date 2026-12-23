@@ -142,7 +142,8 @@ So let's use it in one example:
 
 ```{r}
 cdm$medications_year <- cdm$medications |>
-  yearCohorts(years = c(1990:1993), name = "medications_year")
+  yearCohorts(years = c(1990, 1993), 
+              name = "medications_year")
 settings(cdm$medications_year)
 cohortCount(cdm$medications_year)
 ```
