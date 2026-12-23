@@ -393,7 +393,7 @@ getEndometriosisProcedure <- function(cdm, codes, pref, name = NULL) {
       inObservation = TRUE
     ) |>
     requireAge(ageRange = list(c(15, 49))) |>
-    requireSex(sex = sex) |>
+    requireSex(sex = "Female") |>
     exitAtObservationEnd() |>
     omopgenerics::newCohortTable(
       cohortSetRef = settings(cdm[[paste0(pref, name)]]) |> dplyr::mutate("cohort_name" = name),
