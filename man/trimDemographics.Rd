@@ -46,12 +46,3 @@ and an empty \code{cohort_table} is returned.
 records so that the specified demographic criteria (age range, sex, minimum
 prior observation, and minimum future observation) are satisfied.
 }
-\examples{
-\donttest{
-library(CohortConstructor)
-cdm <- mockCohortConstructor()
-
-cdm$cohort1 |>
-  trimDemographics(ageRange = list(c(10, 30)))
-}
-}
