@@ -47,25 +47,30 @@ test_that("simple duckdb checks", {
   ) |>
     copyCdm()
 
+  # deprecated trimDemographics ----
+  expect_error(
+    cdm$cohort1 |> trimDemographics(ageRange = list(c(0, 19))),
+    class = "lifecycle_error_deprecated"
+  )
+
   # test with cohort1 ----
   expect_no_error(
     cdm$cohort2 <- cdm$cohort1 |>
-      trimDemographics(
+      trimAge(
         ageRange = list(
           c(0, Inf), c(0, 19), c(20, 39), c(40, 59), c(60, 79), c(80, Inf)
         ),
-        sex = c("Female", "Male", "Both"),
-        minPriorObservation = c(0, 365),
-        minFutureObservation = c(0, 365),
         name = "cohort2"
-      )
+      ) |>
+      trimPriorObservation(minPriorObservation = c(0, 365)) |>
+      trimFutureObservation(minFutureObservation = c(0, 365))
   )
 
-  expect_true(nrow(settings(cdm$cohort2)) == 6*3*2*2*2)
+  expect_true(nrow(settings(cdm$cohort2)) == 6 * 2 * 2 * 2)
 
   id <- settings(cdm$cohort2) |>
     dplyr::filter(
-      sex == "Both" & age_range == "40_59" &
+      age_range == "40_59" &
         min_prior_observation == 0 &
         min_future_observation == 0 &
         grepl("cohort_1", cohort_name)
@@ -82,7 +87,7 @@ test_that("simple duckdb checks", {
   )
   id <- settings(cdm$cohort2) |>
     dplyr::filter(
-      sex == "Both" & age_range == "0_19" &
+      age_range == "0_19" &
         min_prior_observation == 0 &
         min_future_observation == 365 &
         grepl("cohort_1", cohort_name)
@@ -135,24 +140,23 @@ test_that("simple duckdb checks", {
       dplyr::pull() == 0
   )
 
-  # with everything it works ----
+  # with everything in pipeline it works ----
   expect_no_error(
     cdm$obs1 <- cdm$obs |>
-      trimDemographics(
+      trimAge(
         ageRange = list(
           c(0, Inf), c(0, 19), c(20, 39), c(40, 59), c(60, 79), c(80, Inf)
         ),
-        sex = c("Female", "Male", "Both"),
-        minPriorObservation = c(0, 365),
-        minFutureObservation = c(0, 365),
         name = "obs1"
-      )
+      ) |>
+      trimPriorObservation(minPriorObservation = c(0, 365)) |>
+      trimFutureObservation(minFutureObservation = c(0, 365))
   )
 
   # check few examples ----
   id <- settings(cdm$obs1) |>
     dplyr::filter(
-      sex == "Both" & age_range == "0_19" &
+      age_range == "0_19" &
         min_prior_observation == 0 &
         min_future_observation == 0
     ) |>
@@ -168,7 +172,7 @@ test_that("simple duckdb checks", {
   )
   id <- settings(cdm$obs1) |>
     dplyr::filter(
-      sex == "Both" & age_range == "0_19" &
+      age_range == "0_19" &
         min_prior_observation == 365 &
         min_future_observation == 0
     ) |>
@@ -183,33 +187,10 @@ test_that("simple duckdb checks", {
     )
   )
 
-  # check sex is consistent ----
-  expect_no_error(
-    cdm$obs2 <- cdm$obs |>
-      trimDemographics(
-        sex = c("Female", "Male", "Both"),
-        name = "obs2"
-      )
-  )
-  expect_true(settings(cdm$obs2) |> nrow() == 3)
-  values <- c("Male", "Female")
-  for (val in values) {
-    id1 <- settings(cdm$obs1) |>
-      dplyr::filter(
-        sex == val & age_range == "0_Inf" & min_prior_observation == 0 &
-          min_future_observation == 0
-      ) |>
-      dplyr::pull("cohort_definition_id")
-    id2 <- settings(cdm$obs2) |>
-      dplyr::filter(sex == val) |>
-      dplyr::pull("cohort_definition_id")
-    expect_true(compareCohort(cdm$obs1, id1, cdm$obs2, id2))
-  }
-
   # check age is consistent ----
   expect_no_error(
     cdm$obs3 <- cdm$obs |>
-      trimDemographics(
+      trimAge(
         ageRange = list(
           c(0, Inf), c(0, 19), c(20, 39), c(40, 59), c(60, 79), c(80, Inf)
         ),
@@ -221,7 +202,7 @@ test_that("simple duckdb checks", {
   for (k in seq_along(val)) {
     id1 <- settings(cdm$obs1) |>
       dplyr::filter(
-        sex == "Both" & age_range == val[k] & min_prior_observation == 0 &
+        age_range == val[k] & min_prior_observation == 0 &
           min_future_observation == 0
       ) |>
       dplyr::pull("cohort_definition_id")
@@ -236,7 +217,7 @@ test_that("simple duckdb checks", {
   # check prior observation is consistent ----
   expect_no_error(
     cdm$obs4 <- cdm$obs |>
-      trimDemographics(
+      trimPriorObservation(
         minPriorObservation = c(0, 365),
         name = "obs4"
       )
@@ -246,7 +227,7 @@ test_that("simple duckdb checks", {
   for (val in values) {
     id1 <- settings(cdm$obs1) |>
       dplyr::filter(
-        sex == "Both" & age_range == "0_Inf" & min_prior_observation == val &
+        age_range == "0_Inf" & min_prior_observation == val &
           min_future_observation == 0
       ) |>
       dplyr::pull("cohort_definition_id")
@@ -259,7 +240,7 @@ test_that("simple duckdb checks", {
   # check future observation is consistent ----
   expect_no_error(
     cdm$obs5 <- cdm$obs |>
-      trimDemographics(
+      trimFutureObservation(
         minFutureObservation = c(0, 365),
         name = "obs5"
       )
@@ -269,7 +250,7 @@ test_that("simple duckdb checks", {
   for (val in values) {
     id1 <- settings(cdm$obs1) |>
       dplyr::filter(
-        sex == "Both" & age_range == "0_Inf" & min_prior_observation == 0 &
+        age_range == "0_Inf" & min_prior_observation == 0 &
           min_future_observation == val
       ) |>
       dplyr::pull("cohort_definition_id")
@@ -282,11 +263,8 @@ test_that("simple duckdb checks", {
   # long prior observation ----
   expect_no_error(
     cdm$obs_new <- cdm$obs |>
-      trimDemographics(
-        ageRange = list(c(0, 19)),
-        minPriorObservation = c(0, 1825, 3000),
-        name = "obs_new"
-      )
+      trimAge(ageRange = list(c(0, 19)), name = "obs_new") |>
+      trimPriorObservation(minPriorObservation = c(0, 1825, 3000))
   )
   id <- settings(cdm$obs_new) |>
     dplyr::filter(min_prior_observation == 0) |>
@@ -322,6 +300,26 @@ test_that("simple duckdb checks", {
       "subject_id" = c(1L, 4L),
       "cohort_start_date" = as.Date(c("2001-07-06", "2009-12-23")),
       "cohort_end_date" = as.Date(c("2013-04-18", "2020-02-28"))
+    )
+  )
+
+  # null argument checks ----
+  expect_error(cdm$obs |> trimAge(ageRange = NULL))
+  expect_error(cdm$obs |> trimPriorObservation(minPriorObservation = NULL))
+  expect_error(cdm$obs |> trimFutureObservation(minFutureObservation = NULL))
+
+  # custom reason argument ----
+  cdm$obs_reason <- cdm$obs |>
+    trimAge(ageRange = list(c(0, 19)), reason = "Custom age: {minAge}-{maxAge}", name = "obs_reason") |>
+    trimPriorObservation(minPriorObservation = 365, reason = "Custom prior: {minPriorObservation}d") |>
+    trimFutureObservation(minFutureObservation = 30, reason = "Custom future: {minFutureObservation}d")
+  expect_identical(
+    attrition(cdm$obs_reason)$reason,
+    c(
+      "Initial qualifying events",
+      "Custom age: 0-19",
+      "Custom prior: 365d",
+      "Custom future: 30d"
     )
   )
 
@@ -397,13 +395,21 @@ test_that("cohort Id, name, additional columns, missing year of birth", {
     ) |>
     dplyr::compute(name = "cohort2", temporary = FALSE)
 
-  cdm$cohort3 <- trimDemographics(cohort = cdm$cohort2,
-                                  cohortId = dplyr::ends_with("_1"),
-                                  ageRange = c(0, 150),
-                                  sex = "Male",
-                                  minPriorObservation = c(0, 400),
-                                  minFutureObservation = NULL,
-                                  name = "cohort3")
+  cdm$cohort3 <- cdm$cohort2 |>
+    requireSex(
+      cohortId = dplyr::ends_with("_1"),
+      sex = "Male",
+      name = "cohort3"
+    ) |>
+    trimAge(
+      cohortId = dplyr::ends_with("_1"),
+      ageRange = c(0, 150)
+    ) |>
+    trimPriorObservation(
+      cohortId = dplyr::ends_with("_1"),
+      minPriorObservation = c(0, 400)
+    )
+
   expect_true(all(colnames(cdm$cohort3) == c(
     "cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "col_extra1", "col_extra2"
   )))
@@ -422,28 +428,32 @@ test_that("cohort Id, name, additional columns, missing year of birth", {
   ))
   expect_true(all(
     attrition(cdm$cohort3)$reason ==
-      c('Initial qualifying events', "Non-missing sex", 'Sex requirement: Male',
-        "Non-missing year of birth", "Age requirement: 0 to 150" ,
-        'Prior observation requirement: 0 days', 'Initial qualifying events',
-        'Initial qualifying events', "Non-missing sex", 'Sex requirement: Male',
-        "Non-missing year of birth", "Age requirement: 0 to 150",
-        'Prior observation requirement: 400 days')
+      c(
+        "Initial qualifying events",
+        "Sex requirement: Male",
+        "Age requirement: 0 to 150",
+        "Prior observation requirement: 0 days",
+        "Initial qualifying events",
+        "Initial qualifying events",
+        "Sex requirement: Male",
+        "Age requirement: 0 to 150",
+        "Prior observation requirement: 400 days"
+      )
   ))
   expect_identical(settings(cdm$cohort3), dplyr::tibble(
     cohort_definition_id = as.integer(1:3),
     cohort_name = c("cohort_1_1", "cohort_2", "cohort_1_2"),
+    min_prior_observation = c(0, 0, 400),
     age_range = "0_150",
-    sex = c("Male", "Both", "Male"),
-    min_prior_observation = c(0, 0, 400)
+    sex = c("Male", NA_character_, "Male")
   ))
 
   expect_no_error(expect_warning(
-    cohort <- trimDemographics(cohort = cdm$cohort2,
-                               cohortId = 1,
-                               ageRange = NULL,
-                               sex = "Male",
-                               minPriorObservation = c(0, 400),
-                               minFutureObservation = NULL)
+    cohort <- trimPriorObservation(
+      cohort = cdm$cohort2,
+      cohortId = 1,
+      minPriorObservation = c(0, 400)
+    )
   ))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
@@ -469,7 +479,7 @@ test_that("test indexes - postgres", {
 
     con <- CDMConnector::cdmCon(cdm = cdm)
 
-    cdm$my_cohort <- trimDemographics(cdm$my_cohort, ageRange = list(c(0, 50)))
+    cdm$my_cohort <- trimAge(cdm$my_cohort, ageRange = list(c(0, 50)))
 
     expect_true(
       DBI::dbGetQuery(con, paste0("SELECT * FROM pg_indexes WHERE tablename = 'cc_my_cohort';")) |> dplyr::pull("indexdef") ==
@@ -481,4 +491,3 @@ test_that("test indexes - postgres", {
     dropCreatedTables(cdm = cdm)
   }
 })
-

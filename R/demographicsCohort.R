@@ -68,15 +68,17 @@ demographicsCohort <- function(cdm,
       .softValidation = TRUE
     )
 
-  cdm[[name]] <- trimDemographics(
+  cdm[[name]] <- trimDemographicsInternal(
     cohort = cdm[[name]],
     cohortId = NULL,
     ageRange = ageRange,
     sex = sex,
     minPriorObservation = minPriorObservation,
-    name = name
+    minFutureObservation = NULL,
+    missingName = FALSE,
+    name = name,
+    reason = NULL
   )
 
   return(cdm[[name]])
-
 }

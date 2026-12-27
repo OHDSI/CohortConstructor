@@ -163,15 +163,15 @@ In this last example, the return cohort doesn't have the specified date columns,
 
 ## Trim Dates Functions
 
-### `trimDemographics()`
+### `trimAge()`
 
-The `trimDemographics()` function restricts the cohort based on patient demographics. This means that cohort start and end dates are moved (within the original cohort entry dates) to ensure that individuals meet specific demographic criteria throughout their cohort participation. If individuals do not satisfy the criteria at any point during their cohort period, their records are excluded.
+The `trimAge()` function restricts the cohort based on patient age. This means that cohort start and end dates are moved (within the original cohort entry dates) to ensure that individuals meet age criteria throughout their cohort participation. If individuals do not satisfy the criteria at any point during their cohort period, their records are excluded.
 
 For instance, if we trim using an age range from 18 to 65, individuals will only contribute in the cohort form the day they are 18 or older, up to the day before turning 66 (or before if they leave the database).
 
 ```{r}
 cdm$cohort_trim <- cdm$cohort |>
-  trimDemographics(ageRange = c(18, 65), name = "cohort_trim")
+  trimAge(ageRange = c(18, 65), name = "cohort_trim")
 ```
 
 ### `trimToDateRange()`
