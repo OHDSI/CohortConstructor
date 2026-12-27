@@ -124,7 +124,7 @@ returned unchanged after emitting a warning or message.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpdlkGAt/id_boq' already exists
+#> Warning: '/tmp/RtmpYLUk09/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <-  requireConceptIntersect(

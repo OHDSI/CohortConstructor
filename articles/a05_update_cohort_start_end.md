@@ -124,19 +124,19 @@ cdm$cohort_entry_first <- cdm$cohort_dates |>
   )
 cdm$cohort_entry_first 
 #> # A query:  ?? x 6
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpBynOdc/file24bc42808ee8.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp9S9c2M/file24cf6b16edb9.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date diclofenac
 #>                   <int>      <int> <date>            <date>          <date>    
-#>  1                    1       1358 1964-05-27        2018-07-05      1996-08-01
-#>  2                    1       3708 1984-07-20        2019-05-25      2015-06-18
-#>  3                    1       1297 1983-09-18        2018-11-11      2014-10-23
-#>  4                    1       1672 1973-10-07        2019-02-06      NA        
-#>  5                    1       3455 2000-05-15        2019-05-06      NA        
-#>  6                    1       3744 1971-06-23        2019-01-18      2004-12-09
-#>  7                    1        211 2003-03-07        2019-01-11      NA        
-#>  8                    1       5096 1971-03-25        2019-04-25      2008-08-20
-#>  9                    1       3434 1968-09-06        2018-07-26      1983-11-05
-#> 10                    1       4636 1962-02-08        2018-10-23      1986-10-26
+#>  1                    1        921 1981-04-13        2018-07-03      NA        
+#>  2                    1       2858 1950-07-19        2019-05-29      1953-05-26
+#>  3                    1       4498 1979-12-12        2019-06-05      NA        
+#>  4                    1       3434 1968-09-06        2018-07-26      1983-11-05
+#>  5                    1       4636 1962-02-08        2018-10-23      1986-10-26
+#>  6                    1       2624 1993-08-26        2019-01-10      NA        
+#>  7                    1       4253 1987-06-22        2018-10-26      NA        
+#>  8                    1       5335 1975-08-18        2019-03-18      NA        
+#>  9                    1        655 1975-05-24        2019-04-27      NA        
+#> 10                    1       1238 1982-08-18        2019-01-22      NA        
 #> # ℹ more rows
 #> # ℹ 1 more variable: acetaminophen <date>
 ```
@@ -161,19 +161,19 @@ cdm$cohort_entry_last <- cdm$cohort_dates |>
 
 cdm$cohort_entry_last
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpBynOdc/file24bc42808ee8.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp9S9c2M/file24cf6b16edb9.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                   <int>      <int> <date>            <date>         
-#>  1                    1       1358 2018-07-05        2018-07-05     
-#>  2                    1       3708 2019-05-25        2019-05-25     
-#>  3                    1       1297 2018-11-11        2018-11-11     
-#>  4                    1       1672 2019-02-06        2019-02-06     
-#>  5                    1       3455 2019-05-06        2019-05-06     
-#>  6                    1       3744 2019-01-18        2019-01-18     
-#>  7                    1        211 2019-01-11        2019-01-11     
-#>  8                    1       5096 2019-04-25        2019-04-25     
-#>  9                    1       3434 2018-07-26        2018-07-26     
-#> 10                    1       4636 2018-10-23        2018-10-23     
+#>  1                    1        921 2018-07-03        2018-07-03     
+#>  2                    1       2858 2019-05-29        2019-05-29     
+#>  3                    1       4498 2019-06-05        2019-06-05     
+#>  4                    1       3434 2018-07-26        2018-07-26     
+#>  5                    1       4636 2018-10-23        2018-10-23     
+#>  6                    1       2624 2019-01-10        2019-01-10     
+#>  7                    1       4253 2018-10-26        2018-10-26     
+#>  8                    1       5335 2019-03-18        2019-03-18     
+#>  9                    1        655 2019-04-27        2019-04-27     
+#> 10                    1       1238 2019-01-22        2019-01-22     
 #> # ℹ more rows
 ```
 
@@ -202,19 +202,19 @@ cdm$cohort_exit_first <- cdm$cohort_dates |>
 
 cdm$cohort_exit_first 
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpBynOdc/file24bc42808ee8.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp9S9c2M/file24cf6b16edb9.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                   <int>      <int> <date>            <date>         
-#>  1                    1       1358 1953-07-23        1964-05-27     
-#>  2                    1       3708 1977-05-14        1984-07-20     
-#>  3                    1       1297 1978-08-13        1983-09-18     
-#>  4                    1       1672 1953-04-29        1973-10-07     
-#>  5                    1       3455 1969-05-26        2000-05-15     
-#>  6                    1       3744 1969-12-29        1971-06-23     
-#>  7                    1        211 1967-10-13        2003-03-07     
-#>  8                    1       5096 1967-04-13        1971-03-25     
-#>  9                    1       3434 1948-04-22        1968-09-06     
-#> 10                    1       4636 1946-06-18        1962-02-08     
+#>  1                    1        921 1966-06-21        1981-04-13     
+#>  2                    1       2858 1910-03-23        1950-07-19     
+#>  3                    1       4498 1977-05-25        1979-12-12     
+#>  4                    1       3434 1948-04-22        1968-09-06     
+#>  5                    1       4636 1946-06-18        1962-02-08     
+#>  6                    1       2624 1968-01-04        1993-08-26     
+#>  7                    1       4253 1980-12-23        1987-06-22     
+#>  8                    1       5335 1958-08-22        1975-08-18     
+#>  9                    1        655 1959-12-12        1975-05-24     
+#> 10                    1       1238 1955-11-08        1982-08-18     
 #> # ℹ more rows
 ```
 
@@ -236,19 +236,19 @@ cdm$cohort_exit_last <- cdm$cohort_dates |>
   )
 cdm$cohort_exit_last
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpBynOdc/file24bc42808ee8.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmp9S9c2M/file24cf6b16edb9.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                   <int>      <int> <date>            <date>         
-#>  1                    1       1358 1953-07-23        2018-07-05     
-#>  2                    1       3708 1977-05-14        2019-05-25     
-#>  3                    1       1297 1978-08-13        2018-11-11     
-#>  4                    1       1672 1953-04-29        2019-02-06     
-#>  5                    1       3455 1969-05-26        2019-05-06     
-#>  6                    1       3744 1969-12-29        2019-01-18     
-#>  7                    1        211 1967-10-13        2019-01-11     
-#>  8                    1       5096 1967-04-13        2019-04-25     
-#>  9                    1       3434 1948-04-22        2018-07-26     
-#> 10                    1       4636 1946-06-18        2018-10-23     
+#>  1                    1        921 1966-06-21        2018-07-03     
+#>  2                    1       2858 1910-03-23        2019-05-29     
+#>  3                    1       4498 1977-05-25        2019-06-05     
+#>  4                    1       3434 1948-04-22        2018-07-26     
+#>  5                    1       4636 1946-06-18        2018-10-23     
+#>  6                    1       2624 1968-01-04        2019-01-10     
+#>  7                    1       4253 1980-12-23        2018-10-26     
+#>  8                    1       5335 1958-08-22        2019-03-18     
+#>  9                    1        655 1959-12-12        2019-04-27     
+#> 10                    1       1238 1955-11-08        2019-01-22     
 #> # ℹ more rows
 ```
 
@@ -259,16 +259,15 @@ arguments, common throughout the functions in this category.
 
 ## Trim Dates Functions
 
-### `trimDemographics()`
+### `trimAge()`
 
 The
-[`trimDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/trimDemographics.md)
-function restricts the cohort based on patient demographics. This means
-that cohort start and end dates are moved (within the original cohort
-entry dates) to ensure that individuals meet specific demographic
-criteria throughout their cohort participation. If individuals do not
-satisfy the criteria at any point during their cohort period, their
-records are excluded.
+[`trimAge()`](https://ohdsi.github.io/CohortConstructor/reference/trimAge.md)
+function restricts the cohort based on patient age. This means that
+cohort start and end dates are moved (within the original cohort entry
+dates) to ensure that individuals meet age criteria throughout their
+cohort participation. If individuals do not satisfy the criteria at any
+point during their cohort period, their records are excluded.
 
 For instance, if we trim using an age range from 18 to 65, individuals
 will only contribute in the cohort form the day they are 18 or older, up
@@ -277,7 +276,7 @@ to the day before turning 66 (or before if they leave the database).
 ``` r
 
 cdm$cohort_trim <- cdm$cohort |>
-  trimDemographics(ageRange = c(18, 65), name = "cohort_trim")
+  trimAge(ageRange = c(18, 65), name = "cohort_trim")
 ```
 
 ### `trimToDateRange()`

@@ -333,12 +333,11 @@ birthday and leave at on the day before their 66th birthday.</p>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">working_age_cohort</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects reason_id reason          </span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualify…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing yea…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         3 Age requirement…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Age requirement…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>We can also add an additional requirement of only people of working
 age with sex “female”.</p>
@@ -359,14 +358,12 @@ age with sex “female”.</p>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">female_working_age_cohort</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects reason_id reason          </span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualify…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing sex </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         3 Sex requirement…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         4 Non-missing yea…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         5 Age requirement…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         2 Sex requirement…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         3 Age requirement…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>We can also use this function to create cohorts for different
 combinations of age groups and sex.</p>
@@ -378,14 +375,14 @@ combinations of age groups and sex.</p>
 <span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/settings.html" class="external-link">settings</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">age_sex_cohorts</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
-<span><span class="co">#&gt;   cohort_definition_id cohort_name    age_range sex   </span></span>
-<span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1 demographics_1 0_17      Female</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    2 demographics_2 0_17      Male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    3 demographics_3 18_65     Female</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    4 demographics_4 18_65     Male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    5 demographics_5 66_120    Female</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>                    6 demographics_6 66_120    Male</span></span>
+<span><span class="co">#&gt;   cohort_definition_id cohort_name      age_range sex   </span></span>
+<span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1 demographics_1_1 0_17      Female</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    2 demographics_2_1 0_17      Male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    3 demographics_1_2 18_65     Female</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    4 demographics_2_2 18_65     Male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    5 demographics_1_3 66_120    Female</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>                    6 demographics_2_3 66_120    Male</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/cohortCount.html" class="external-link">cohortCount</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">age_sex_cohorts</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects</span></span>
@@ -397,20 +394,27 @@ combinations of age groups and sex.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    5            393             393</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>                    6            378             378</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">age_sex_cohorts</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 18 × 7</span></span></span>
 <span><span class="co">#&gt;    cohort_definition_id number_records number_subjects reason_id reason         </span></span>
 <span><span class="co">#&gt;                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing sex</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         3 Sex requiremen…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         4 Non-missing ye…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         5 Age requiremen…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing sex</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    2           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         3 Sex requiremen…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    2           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         4 Non-missing ye…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    2           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         5 Age requiremen…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>                    1           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         3 Age requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>                    2           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>                    2           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         3 Age requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>                    3           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>                    3           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>                    3           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         3 Age requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>                    4           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>                    4           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>                    4           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         3 Age requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>                    5           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>                    5           <span style="text-decoration: underline;">1</span>373            <span style="text-decoration: underline;">1</span>373         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>                    5            393             393         3 Age requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span>                    6           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualif…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span>                    6           <span style="text-decoration: underline;">1</span>321            <span style="text-decoration: underline;">1</span>321         2 Sex requiremen…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span>                    6            378             378         3 Age requiremen…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 <p>We can also specify the minimum number of days of prior observation
 required.</p>
@@ -422,10 +426,10 @@ required.</p>
 <span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/settings.html" class="external-link">settings</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">working_age_cohort_0_365</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 4</span></span></span>
-<span><span class="co">#&gt;   cohort_definition_id cohort_name    age_range min_prior_observation</span></span>
-<span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1 demographics_1 18_65                         0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    2 demographics_2 18_65                       365</span></span>
+<span><span class="co">#&gt;   cohort_definition_id cohort_name    min_prior_observation age_range</span></span>
+<span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1 demographics_1                     0 18_65    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    2 demographics_2                   365 18_65</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/cohortCount.html" class="external-link">cohortCount</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">working_age_cohort_0_365</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects</span></span>
@@ -433,17 +437,15 @@ required.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694</span></span>
 <span><span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/attrition.html" class="external-link">attrition</a></span><span class="op">(</span><span class="va">cdm</span><span class="op">$</span><span class="va">working_age_cohort_0_365</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
 <span><span class="co">#&gt;   cohort_definition_id number_records number_subjects reason_id reason          </span></span>
 <span><span class="co">#&gt;                  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualify…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing yea…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         3 Age requirement…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         4 Prior observati…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualify…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Non-missing yea…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         3 Age requirement…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         4 Prior observati…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Age requirement…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                    1           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         3 Prior observati…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         1 Initial qualify…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         2 Age requirement…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>                    2           <span style="text-decoration: underline;">2</span>694            <span style="text-decoration: underline;">2</span>694         3 Prior observati…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: excluded_records &lt;int&gt;, excluded_subjects &lt;int&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">

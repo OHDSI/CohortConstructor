@@ -422,10 +422,16 @@ manipulating cohorts. See the package vignettes for more details.
   : Add days to cohort end
 - [`padCohortStart()`](https://ohdsi.github.io/CohortConstructor/reference/padCohortStart.md)
   : Add days to cohort start
+- [`trimAge()`](https://ohdsi.github.io/CohortConstructor/reference/trimAge.md)
+  : Trim cohort on age
 - [`trimDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/trimDemographics.md)
   : Trim cohort on patient demographics
 - [`trimDuration()`](https://ohdsi.github.io/CohortConstructor/reference/trimDuration.md)
   : Trim cohort dates to be within a certain interval of days
+- [`trimFutureObservation()`](https://ohdsi.github.io/CohortConstructor/reference/trimFutureObservation.md)
+  : Trim cohort on future observation
+- [`trimPriorObservation()`](https://ohdsi.github.io/CohortConstructor/reference/trimPriorObservation.md)
+  : Trim cohort on prior observation
 - [`trimToDateRange()`](https://ohdsi.github.io/CohortConstructor/reference/trimToDateRange.md)
   : Trim cohort dates to be within a date range
 

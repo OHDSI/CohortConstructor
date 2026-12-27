@@ -52,7 +52,7 @@ death cohort.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpdlkGAt/id_mds' already exists
+#> Warning: '/tmp/RtmpYLUk09/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 # Generate a death cohort
@@ -79,7 +79,6 @@ cdm$my_cohort <- demographicsCohort(cdm, "my_cohort", ageRange = c(50,100), sex 
 #> ℹ Building new trimmed cohort
 #> Adding demographics information
 #> Creating initial cohort
-#> Trim sex
 #> Trim age
 #> ✔ Cohort trimmed
 # Generate a death cohort, restricted to individuals in 'my_cohort'
