@@ -1,14 +1,50 @@
 #' Trim cohort on patient demographics
 #'
 #' @description
-#' `trimDemographics()` resets the cohort start and end date based on the
-#' specified demographic criteria is satisfied.
+#' `trimDemographics()` resets the cohort start and end dates and filters
+#' records so that the specified demographic criteria (age range, sex, minimum
+#' prior observation, and minimum future observation) are satisfied.
 #'
 #' @inheritParams requireDemographics
 #' @inheritParams cohortIdModifyDoc
 #'
-#' @return The cohort table with only records for individuals satisfying the
-#' demographic requirements
+#' @return A `cohort_table` with trimmed `cohort_start_date` and
+#'   `cohort_end_date` containing only records satisfying the
+#'   demographic requirements, along with updated cohort settings and
+#'   attrition. If `cohortId` is invalid or empty, a warning is issued
+#'   and an empty `cohort_table` is returned.
+#'
+#' @export
+trimDemographics <- function(cohort,
+                             cohortId = NULL,
+                             ageRange = NULL,
+                             sex = NULL,
+                             minPriorObservation = NULL,
+                             minFutureObservation = NULL,
+                             name = tableName(cohort)) {
+  lifecycle::deprecate_stop(
+    when = "0.7.0",
+    what = "trimDemographics()",
+    details = c(
+      i = "Use `trimAge()`, `trimPriorObservation()`, `trimFutureObservation()`, and/or `requireSex()` in a pipeline instead"
+    )
+  )
+}
+
+#' Trim cohort on age
+#'
+#' @description
+#' `trimAge()` resets the cohort start and end dates and filters records so that
+#' the specified age range criteria are satisfied.
+#'
+#' @inheritParams trimDemographics
+#' @param reason `r reasonDoc("age")`
+#'
+#' @return A `cohort_table` with trimmed `cohort_start_date` and
+#'   `cohort_end_date` containing only records satisfying the age
+#'   requirement, along with updated cohort settings and attrition. If
+#'   `cohortId` is invalid or empty, a warning is issued and an empty
+#'   `cohort_table` is returned.
 #'
 #' @export
 #'
@@ -18,17 +54,130 @@
 #' cdm <- mockCohortConstructor()
 #'
 #' cdm$cohort1 |>
-#'   trimDemographics(ageRange = list(c(10, 30)))
+#'   trimAge(ageRange = list(c(18, 65)))
 #' }
-trimDemographics <- function(cohort,
-                             cohortId = NULL,
-                             ageRange = NULL,
-                             sex = NULL,
-                             minPriorObservation = NULL,
-                             minFutureObservation = NULL,
-                             name = tableName(cohort)) {
+trimAge <- function(cohort,
+                    ageRange,
+                    cohortId = NULL,
+                    reason = "Age requirement: {minAge} to {maxAge}",
+                    name = tableName(cohort)) {
+  if (is.null(ageRange)) {
+    cli::cli_abort("`ageRange` cannot be `NULL`.")
+  }
+  trimDemographicsInternal(
+    cohort = cohort,
+    cohortId = {{cohortId}},
+    ageRange = ageRange,
+    sex = NULL,
+    minPriorObservation = NULL,
+    minFutureObservation = NULL,
+    missingName = missing(name),
+    name = name,
+    reason = reason
+  )
+}
+
+#' Trim cohort on prior observation
+#'
+#' @description
+#' `trimPriorObservation()` resets the cohort start date and filters records so
+#' that the specified minimum prior observation criteria are satisfied.
+#'
+#' @inheritParams trimDemographics
+#' @param reason `r reasonDoc("prior_observation")`
+#'
+#' @return A `cohort_table` with trimmed `cohort_start_date` containing only
+#'   records satisfying the prior observation requirement, along with updated
+#'   cohort settings and attrition. If `cohortId` is invalid or empty, a
+#'   warning is issued and an empty `cohort_table` is returned.
+#'
+#' @export
+#'
+#' @examples
+#' \donttest{
+#' library(CohortConstructor)
+#' cdm <- mockCohortConstructor()
+#'
+#' cdm$cohort1 |>
+#'   trimPriorObservation(minPriorObservation = 365)
+#' }
+trimPriorObservation <- function(cohort,
+                                 minPriorObservation,
+                                 cohortId = NULL,
+                                 reason = "Prior observation requirement: {minPriorObservation} days",
+                                 name = tableName(cohort)) {
+  if (is.null(minPriorObservation)) {
+    cli::cli_abort("`minPriorObservation` cannot be `NULL`.")
+  }
+  trimDemographicsInternal(
+    cohort = cohort,
+    cohortId = {{cohortId}},
+    ageRange = NULL,
+    sex = NULL,
+    minPriorObservation = minPriorObservation,
+    minFutureObservation = NULL,
+    missingName = missing(name),
+    name = name,
+    reason = reason
+  )
+}
+
+#' Trim cohort on future observation
+#'
+#' @description
+#' `trimFutureObservation()` filters records so that the specified minimum
+#' future observation criteria are satisfied.
+#'
+#' @inheritParams trimDemographics
+#' @param reason `r reasonDoc("future_observation")`
+#'
+#' @return A `cohort_table` containing only records satisfying the future
+#'   observation requirement, along with updated cohort settings and attrition.
+#'   If `cohortId` is invalid or empty, a warning is issued and an empty
+#'   `cohort_table` is returned.
+#'
+#' @export
+#'
+#' @examples
+#' \donttest{
+#' library(CohortConstructor)
+#' cdm <- mockCohortConstructor()
+#'
+#' cdm$cohort1 |>
+#'   trimFutureObservation(minFutureObservation = 30)
+#' }
+trimFutureObservation <- function(cohort,
+                                  minFutureObservation,
+                                  cohortId = NULL,
+                                  reason = "Future observation requirement: {minFutureObservation} days",
+                                  name = tableName(cohort)) {
+  if (is.null(minFutureObservation)) {
+    cli::cli_abort("`minFutureObservation` cannot be `NULL`.")
+  }
+  trimDemographicsInternal(
+    cohort = cohort,
+    cohortId = {{cohortId}},
+    ageRange = NULL,
+    sex = NULL,
+    minPriorObservation = NULL,
+    minFutureObservation = minFutureObservation,
+    missingName = missing(name),
+    name = name,
+    reason = reason
+  )
+}
+
+trimDemographicsInternal <- function(cohort,
+                                     cohortId,
+                                     ageRange,
+                                     sex,
+                                     minPriorObservation,
+                                     minFutureObservation,
+                                     missingName,
+                                     name,
+                                     reason) {
   # checks
-  name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
+  name <- validateNameArgumentInternal(missingName, name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
@@ -42,7 +191,7 @@ trimDemographics <- function(cohort,
   )
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning empty cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
     cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
     return(cdm[[name]])
   }
@@ -149,7 +298,10 @@ trimDemographics <- function(cohort,
       dplyr::filter(!!rlang::parse_expr(filterSexMissing)) |>
       dplyr::compute(temporary = FALSE, name = tmpNewCohort,
                      logPrefix = "CohortConstructor_trimDemographics_sexMissing_") |>
-      omopgenerics::recordCohortAttrition(reason = "Non-missing sex", cohortId = newChangeIds) |>
+      omopgenerics::recordCohortAttrition(
+        reason = validateReason(reason = "Non-missing sex", len = 1),
+        cohortId = newChangeIds
+      ) |>
       dplyr::filter(
         .data$sex == .data$sex_req | .data$sex_req == "Both"
       ) |>
@@ -166,7 +318,7 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue("Sex requirement: {sex}"),
+            reason = validateReason(reason = "Sex requirement: {sex}", len = 1, sex = sex),
             cohortId = ids
           )
       }
@@ -186,11 +338,6 @@ trimDemographics <- function(cohort,
 
     newCohort <- newCohort |>
       dplyr::filter(!!rlang::parse_expr(filterBirthMissing)) |>
-      dplyr::compute(
-        temporary = FALSE, name = tmpNewCohort,
-        logPrefix = "CohortConstructor_trimDemographics_year_"
-      ) |>
-      omopgenerics::recordCohortAttrition(reason = "Non-missing year of birth", cohortId = newChangeIds) |>
       dplyr::mutate(!!!datesAgeRange(ageRange, cohort = newCohort)) |>
       dplyr::mutate(
         !!!caseAge(ageRange),
@@ -223,7 +370,7 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue("Age requirement: {minAge} to {maxAge}"),
+            reason = validateReason(reason = reason, len = 1, minAge = minAge, maxAge = maxAge),
             cohortId = ids
           )
       }
@@ -255,8 +402,9 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue(
-              "Prior observation requirement: {minPriorObservation} days"
+            reason = validateReason(
+              reason = reason, len = 1,
+              minPriorObservation = minPriorObservation
             ),
             cohortId = ids
           )
@@ -283,8 +431,9 @@ trimDemographics <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = glue::glue(
-              "Future observation requirement: {minFutureObservation} days"
+            reason = validateReason(
+              reason = reason, len = 1,
+              minFutureObservation = minFutureObservation
             ),
             cohortId = ids
           )
@@ -359,13 +508,10 @@ trimDemographics <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
-  }
+  addIndex(
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   cli::cli_inform(c("v" = "Cohort trimmed"))
   return(newCohort)
@@ -398,9 +544,6 @@ datesAgeRange <- function(ageRange, cohort) {
       rlang::set_names(glue::glue("date_{values}"))
   }
 }
-
-
-
 
 caseAge <- function(age) {
   ageMin <- lapply(age, function(x) {

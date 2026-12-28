@@ -1,4 +1,4 @@
-#' Sample a cohort table for a given number of individuals.
+#' Sample a cohort table for a given number of individuals
 #'
 #' @description
 #' `sampleCohorts()` samples an existing cohort table for a given number of
@@ -7,12 +7,16 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param n Number of people to be sampled.
-#' @param independent If TRUE, cohorts will be sampled independently with each
-#' cohort randomly sampled for n. If FALSE, cohorts will be jointly sampled for
-#' n across all cohorts.
+#' @param n A single integer specifying the number of people to be sampled.
+#' @param independent A logical value of length 1 (default `TRUE`). If `TRUE`,
+#' cohorts are sampled independently with each cohort randomly sampled for `n`
+#' individuals. If `FALSE`, cohorts are jointly sampled for `n` individuals
+#' across the selected cohorts.
 #'
-#' @return Cohort table with the specified cohorts sampled.
+#' @return A `cohort_table` object with the specified cohorts sampled and
+#'   cohort attrition recorded, or the entry cohort unchanged if
+#'   `cohortId` is invalid or all specified cohorts have `n` or fewer
+#'   individuals.
 #'
 #' @export
 #'
@@ -37,17 +41,14 @@ sampleCohorts <- function(cohort,
   omopgenerics::assertLogical(independent, length = 1)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning entry cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_entry_")
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+    addIndex(
         cohort = cdm[[name]],
         cols = c("subject_id", "cohort_start_date")
       )
-    }
     return(cdm[[name]])
   }
 
@@ -61,13 +62,10 @@ sampleCohorts <- function(cohort,
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_return_")
-    useIndexes <- getOption("CohortConstructor.use_indexes")
-    if (!isFALSE(useIndexes)) {
-      addIndex(
+    addIndex(
         cohort = cdm[[name]],
         cols = c("subject_id", "cohort_start_date")
       )
-    }
     return(cdm[[name]])
   }
 
@@ -128,13 +126,10 @@ sampleCohorts <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

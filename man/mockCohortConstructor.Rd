@@ -7,20 +7,29 @@
 mockCohortConstructor(source = "local", seed = 1)
 }
 \arguments{
-\item{source}{Source for the mock cdm, it can either be 'local' or 'duckdb'.}
+\item{source}{Source for the mock cdm, either \code{"local"} (default) or
+\code{"duckdb"} to insert the CDM reference into an in-memory
+DuckDB database.}
 
 \item{seed}{An optional integer used to set the seed for random number
-generation, ensuring reproducibility of the generated data. If provided,
-this seed allows the function to produce consistent results each time.
-If 'NULL', the seed is not set, which can lead to different outputs on
-each run.}
+generation (defaults to \code{1}), ensuring reproducibility of the
+generated data. If provided, this seed allows the function to
+produce consistent results each time. If \code{NULL}, the seed is
+not set, which can lead to different outputs on each run.}
 }
 \value{
-cdm object
+A \code{cdm_reference} object containing the mock clinical and cohort
+tables, stored locally or in an in-memory DuckDB database depending
+on \code{source}.
 }
 \description{
 \code{mockCohortConstructor()} creates an example dataset that can be used for
-demonstrating and testing the package
+demonstrating and testing the package. It builds a mock CDM reference using
+the \code{GiBleed} vocabulary set with 100 individuals, standard clinical tables
+(observation period, drug exposure, condition occurrence, observation,
+measurement, and death), and two cohort tables: \code{cohort1} (filtered to the
+earliest \code{cohort_start_date} per \code{subject_id} and \code{cohort_definition_id})
+and \code{cohort2} (containing two cohorts).
 }
 \examples{
 \donttest{

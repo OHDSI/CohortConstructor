@@ -1,5 +1,16 @@
 #' Split cohorts based on time-windows
 #'
+#' @description
+#' `timeWindowCohorts()` creates new cohorts by restricting existing cohort
+#' records to one or more day-based time windows relative to each record's
+#' `cohort_start_date`. For each selected cohort in `cohortId` and each entry
+#' in `window`, `cohort_start_date` is shifted forward by the lower bound and
+#' `cohort_end_date` is set to the earlier of the shifted upper bound (or the
+#' original end date when the upper bound is infinite) and the original
+#' `cohort_end_date`. Records whose new start date falls after the original
+#' `cohort_end_date` are dropped and recorded in cohort attrition. New cohorts
+#' are named `<target_cohort_name>_<window_name>` and are bound with the
+#' original cohorts when `keepOriginalCohorts` is `TRUE`.
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
@@ -13,7 +24,14 @@
 #'
 #' @export
 #'
-#' @return A cohort table
+#' @return A `cohort_table` object stored in `cdm` under `name`, containing
+#'   the time-window cohorts (along with the original cohorts when
+#'   `keepOriginalCohorts` is `TRUE`). Its settings retain the original
+#'   setting columns plus `window` and `target_cohort_name`, and its
+#'   attrition records the rows retained within each window. If
+#'   `cohortId` is empty, an empty cohort table is returned with a
+#'   warning; if `window` is empty or the input cohort has no records,
+#'   the subset specified by `cohortId` is returned.
 #'
 #' @examples
 #' \donttest{
@@ -47,7 +65,7 @@ timeWindowCohorts <- function (cohort,
   omopgenerics::assertLogical(keepOriginalCohorts, length = 1)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning empty cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
     cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
     return(cdm[[name]])
   }
@@ -65,8 +83,6 @@ timeWindowCohorts <- function (cohort,
 
   # prefix
   prefix <- omopgenerics::tmpPrefix()
-  # indexes
-  useIndexes <- getOption("CohortConstructor.use_indexes")
 
   # New cohort settings
   newSetName <- omopgenerics::uniqueTableName(prefix = prefix)
@@ -100,12 +116,10 @@ timeWindowCohorts <- function (cohort,
   cdm <- omopgenerics::insertTable(
     cdm = cdm, name = newSetName, table = newSet
   )
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[newSetName]],
       cols = c("cohort_name")
     )
-  }
 
   # New cohort attrition
   newAttrition <- attrition(cohort) |>
@@ -135,12 +149,12 @@ timeWindowCohorts <- function (cohort,
     dplyr::rename("target_cohort_id" = "cohort_definition_id") |>
     dplyr::select(!dplyr::any_of(colsDrop)) |>
     dplyr::compute(name = newCohortName, temporary = FALSE)
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+
+  addIndex(
       cohort = newCohort,
       cols = c("cohort_name")
     )
-  }
+
   newCohort <- newCohort |>
     dplyr::inner_join(cdm[[newSetName]], by = "target_cohort_id") |>
     dplyr::compute(name = newCohortName, temporary = FALSE) |>
@@ -196,12 +210,10 @@ timeWindowCohorts <- function (cohort,
       omopgenerics::newCohortTable()
   }
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(prefix))
 

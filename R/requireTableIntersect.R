@@ -12,7 +12,10 @@
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object written to the CDM under `name`, with
+#'   cohort attrition updated for the cohorts specified in `cohortId`
+#'   (other cohorts remain unchanged). If `cohortId` has length 0, a
+#'   warning is issued and the entry cohort is returned unchanged.
 #'
 #' @export
 #'
@@ -50,7 +53,7 @@ requireTableIntersect <- function(cohort,
   omopgenerics::assertLogical(atFirst, length = 1)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning entry cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_requireTableIntersect_entry_")
@@ -89,6 +92,32 @@ requireTableIntersect <- function(cohort,
       nameStyle = intersectCol,
       name = tmpNewCohort
     )
+
+  missCount <- newCohort |>
+    dplyr::filter(!!!glue::glue("is.na(.data${intersectCol})") |> rlang::parse_exprs()) |>
+    dplyr::tally() |>
+    dplyr::pull("n")
+  if(missCount > 0){
+    if(window_end < 0) {
+      cli::cli_inform("A total of {missCount} records do not have at least {abs(window_end)} days of prior observation and so will be dropped.")
+      cli::cli_inform("Adding requirement of {abs(window_end)} days of prior observation")
+      newCohort <- newCohort |>
+        requirePriorObservation(minPriorObservation = abs(window_end),
+                                cohortId = cohortId,
+                                indexDate = indexDate,
+                                atFirst = atFirst,
+                                name = tableName(newCohort))
+    } else if (window_start > 0){
+      cli::cli_inform("A total of {missCount} records do not have at least {window_start} days of future observation and so will be dropped.")
+      cli::cli_inform("Adding requirement of {window_start} days of future observation")
+      newCohort <- newCohort |>
+        requireFutureObservation(minFutureObservation = window_start,
+                                 cohortId = cohortId,
+                                 indexDate = indexDate,
+                                 atFirst = atFirst,
+                                 name = tableName(newCohort))
+    }
+  }
 
   newCohort <- applyRequirement(
     newCohort, atFirst, tmpNewCohort, intersectCol, lower_limit, upper_limit, cdm
@@ -135,13 +164,10 @@ requireTableIntersect <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }
@@ -153,19 +179,14 @@ applyRequirement <- function(newCohort, atFirst, tmpNewCohort, intersectCol, low
       dplyr::group_by(.data$cohort_definition_id, .data$subject_id) |>
       dplyr::filter(.data$cohort_start_date == base::min(.data$cohort_start_date)) |>
       dplyr::ungroup() |>
-      dplyr::compute(name = tmpNewCohortFirst, temporary = FALSE,
-                     logPrefix = "CohortConstructor_applyRequirement_subset_arrange_") |>
-      dplyr::filter(
-        .data$rec_id_1234 == 1 & .data[[intersectCol]] >= .env$lower_limit & .data[[intersectCol]] <= .env$upper_limit
-      ) |>
+      dplyr::compute(name = tmpNewCohortFirst, temporary = FALSE, logPrefix = "CohortConstructor_applyRequirement_subset_arrange_") |>
+      dplyr::filter(.data[[intersectCol]] >= .env$lower_limit & .data[[intersectCol]] <= .env$upper_limit) |>
       dplyr::select(dplyr::all_of(c("cohort_definition_id", "subject_id"))) |>
-      dplyr::compute(name = tmpNewCohortFirst, temporary = FALSE,
-                     logPrefix = "CohortConstructor_applyRequirement_subset_first_")
+      dplyr::compute(name = tmpNewCohortFirst, temporary = FALSE, logPrefix = "CohortConstructor_applyRequirement_subset_first_")
     newCohort <- newCohort |>
       dplyr::inner_join(newCohortFirst, by = c("cohort_definition_id", "subject_id")) |>
       dplyr::select(!dplyr::all_of(intersectCol)) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_applyRequirement_requirement_first_")
+      dplyr::compute(name = tmpNewCohort, temporary = FALSE, logPrefix = "CohortConstructor_applyRequirement_requirement_first_")
     omopgenerics::dropSourceTable(cdm = cdm, name = tmpNewCohortFirst)
   } else {
     newCohort <- newCohort |>

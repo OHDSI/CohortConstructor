@@ -4,8 +4,10 @@
 \alias{keepOriginalCohortsDoc}
 \title{Helper for consistent documentation of \code{keepOriginalCohorts}.}
 \arguments{
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 }
 \description{
 Helper for consistent documentation of \code{keepOriginalCohorts}.

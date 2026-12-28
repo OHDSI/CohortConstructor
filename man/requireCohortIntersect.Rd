@@ -2,7 +2,7 @@
 % Please edit documentation in R/requireCohortIntersect.R
 \name{requireCohortIntersect}
 \alias{requireCohortIntersect}
-\title{Require cohort subjects are present (or absence) in another cohort}
+\title{Require cohort subjects are present (or absent) in another cohort}
 \usage{
 requireCohortIntersect(
   cohort,
@@ -23,11 +23,13 @@ requireCohortIntersect(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{targetCohortTable}{Name of the cohort that we want to check for
+\item{targetCohortTable}{Name of the cohort table that we want to check for
 intersect.}
 
-\item{window}{A list of vectors specifying minimum and maximum days from
-\code{indexDate} to consider events over.}
+\item{window}{A numeric vector of length two (or a list containing a single
+length-two numeric vector) specifying the minimum and maximum
+days from \code{indexDate} over which to consider events. Only one
+time window is supported.}
 
 \item{intersections}{A range indicating number of intersections for
 criteria to be fulfilled. If a single number is passed, the number of
@@ -38,41 +40,51 @@ intersections must match this.}
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{targetCohortId}{Vector of cohort definition ids to include.}
+\item{targetCohortId}{Vector of cohort definition IDs to include. If
+\code{NULL}, all cohorts in \code{targetCohortTable} are
+included.}
 
 \item{cohortCombinationCriteria}{Can be 'all', 'any', or a numeric vector
-(length 1 or 2) that specifies how many of the target cohorts must meet the
-intersection requirement.
-Examples:
-\itemize{
-\item 'all': must meet criteria for each of the target cohorts.
-\item 'any': must meet criteria for only one of the target cohorts.
-\item Single value: e.g., \code{4}, exactly 4 cohorts must meet the criteria. If
-there were 4 target cohorts, this would be the same as 'all'.
-\item Range: e.g., \code{c(2, Inf)}, must meet criteria at last 2 of the
-target cohorts. Note, \code{c(1, Inf)} is equivalent to 'any'.
-}}
+(length 1 or 2) that specifies how many of
+the target cohorts must meet the
+intersection requirement. Examples: 'all':
+must meet criteria for each of the target
+cohorts. 'any': must meet criteria for at
+least one of the target cohorts. Single
+value: e.g., \code{4}, exactly 4 cohorts must
+meet the criteria. If there were 4 target
+cohorts, this would be the same as 'all'.
+Range: e.g., \code{c(2, Inf)}, must meet
+criteria for at least 2 of the target
+cohorts. Note, \code{c(1, Inf)} is equivalent
+to 'any'.}
 
 \item{indexDate}{Name of the column in the cohort that contains the date to
 compute the intersection.}
 
-\item{targetStartDate}{Start date of reference in cohort table.}
+\item{targetStartDate}{Start date of reference in the target table.}
 
-\item{targetEndDate}{End date of reference in cohort table. If NULL,
-incidence of target event in the window will be considered as intersection,
-otherwise prevalence of that event will be used as intersection (overlap
+\item{targetEndDate}{End date of reference in the target table. If \code{NULL},
+incidence of target event in the window will be
+considered as intersection, otherwise prevalence of
+that event will be used as intersection (overlap
 between cohort and event).}
 
 \item{censorDate}{Whether to censor overlap events at a specific date or a
 column date of the cohort.}
 
-\item{atFirst}{If FALSE the requirement will be applied to all records, if
-TRUE, it will only be required for the first entry of each subject.}
+\item{atFirst}{A logical value of length 1. If \code{FALSE} (the default), the
+requirement is applied to all records; if \code{TRUE}, it is only
+required for the first entry of each subject.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-Cohort table with only those entries satisfying the criteria
+A \code{cohort_table} object with only those entries satisfying the
+criteria for the specified \code{cohortId} (cohorts not in \code{cohortId}
+are kept unchanged), with attrition recorded. If \code{cohortId} is
+invalid (length 0), the entry \code{cohort} is returned unchanged with a
+warning.
 }
 \description{
 \code{requireCohortIntersect()} filters a cohort table based on a requirement

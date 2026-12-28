@@ -20,11 +20,12 @@ exitAtObservationEnd(
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{persistAcrossObservationPeriods}{If FALSE, limits the cohort to one entry per
-person, ending at the current observation period. If TRUE, subsequent
-observation periods will create new cohort entries (starting from the start
-of that observation period and ending at the end of that observation
-period).}
+\item{persistAcrossObservationPeriods}{A logical value of length 1 (default
+\code{FALSE}). If \code{FALSE}, each entry  ends at the end of its current
+observation period, and overlapping entries within the same observation
+period are merged. If \code{TRUE}, subsequent observation periods also
+create new cohort entries starting at \code{observation_period_start_date}
+and ending at \code{observation_period_end_date}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -36,11 +37,20 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-The cohort table.
+A \code{cohort_table} object stored under \code{name} in the \code{cdm} reference
+with updated \code{cohort_end_date} values, extra columns dropped,
+overlapping entries merged, and updated cohort attrition. If
+\code{cohortId} is empty or invalid, the entry cohort is returned
+unchanged with a warning.
 }
 \description{
-\code{exitAtObservationEnd()} resets cohort end date based on a set of specified
-column dates. The last date that occurs is chosen.
+\code{exitAtObservationEnd()} resets the cohort end date to the
+\code{observation_period_end_date}. When \code{persistAcrossObservationPeriods} is
+\code{FALSE}, exit is limited to the current observation period. When
+\code{persistAcrossObservationPeriods} is \code{TRUE}, entries also extend across
+subsequent observation periods, using each period's
+\code{observation_period_start_date} as the \code{cohort_start_date} for future
+periods. Overlapping entries are merged.
 
 This functions changes cohort end date to the end date of the observation
 period corresponding to the cohort entry. In the case were this generates

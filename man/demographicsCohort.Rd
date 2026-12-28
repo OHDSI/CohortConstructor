@@ -25,7 +25,8 @@ demographicsCohort(
 days in the database.}
 }
 \value{
-A cohort table
+A cohort table (a \code{cohort_table} object) stored in \code{cdm} under
+\code{name}.
 }
 \description{
 \code{demographicsCohort()} creates a cohort table based on patient

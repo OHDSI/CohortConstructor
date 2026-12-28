@@ -4,7 +4,12 @@
 \alias{requireIsLastEntry}
 \title{Restrict cohort to last entry per person}
 \usage{
-requireIsLastEntry(cohort, cohortId = NULL, name = tableName(cohort))
+requireIsLastEntry(
+  cohort,
+  cohortId = NULL,
+  reason = "Restricted to last entry",
+  name = tableName(cohort)
+)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
@@ -14,14 +19,18 @@ requireIsLastEntry(cohort, cohortId = NULL, name = tableName(cohort))
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
+\item{reason}{A single character string to populate the reason in the
+attrition.}
+
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
 A cohort table in a cdm reference.
 }
 \description{
-\code{requireIsLastEntry()} filters cohort records, keeping only the last
-cohort entry per person.
+\code{requireIsLastEntry()} filters cohort records, keeping only the last cohort
+entry per person and cohort. If \code{cohortId} is specified, only those cohorts
+are modified and other cohorts are left unchanged.
 }
 \examples{
 \donttest{

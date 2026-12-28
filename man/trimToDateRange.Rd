@@ -10,26 +10,29 @@ trimToDateRange(
   cohortId = NULL,
   startDate = "cohort_start_date",
   endDate = "cohort_end_date",
-  name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = FALSE,
+  reason = c("{startDate} trimmed >= {dateRange[1]}",
+    "{endDate} trimmed <= {dateRange[2]}"),
+  name = tableName(cohort)
 )
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{dateRange}{A window of time during which the start and end date must
-have been observed.}
+\item{dateRange}{A \code{Date} vector of length 2 giving the lower and upper
+bounds to which \code{startDate} and \code{endDate} are trimmed. Use
+\code{NA} for either bound to leave that side unbounded.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{startDate}{Variable with earliest date.}
+\item{startDate}{Character string naming the date column in \code{cohort} with
+the earliest date.}
 
-\item{endDate}{Variable with latest date.}
-
-\item{name}{Name of the new cohort table created in the cdm object.}
+\item{endDate}{Character string naming the date column in \code{cohort} with the
+latest date.}
 
 \item{.softValidation}{Whether to perform a soft validation of consistency.
 If set to FALSE four additional checks will be performed: 1) a check that
@@ -37,15 +40,25 @@ cohort end date is not before cohort start date,  2) a check that there
 are no missing values in required columns, 3) a check that cohort duration is
 all within observation period, and 4) that there are no overlapping
 cohort entries}
+
+\item{reason}{Character vector with one reason per supplied date bound, in
+lower-then-upper order, or a glue expression producing one reason per bound.
+Glue expressions can contain \code{{startDate}}, \code{{endDate}}, and \code{{dateRange}}.}
+
+\item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-The cohort table with record timings updated to only be within the
-date range. Any records with all time outside of the range will have
-been dropped.
+A \code{cohort_table} object with record timings updated to only be
+within the date range. Any records with all time outside of the
+range are dropped, and cohort attrition is recorded for each
+supplied bound. If no valid \code{cohortId} is supplied, the entry
+cohort is returned with a warning.
 }
 \description{
 \code{trimToDateRange()} resets the cohort start and end date based on the
-specified date range.
+specified date range. Records that fall entirely outside the range are
+dropped, and cohort attrition is recorded separately for each supplied
+bound. Cohorts not listed in \code{cohortId} remain unchanged.
 }
 \examples{
 \donttest{

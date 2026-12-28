@@ -11,17 +11,23 @@ copyCohorts(cohort, name, n = 1, cohortId = NULL)
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
-\item{n}{Number of times to duplicate the selected cohorts.}
+\item{n}{A single finite integer greater than or equal to \code{1} specifying
+the number of copies of each selected cohort in the new table.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 }
 \value{
 A new cohort table containing cohorts from the original cohort table.
 }
 \description{
-\code{copyCohorts()} copies an existing cohort table to a new location.
+\code{copyCohorts()} copies an existing cohort table to a new location. It can
+optionally restrict the operation to specific cohorts via \code{cohortId}, and
+when \code{n} is greater than 1 it replicates each cohort \code{n} times within the
+new table with suffixed cohort names and new \code{cohort_definition_id} values.
 }
 \examples{
 \donttest{

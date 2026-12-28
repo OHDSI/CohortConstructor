@@ -8,6 +8,7 @@ requireDuration(
   cohort,
   daysInCohort,
   cohortId = NULL,
+  reason = "Keep records with duration {daysInCohort[1]} to {daysInCohort[2]} days",
   name = tableName(cohort)
 )
 }
@@ -27,6 +28,8 @@ longer and shorter or equal to 90 days will be kept.}
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{daysInCohort}}. After gluing it must produce a length 1 character.}
+
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
@@ -35,7 +38,9 @@ the required duration dropped
 }
 \description{
 \code{requireDuration()} filters cohort records, keeping only those which last
-for the specified amount of days
+for the specified amount of days. Same-day entry and exit counts as one
+day, and duration is measured inclusively between \code{cohort_start_date} and
+\code{cohort_end_date}.
 }
 \examples{
 \donttest{

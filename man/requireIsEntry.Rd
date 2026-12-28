@@ -4,17 +4,29 @@
 \alias{requireIsEntry}
 \title{Restrict cohort to specific entry}
 \usage{
-requireIsEntry(cohort, entryRange, cohortId = NULL, name = tableName(cohort))
+requireIsEntry(
+  cohort,
+  entryRange,
+  cohortId = NULL,
+  reason = "Restricted to entries between {minEntry} and {maxEntry}",
+  name = tableName(cohort)
+)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{entryRange}{Range for entries to include.}
+\item{entryRange}{Integerish numeric vector of length 1 or 2 specifying the
+entry numbers to include (values must be >= 0). A single value keeps only
+that exact entry; two values define the inclusive minimum and maximum
+entries, with \code{Inf} supported as the upper bound.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
+
+\item{reason}{Character string or glue expression used in the attrition
+table. Glue expressions can contain \code{{minEntry}} and \code{{maxEntry}}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
@@ -22,8 +34,9 @@ rest will remain unchanged.}
 A cohort table in a cdm reference.
 }
 \description{
-\code{requireIsEntry()} filters cohort records, keeping only a range a specified
-cohort entries per person.
+\code{requireIsEntry()} filters cohort records, keeping only a range of
+specified cohort entries per person and cohort, ordered by
+\code{cohort_start_date}.
 }
 \examples{
 \donttest{

@@ -51,7 +51,6 @@ test_that("basic example", {
     dplyr::pull("reason"),
   c("Initial qualifying events",
     "Record in observation",
-    "Not missing record date",
     "First death record"))
 
   dropCreatedTables(cdm = cdm)

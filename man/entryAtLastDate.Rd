@@ -9,6 +9,7 @@ entryAtLastDate(
   dateColumns,
   cohortId = NULL,
   returnReason = FALSE,
+  multipleReasons = FALSE,
   keepDateColumns = TRUE,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -28,6 +29,10 @@ rest will remain unchanged.}
 \item{returnReason}{If TRUE it will return a column indicating which of the
 \code{dateColumns} was used.}
 
+\item{multipleReasons}{If TRUE multiple reasons can be returned (reasons will
+appear in the order of \code{dateColumns} separated by \verb{; }), if FALSE only the
+first reason based on the order of \code{dateColumns} will be returned.}
+
 \item{keepDateColumns}{If TRUE the returned cohort will keep columns in
 \code{dateColumns}.}
 
@@ -44,7 +49,7 @@ cohort entries}
 The cohort table.
 }
 \description{
-\code{entryAtLastDate()} resets cohort end date based on a set of specified
+\code{entryAtLastDate()} resets cohort start date based on a set of specified
 column dates. The last date is chosen.
 }
 \examples{

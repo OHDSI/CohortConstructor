@@ -3,19 +3,28 @@
 #'
 #' @description
 #' `requireMinCohortCount()` filters an existing cohort table, keeping only
-#' records from cohorts with a minimum number of individuals
+#' records from cohorts with a minimum number of individuals. Only cohorts
+#' specified in `cohortId` are evaluated against `minCohortCount` using
+#' `cohortCount()`; cohorts with fewer `number_subjects` are dropped, and
+#' `updateSettings` controls whether attrition is recorded or dropped cohorts
+#' are removed from the cohort table attributes.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
-#' @param minCohortCount The minimum count of sbjects for a cohort to be
-#' included.
-#' @param updateSettings If TRUE, dropped cohorts will also be removed
-#' from all cohort table attributes (i.e., settings, attrition, counts, and
-#' codelist). If FALSE, these attributes will be retained but updated to reflect
-#' that the affected cohorts have been suppressed.
+#' @param minCohortCount The minimum count of subjects (a single integer) for a
+#' cohort to be included. Cohorts in `cohortId` with fewer `number_subjects` are
+#' dropped.
+#' @param updateSettings A logical value indicating how dropped cohorts are
+#' handled in the cohort table attributes (default `FALSE`). If `TRUE`, dropped
+#' cohorts are removed from settings, attrition, counts, and codelist. If
+#' `FALSE`, these attributes are retained and attrition is recorded with
+#' `reason` for the evaluated cohorts.
+#' @param reason `r reasonDoc("min_cohort_count")`
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object in the CDM reference (stored under `name`)
+#'   containing the retained cohort records, with attributes updated
+#'   according to `updateSettings`.
 #'
 #' @export
 #'
@@ -31,6 +40,7 @@ requireMinCohortCount <- function(cohort,
                                   minCohortCount,
                                   cohortId = NULL,
                                   updateSettings = FALSE,
+                                  reason = "Fewer than minimum cohort count of {minCohortCount}",
                                   name = tableName(cohort)){
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
@@ -38,9 +48,10 @@ requireMinCohortCount <- function(cohort,
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   minCohortCount <- validateN(minCohortCount)
+  reason <- validateReason(reason = reason, len = 1, minCohortCount = minCohortCount)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning entry cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_requireMinCohortCount_entry_")
@@ -63,7 +74,7 @@ requireMinCohortCount <- function(cohort,
       dplyr::compute(temporary = FALSE, name = name,
                      logPrefix = "CohortConstructor_requireMinCohortCount_fewer_") |>
       omopgenerics::recordCohortAttrition(
-        reason = "Fewer than minimum cohort count of {minCohortCount}",
+        reason = reason,
         cohortId = cohortId
       )
   } else {
@@ -79,13 +90,10 @@ requireMinCohortCount <- function(cohort,
   }
 
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = cdm[[name]],
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   cdm[[name]]
 }

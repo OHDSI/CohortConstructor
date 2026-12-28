@@ -1,14 +1,27 @@
 
 #' Set cohort start or cohort end
 #'
+#' @description
+#' `padCohortDate()` adjusts a date column in a cohort table by adding a
+#' specified number of `days` relative to an `indexDate`. By default, it
+#' updates `cohort_start_date` based on `cohort_start_date`, though other
+#' columns such as `cohort_end_date` can be targeted via `cohortDate`. You can
+#' restrict the operation to specific cohorts using `cohortId`, control
+#' whether overlapping records are merged with `collapse`, and require full
+#' observation across the padded period with `requireFullContribution`. The
+#' result is written to the table specified by `name`, with optional relaxed
+#' validation controlled by `.softValidation`.
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
 #' @inheritParams nameDoc
 #' @inheritParams collapseDoc
 #' @inheritParams daysDoc
 #' @inheritParams requireFullContributionDoc
-#' @param cohortDate 'cohort_start_date' or 'cohort_end_date'.
-#' @param indexDate Variable in cohort that contains the index date to add.
+#' @param cohortDate A character string specifying the column to update:
+#'   `"cohort_start_date"` (default) or `"cohort_end_date"`.
+#' @param indexDate A character string specifying the column in `cohort` that
+#'   contains the index date to add `days` to. Defaults to
+#'   `"cohort_start_date"`.
 #' @inheritParams softValidationDoc
 #'
 #' @return Cohort table
@@ -68,7 +81,7 @@ padCohortDate <- function(cohort,
 #' @inheritParams requireFullContributionDoc
 #' @inheritParams softValidationDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object with updated `cohort_end_date` values.
 #' @export
 #'
 #' @examples
@@ -118,7 +131,7 @@ padCohortEnd <- function(cohort,
 #' @inheritParams requireFullContributionDoc
 #' @inheritParams softValidationDoc
 #'
-#' @return Cohort table
+#' @return A `cohort_table` object with updated `cohort_start_date` values.
 #' @export
 #'
 #' @examples
@@ -176,7 +189,7 @@ padCohortStart <- function(cohort,
   omopgenerics::assertLogical(.softValidation)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning entry cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
     # return entry cohort as cohortId is used to modify not subset
     cohort <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                        logPrefix = "CohortConstructor_.padCohortDate_empty_")
@@ -224,13 +237,10 @@ padCohortStart <- function(cohort,
     dplyr::compute(name = tmpNewCohort, temporary = FALSE,
                    logPrefix = "CohortConstructor_.padCohortDate_intermediate_")
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   # solve observation
   newCohort <- newCohort |>
@@ -261,13 +271,10 @@ padCohortStart <- function(cohort,
   # drop temp table
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }

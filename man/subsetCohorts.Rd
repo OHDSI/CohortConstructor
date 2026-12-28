@@ -2,7 +2,7 @@
 % Please edit documentation in R/subsetCohorts.R
 \name{subsetCohorts}
 \alias{subsetCohorts}
-\title{Generate a cohort table keeping a subset of cohorts.}
+\title{Generate a cohort table keeping a subset of cohorts}
 \usage{
 subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
 }
@@ -10,20 +10,28 @@ subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
-\item{negate}{If TRUE, the cohorts specified in cohortId will be excluded
-and the remaining cohorts kept.}
+\item{negate}{\code{TRUE} or \code{FALSE}. If \code{TRUE}, the  cohorts specified in
+\code{cohortId} are excluded and the remaining cohorts are kept. If \code{FALSE}, the
+cohorts specified in \code{cohortId} are retained and the remaining cohorts
+are dropped.}
 }
 \value{
-Cohort table with only cohorts in cohortId.
+A cohort table containing only the cohorts specified in \code{cohortId},
+or all other cohorts when \code{negate} is \code{TRUE}. If no valid
+\code{cohortId} is supplied, a warning is issued and an empty cohort
+table is returned.
 }
 \description{
-\code{subsetCohorts()} filters an existing cohort table, keeping only the records
-from cohorts that are specified.
+\code{subsetCohorts()} filters an existing cohort table, keeping only the
+records from cohorts that are specified. If \code{negate} is \code{TRUE}, it instead
+excludes the specified cohorts and keeps all remaining ones.
 }
 \examples{
 \donttest{

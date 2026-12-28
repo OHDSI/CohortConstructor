@@ -11,19 +11,30 @@ deathCohort(cdm, name, subsetCohort = NULL, subsetCohortId = NULL)
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
-\item{subsetCohort}{A character refering to a cohort table containing
-individuals for whom cohorts will be generated. Only individuals in this
-table will appear in the generated cohort.}
+\item{subsetCohort}{A length-1 character string referring to a cohort table
+containing individuals for whom cohorts will be
+generated. Only individuals in this table will appear
+in the generated cohort. If \code{NULL} (the default), no
+subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
 }
 \value{
-A cohort table with a death cohort in cdm
+A \code{cohort_table} object stored in \code{cdm} under \code{name} containing the
+death cohort.
 }
 \description{
-Create cohort based on the death table
+\code{deathCohort()} creates a cohort table named \code{name} in \code{cdm} from the
+\code{death} table, using \code{person_id} as \code{subject_id} and \code{death_date} for both
+\code{cohort_start_date} and \code{cohort_end_date}. The resulting cohort has
+\code{cohort_definition_id = 1} and \code{cohort_name = "death_cohort"}, and is
+restricted by standard cohort requirements via \code{fulfillCohortReqs()}
+(without using records before observation). If \code{subsetCohort} is supplied,
+records are inner-joined to subjects in that cohort table (and optionally
+filtered to \code{subsetCohortId}). Finally, only the earliest death record per
+\code{subject_id} is retained and attrition steps are recorded.
 }
 \examples{
 \donttest{

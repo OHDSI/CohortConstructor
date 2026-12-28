@@ -4,8 +4,9 @@
 \alias{collapseDoc}
 \title{Helper for consistent documentation of \code{collapse}.}
 \arguments{
-\item{collapse}{Whether to collapse the overlapping records (TRUE) or drop
-the records that have an ongoing prior record.}
+\item{collapse}{Whether to collapse the overlapping records (\code{TRUE},
+default) or drop the records that have an ongoing prior
+record (\code{FALSE}).}
 }
 \description{
 Helper for consistent documentation of \code{collapse}.

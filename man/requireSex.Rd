@@ -9,6 +9,7 @@ requireSex(
   sex,
   cohortId = NULL,
   atFirst = FALSE,
+  reason = "Sex requirement: {sex}{atFirst}",
   name = tableName(cohort)
 )
 }
@@ -22,8 +23,11 @@ requireSex(
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
 
-\item{atFirst}{If FALSE the requirement will be applied to all records, if
-TRUE, it will only be required for the first entry of each subject.}
+\item{atFirst}{A logical value of length 1. If \code{FALSE} (the default), the
+requirement is applied to all records; if \code{TRUE}, it is only
+required for the first entry of each subject.}
+
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{sex}}, \code{{atFirst}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }

@@ -22,34 +22,15 @@ test_that("matchCohorts runs without errors", {
                                name = "new_cohort",
                                ratio = Inf))
 
-  expect_no_error(matchCohorts(cohort = cdm$cohort2,
-                               name = "new_cohort",
-                               matchSex = FALSE,
-                               matchYearOfBirth = TRUE))
-
-  expect_no_error(matchCohorts(cohort = cdm$cohort2,
-                               name = "new_cohort",
-                               matchSex = TRUE,
-                               matchYearOfBirth = FALSE))
-
-  expect_no_error(b <- matchCohorts(cohort = cdm$cohort2,
-                                    name = "new_cohort",
-                                    matchSex = FALSE,
-                                    matchYearOfBirth = FALSE))
-
   expect_no_error(a <- matchCohorts(cohort = cdm$cohort2,
                                     name = "new_cohort",
-                                    cohortId = c(1,2),
-                                    matchSex = TRUE,
-                                    matchYearOfBirth = TRUE,
+                                    cohortId = c(1, 2),
                                     ratio = 2))
   expect_true(nrow(settings(a)) == 4)
 
   expect_no_error(c <- matchCohorts(cohort = cdm$cohort2,
                                     name = "new_cohort",
-                                    cohortId =  dplyr::ends_with("_1"),
-                                    matchSex = TRUE,
-                                    matchYearOfBirth = TRUE,
+                                    cohortId = dplyr::ends_with("_1"),
                                     ratio = 2))
   expect_true(nrow(settings(c)) == 2)
 
@@ -78,14 +59,12 @@ test_that("matchCohorts, no duplicated people within a cohort", {
 
   # one record per person
   expect_warning(cdm$cohort1 <- cdm$cohort1 |>
-    CohortConstructor::requireIsFirstEntry())
+                   CohortConstructor::requireIsFirstEntry())
   expect_warning(cdm$cohort2 <- cdm$cohort2 |>
-    CohortConstructor::requireIsFirstEntry())
+                   CohortConstructor::requireIsFirstEntry())
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort1,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 1)
 
   p1 <- cdm$new_cohort |>
@@ -93,7 +72,6 @@ test_that("matchCohorts, no duplicated people within a cohort", {
     dplyr::select(subject_id) |>
     dplyr::pull()
   expect_true(anyDuplicated(p1) == 0L)
-
 
   cdm$cohort2 <- cdm$cohort2 |>
     dplyr::group_by(subject_id) |>
@@ -103,8 +81,6 @@ test_that("matchCohorts, no duplicated people within a cohort", {
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort2,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 5)
   p1 <- cdm$new_cohort |>
     dplyr::filter(cohort_definition_id == 2) |>
@@ -129,27 +105,25 @@ test_that("check that we obtain expected result when ratio is 1", {
   # Number of counts for the initial cohorts are the same as in the matched cohorts
   matched_cohorts <- matchCohorts(cohort = cdm$cohort2,
                                   name = "new_cohort",
-                                  matchSex = TRUE,
-                                  matchYearOfBirth = TRUE,
                                   ratio = 1)
 
   expect_true(nrow(omopgenerics::cohortCount(matched_cohorts) |>
                      dplyr::left_join(omopgenerics::settings(matched_cohorts),
                                       by = "cohort_definition_id") |>
-                     dplyr::filter(stringr::str_detect(cohort_name, "cohort_1"))  |>
+                     dplyr::filter(stringr::str_detect(cohort_name, "cohort_1")) |>
                      dplyr::select("number_records") |>
                      dplyr::distinct()) == 1)
 
   expect_true(nrow(omopgenerics::cohortCount(matched_cohorts) |>
                      dplyr::left_join(omopgenerics::settings(matched_cohorts),
                                       by = "cohort_definition_id") |>
-                     dplyr::filter(stringr::str_detect(cohort_name, "cohort_2"))  |>
+                     dplyr::filter(stringr::str_detect(cohort_name, "cohort_2")) |>
                      dplyr::select("number_records") |>
                      dplyr::distinct()) == 1)
 
   # Everybody has a match
   n <- matched_cohorts |>
-    dplyr::summarise(n = max(.data$cohort_definition_id, na.rm = TRUE)/2) |>
+    dplyr::summarise(n = max(.data$cohort_definition_id, na.rm = TRUE) / 2) |>
     dplyr::pull()
 
   cohorts <- matched_cohorts |>
@@ -159,20 +133,6 @@ test_that("check that we obtain expected result when ratio is 1", {
         dplyr::select("person_id", "gender_concept_id", "year_of_birth"),
       by = "person_id"
     )
-
-  # THIS WAS NA BECAUSE IT WAS DATA IN THE DB, BUT WHEN LOCAL IS NOT NA
-  # IS THERE A COLLECT MISSING SOMEWHERE?
-  # expect_true(is.na(nrow(cohorts |>
-  #                          dplyr::filter(.data$cohort_definition_id %in% c(1,2,3)) |>
-  #                          dplyr::left_join(
-  #                            cohorts |>
-  #                              dplyr::filter(.data$cohort_definition_id %in% c(4,5,6)) |>
-  #                              dplyr::mutate("cohort_definition_id" = .data$cohort_definition_id-n),
-  #                            by = c("cohort_definition_id", "gender_concept_id", "year_of_birth")
-  #                          ) |>
-  #                          dplyr::filter(
-  #                            is.na(person_id.y)
-  #                          ))))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -185,39 +145,41 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
   cdm <- omopgenerics::cdmFromTables(
     tables = list(
       person = dplyr::tibble(
-        person_id = 1:10L,
+        person_id = 1:12L,
         gender_concept_id = 8532L,
         year_of_birth = 1980L,
         race_concept_id = 0L,
         ethnicity_concept_id = 0L
       ),
       observation_period = dplyr::tibble(
-        "observation_period_id" = 1:10L,
-        "person_id" = 1:10L,
-        "observation_period_start_date" = as.Date(rep("1984-01-01",10)),
-        "observation_period_end_date"   = as.Date(rep("2021-01-01",10)),
+        "observation_period_id" = 1:12L,
+        "person_id" = 1:12L,
+        "observation_period_start_date" = as.Date(rep("1984-01-01", 12)),
+        "observation_period_end_date"   = as.Date(rep("2021-01-01", 12)),
         "period_type_concept_id"        = 44814724L
       ),
       condition_occurrence = dplyr::tibble(
-        condition_occurrence_id = 1:10L,
-        person_id = 1:10L,
-        "condition_concept_id" = as.integer(c(317009,317009,4266367,4266367,rep(1,6))),
-        "condition_start_date" = as.Date(c("2017-10-30","2003-01-04","2014-12-15",
-                                           "2010-09-09","2004-08-26","1985-03-31",
-                                           "1985-03-13","1985-07-11","1983-11-07","2020-01-13")),
-        "condition_end_date"   = as.Date(c("2017-11-01","2003-01-05","2014-12-16",
-                                           "2010-09-10","2004-08-27","1985-04-01",
-                                           "1985-03-14","1985-07-12","1983-11-08","2020-01-14")),
+        condition_occurrence_id = 1:12L,
+        person_id = 1:12L,
+        "condition_concept_id" = as.integer(c(317009, 317009, 4266367, 4266367, rep(1, 8))),
+        "condition_start_date" = as.Date(c("2017-10-30", "2003-01-04", "2014-12-15",
+                                           "2010-09-09", "2004-08-26", "1985-03-31",
+                                           "1985-03-13", "1985-07-11", "1983-11-07",
+                                           "2020-01-13", "2005-05-05", "2006-06-06")),
+        "condition_end_date"   = as.Date(c("2017-11-01", "2003-01-05", "2014-12-16",
+                                           "2010-09-10", "2004-08-27", "1985-04-01",
+                                           "1985-03-14", "1985-07-12", "1983-11-08",
+                                           "2020-01-14", "2005-05-06", "2006-06-07")),
         "condition_type_concept_id" = 32020L
       )
     ),
     cdmName = "mock",
     cohortTables = list(
       cohort = dplyr::tibble(
-        cohort_definition_id = as.integer(c(1,1,2,2)),
-        subject_id = as.integer(c(1,2,3,4)),
-        cohort_start_date = as.Date(c("2017-10-30","2003-01-04","2014-12-15","2010-09-09")),
-        cohort_end_date = rep(as.Date("2021-01-01"),4)
+        cohort_definition_id = as.integer(c(1, 1, 2, 2)),
+        subject_id = as.integer(c(1, 2, 3, 4)),
+        cohort_start_date = as.Date(c("2017-10-30", "2003-01-04", "2014-12-15", "2010-09-09")),
+        cohort_end_date = rep(as.Date("2021-01-01"), 4)
       )
     )
   ) |>
@@ -225,8 +187,6 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
 
   cdm$new_cohort <- matchCohorts(cohort = cdm$cohort,
                                  name = "new_cohort",
-                                 matchSex = TRUE,
-                                 matchYearOfBirth = TRUE,
                                  ratio = 4)
 
   expect_true(
@@ -266,17 +226,202 @@ test_that("test exactMatchingCohort with a ratio bigger than 1", {
       sum() == 8
   )
 
-  outc <- cdm[["new_cohort"]] |>
-    dplyr::filter(subject_id == 5) |>
-    dplyr::pull("cohort_start_date") %in% as.Date(c("2017-10-30","2003-01-04","2014-12-15","2010-09-09"))
-  expect_true(unique(outc) == TRUE)
+  matchedDates <- cdm[["new_cohort"]] |>
+    dplyr::collect() |>
+    dplyr::inner_join(omopgenerics::settings(cdm[["new_cohort"]]), by = "cohort_definition_id") |>
+    dplyr::filter(.data$match_status == "matched") |>
+    dplyr::pull("cohort_start_date")
+  expect_true(all(matchedDates %in% as.Date(c("2017-10-30", "2003-01-04", "2014-12-15", "2010-09-09"))))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
   dropCreatedTables(cdm = cdm)
 })
 
-test_that("keepOriginalCohorts works" , {
+test_that("matching keeps cohorts with the same demographics separate", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:6L,
+        gender_concept_id = 8532L,
+        year_of_birth = 1980L,
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:6L,
+        person_id = 1:6L,
+        observation_period_start_date = as.Date("1990-01-01"),
+        observation_period_end_date = as.Date("2021-01-01"),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = c(10L, 20L, 20L, 20L),
+        subject_id = 1:4L,
+        cohort_start_date = as.Date(c("2000-01-01", rep("2010-01-01", 3))),
+        cohort_end_date = as.Date("2021-01-01")
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  matched <- matchCohorts(
+    cdm$cohort,
+    name = "new_cohort",
+    ratio = Inf
+  )
+  controls <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
+    dplyr::filter(.data$match_status == "matched")
+
+  first <- controls |> dplyr::filter(.data$index_cohort_name == "cohort_10")
+  second <- controls |> dplyr::filter(.data$index_cohort_name == "cohort_20")
+  expect_setequal(first$subject_id, 2:6L)
+  expect_setequal(second$subject_id, c(1L, 5L, 6L))
+  expect_equal(first$cohort_start_date, rep(as.Date("2000-01-01"), 5))
+  expect_equal(second$cohort_start_date, rep(as.Date("2010-01-01"), 3))
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("matching preserves individual target records and observation periods", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:12L, gender_concept_id = 8532L,
+        year_of_birth = 1980L, race_concept_id = 0L, ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:13L,
+        person_id = c(1:12L, 3L),
+        observation_period_start_date = as.Date(c(rep("1990-01-01", 12), "2004-01-01")),
+        observation_period_end_date = as.Date(c(
+          "2025-01-01", "2025-01-01", "2003-01-01", rep("2025-01-01", 5),
+          "1999-01-01", rep("2025-01-01", 3), "2025-01-01"
+        )),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = 1L,
+        subject_id = c(1L, 1L, 2L),
+        cohort_start_date = as.Date(c("2001-01-01", "2010-01-01", "2005-01-01")),
+        cohort_end_date = cohort_start_date + 1L
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  matched <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = Inf)
+  expect_setequal(colnames(matched), c(omopgenerics::cohortColumns("cohort"), "cluster_id"))
+  records <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id")
+  targets <- records |> dplyr::filter(.data$match_status == "sampled")
+  controls <- records |> dplyr::filter(.data$match_status == "matched")
+  expect_equal(nrow(targets), 3L)
+  expect_equal(dplyr::n_distinct(targets$cluster_id), 3L)
+  expect_setequal(controls$subject_id, c(3:8L, 10:12L))
+  expect_equal(nrow(controls), 9L)
+  pairs <- controls |>
+    dplyr::inner_join(
+      targets |> dplyr::select("cluster_id", "target_date" = "cohort_start_date"),
+      by = "cluster_id"
+    )
+  expect_equal(pairs$cohort_start_date, pairs$target_date)
+  expect_setequal(controls$cluster_id, targets$cluster_id)
+  observed <- controls |>
+    dplyr::inner_join(
+      cdm$observation_period |> dplyr::collect(),
+      by = c("subject_id" = "person_id"), relationship = "many-to-many"
+    ) |>
+    dplyr::filter(
+      .data$cohort_start_date >= .data$observation_period_start_date,
+      .data$cohort_start_date <= .data$observation_period_end_date
+    )
+  expect_equal(nrow(observed), nrow(controls))
+  expect_equal(observed$cohort_end_date, observed$observation_period_end_date)
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("matchCohorts samples controls randomly and respects ratio per cluster", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:25L,
+        gender_concept_id = 8532L,
+        year_of_birth = 1980L,
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:25L,
+        person_id = 1:25L,
+        observation_period_start_date = as.Date("1990-01-01"),
+        observation_period_end_date = as.Date("2025-01-01"),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = 1L,
+        subject_id = c(1L, 2L),
+        cohort_start_date = as.Date(c("2005-01-01", "2010-01-01")),
+        cohort_end_date = as.Date(c("2006-01-01", "2011-01-01"))
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  # Ratio capping per cluster_id
+  matched <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = 2)
+  controls <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
+    dplyr::filter(.data$match_status == "matched")
+  perCluster <- controls |> dplyr::count(.data$cluster_id)
+  expect_equal(nrow(perCluster), 2L)
+  expect_true(all(perCluster$n == 2L))
+  expect_false(any(controls$subject_id %in% c(1L, 2L)))
+
+  # Repeated runs draw randomly rather than deterministically picking the same controls
+  sampledSets <- vapply(
+    1:5,
+    function(i) {
+      res <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = 1)
+      ids <- res |>
+        dplyr::collect() |>
+        dplyr::inner_join(settings(res), by = "cohort_definition_id") |>
+        dplyr::filter(.data$match_status == "matched") |>
+        dplyr::pull("subject_id") |>
+        sort()
+      paste(ids, collapse = ",")
+    },
+    character(1)
+  )
+  expect_gt(dplyr::n_distinct(sampledSets), 1L)
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("keepOriginalCohorts works", {
   skip_on_cran()
 
   cdm <- omock::mockPerson(nPerson = 10) |>
@@ -286,26 +431,20 @@ test_that("keepOriginalCohorts works" , {
 
   cohort <- cdm$cohort2 |> matchCohorts(cohortId = 1, keepOriginalCohorts = TRUE, name = "new_cohort")
   expect_identical(settings(cohort), dplyr::tibble(
-      cohort_definition_id = as.integer(1:3),
-      cohort_name = c("cohort_1", "cohort_1_sampled", "cohort_1_matched"),
-      target_table_name = c(NA, rep("cohort2", 2)),
-      target_cohort_id = c(NA, 1L, 1L),
-      target_cohort_name = c(NA, "cohort_1_sampled", "cohort_1_sampled"),
-      match_sex = c(NA, rep(TRUE, 2)),
-      match_year_of_birth = c(NA, rep(TRUE, 2)),
-      match_status = c(NA, "target", "control")
-    ))
+    cohort_definition_id = as.integer(1:3),
+    cohort_name = c("cohort_1", "cohort_1_sampled", "cohort_1_matched"),
+    index_cohort_name = c(NA, "cohort_1", "cohort_1"),
+    target_cohort_name = c(NA, rep("None (database population)", 2)),
+    match_status = c(NA, "sampled", "matched")
+  ))
   expect_warning(cohort <- cdm$cohort2 |> matchCohorts(keepOriginalCohorts = TRUE))
   expect_identical(settings(cohort), dplyr::tibble(
-      cohort_definition_id = as.integer(1:6),
-      cohort_name = c("cohort_1", "cohort_2", "cohort_1_sampled", "cohort_2_sampled", "cohort_1_matched", "cohort_2_matched"),
-      target_table_name = c(NA, NA, rep("cohort2", 4)),
-      target_cohort_id = c(NA, NA, 1L, 2L, 1L, 2L),
-      target_cohort_name = c(NA, NA, "cohort_1_sampled", "cohort_2_sampled", "cohort_1_sampled", "cohort_2_sampled"),
-      match_sex = c(NA, NA, rep(TRUE, 4)),
-      match_year_of_birth = c(NA, NA, rep(TRUE, 4)),
-      match_status = c(NA, NA, "target", "target", "control", "control")
-    ))
+    cohort_definition_id = as.integer(1:6),
+    cohort_name = c("cohort_1", "cohort_2", "cohort_1_sampled", "cohort_2_sampled", "cohort_1_matched", "cohort_2_matched"),
+    index_cohort_name = c(NA, NA, "cohort_1", "cohort_2", "cohort_1", "cohort_2"),
+    target_cohort_name = c(NA, NA, rep("None (database population)", 4)),
+    match_status = c(NA, NA, "sampled", "sampled", "matched", "matched")
+  ))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -341,5 +480,158 @@ test_that("test indexes - postgres", {
 
     dropCreatedTables(cdm = cdm)
   }
+})
 
+test_that("matchCohorts with targetCohortTable and targetCohortId", {
+  skip_on_cran()
+
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:10L,
+        gender_concept_id = c(rep(8532L, 8), 8507L, 8532L),
+        year_of_birth = c(rep(1980L, 9), 1990L),
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        observation_period_id = 1:10L,
+        person_id = 1:10L,
+        observation_period_start_date = as.Date("1990-01-01"),
+        observation_period_end_date = as.Date("2025-01-01"),
+        period_type_concept_id = 44814724L
+      )
+    ),
+    cohortTables = list(
+      cohort = dplyr::tibble(
+        cohort_definition_id = c(1L, 2L),
+        subject_id = c(1L, 2L),
+        cohort_start_date = as.Date(c("2005-01-01", "2015-01-01")),
+        cohort_end_date = as.Date(c("2006-01-01", "2016-01-01"))
+      ),
+      controls = dplyr::tibble(
+        cohort_definition_id = c(1L, 1L, 1L, 1L, 1L, 1L, 1L, 2L, 2L, 2L),
+        subject_id = c(1L, 3L, 4L, 4L, 5L, 9L, 10L, 6L, 7L, 2L),
+        cohort_start_date = as.Date(c(
+          "2000-01-01", "2000-01-01", "2000-01-01", "2004-01-01",
+          "2006-01-01", "2000-01-01", "2000-01-01",
+          "2000-01-01", "2012-01-01", "2010-01-01"
+        )),
+        cohort_end_date = as.Date(c(
+          "2010-01-01", "2010-01-01", "2002-01-01", "2008-01-01",
+          "2010-01-01", "2010-01-01", "2010-01-01",
+          "2020-01-01", "2018-01-01", "2020-01-01"
+        ))
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    copyCdm()
+
+  # Pairwise matching across all input and target cohorts
+  matched <- matchCohorts(
+    cohort = cdm$cohort,
+    targetCohortTable = "controls",
+    ratio = Inf,
+    name = "matched_ctrl"
+  )
+
+  expect_identical(
+    settings(matched),
+    dplyr::tibble(
+      cohort_definition_id = 1:8L,
+      cohort_name = c(
+        "cohort_1_cohort_1_sampled", "cohort_1_cohort_2_sampled",
+        "cohort_2_cohort_1_sampled", "cohort_2_cohort_2_sampled",
+        "cohort_1_cohort_1_matched", "cohort_1_cohort_2_matched",
+        "cohort_2_cohort_1_matched", "cohort_2_cohort_2_matched"
+      ),
+      index_cohort_name = rep(c("cohort_1", "cohort_1", "cohort_2", "cohort_2"), 2),
+      target_cohort_name = rep(c("cohort_1", "cohort_2"), 4),
+      match_status = c(rep("sampled", 4), rep("matched", 4))
+    )
+  )
+
+  records <- matched |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched), by = "cohort_definition_id")
+
+  # Cohort 1 vs Target 1: excludes case (1), inactive (5), wrong sex (9), wrong yob (10), non-members (6,7,8)
+  c11 <- records |> dplyr::filter(.data$cohort_name == "cohort_1_cohort_1_matched")
+  expect_setequal(c11$subject_id, c(3L, 4L))
+  expect_equal(c11$cohort_start_date, rep(as.Date("2005-01-01"), 2))
+  expect_equal(
+    c11 |> dplyr::arrange(.data$subject_id) |> dplyr::pull("cohort_end_date"),
+    as.Date(c("2010-01-01", "2008-01-01"))
+  )
+
+  # Cohort 1 vs Target 2: only subject 6 is active on 2005-01-01
+  c12 <- records |> dplyr::filter(.data$cohort_name == "cohort_1_cohort_2_matched")
+  expect_equal(c12$subject_id, 6L)
+  expect_equal(c12$cohort_start_date, as.Date("2005-01-01"))
+  expect_equal(c12$cohort_end_date, as.Date("2020-01-01"))
+
+  # Cohort 2 vs Target 1: no active controls on 2015-01-01 -> sampled and matched both empty
+  expect_equal(nrow(records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_1_sampled")), 0L)
+  expect_equal(nrow(records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_1_matched")), 0L)
+
+  # Cohort 2 vs Target 2: excludes case (2), keeps active controls 6 and 7
+  c22 <- records |> dplyr::filter(.data$cohort_name == "cohort_2_cohort_2_matched")
+  expect_setequal(c22$subject_id, c(6L, 7L))
+  expect_equal(c22$cohort_start_date, rep(as.Date("2015-01-01"), 2))
+  expect_equal(
+    c22 |> dplyr::arrange(.data$subject_id) |> dplyr::pull("cohort_end_date"),
+    as.Date(c("2020-01-01", "2018-01-01"))
+  )
+
+  # Subsetting with targetCohortId and ratio = 1
+  matched_sub <- matchCohorts(
+    cohort = cdm$cohort,
+    cohortId = 1L,
+    targetCohortTable = "controls",
+    targetCohortId = 1L,
+    ratio = 1,
+    name = "matched_sub"
+  )
+  expect_equal(nrow(settings(matched_sub)), 2L)
+  sub_controls <- matched_sub |>
+    dplyr::collect() |>
+    dplyr::inner_join(settings(matched_sub), by = "cohort_definition_id") |>
+    dplyr::filter(.data$match_status == "matched")
+  expect_equal(nrow(sub_controls), 1L)
+  expect_true(sub_controls$subject_id %in% c(3L, 4L))
+
+  # Attrition references target cohort name
+  att <- attrition(matched_sub)
+  expect_true("First record per person in cohort_1" %in% att$reason)
+  expect_true("Exclude individuals not in cohort_1" %in% att$reason)
+  expect_true("Exclude individuals that do not have any match in cohort_1" %in% att$reason)
+  expect_true("No possible pairs in cohort_1" %in% att$reason)
+
+  # Tidyselect support for targetCohortId
+  expect_no_error(
+    matched_tidy <- matchCohorts(
+      cohort = cdm$cohort,
+      cohortId = 2L,
+      targetCohortTable = "controls",
+      targetCohortId = dplyr::ends_with("_2"),
+      ratio = 1,
+      name = "matched_tidy"
+    )
+  )
+  expect_equal(settings(matched_tidy)$target_cohort_name, c("cohort_2", "cohort_2"))
+
+  # Validation errors and warnings
+  expect_error(
+    matchCohorts(cdm$cohort, targetCohortTable = "not_in_cdm", name = "matched_err")
+  )
+  expect_error(
+    matchCohorts(cdm$cohort, targetCohortTable = "controls", targetCohortId = 99L, name = "matched_err")
+  )
+  expect_warning(
+    matchCohorts(cdm$cohort, targetCohortId = 1L, name = "matched_warn")
+  )
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
 })

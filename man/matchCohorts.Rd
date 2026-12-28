@@ -2,13 +2,13 @@
 % Please edit documentation in R/matchCohorts.R
 \name{matchCohorts}
 \alias{matchCohorts}
-\title{Generate a new cohort matched cohort}
+\title{Generate a new age and sex matched cohort}
 \usage{
 matchCohorts(
   cohort,
   cohortId = NULL,
-  matchSex = TRUE,
-  matchYearOfBirth = TRUE,
+  targetCohortTable = NULL,
+  targetCohortId = NULL,
   ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
@@ -19,17 +19,25 @@ matchCohorts(
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{matchSex}{Whether to match in sex.}
+\item{targetCohortTable}{Name of a cohort table in the cdm to draw controls
+from. If \code{NULL}, controls are drawn from the database population.}
 
-\item{matchYearOfBirth}{Whether to match in year of birth.}
+\item{targetCohortId}{Cohort IDs or names in \code{targetCohortTable} to match
+against. If \code{NULL}, all cohorts in \code{targetCohortTable} are used.}
 
-\item{ratio}{Number of allowed matches per individual in the target cohort.}
+\item{ratio}{Single non-negative numeric value specifying the number of
+allowed matches per record in the input cohort. Set to \code{Inf} to use all
+available matches.}
 
-\item{keepOriginalCohorts}{If TRUE the original cohorts will be return
-together with the new ones. If FALSE only the new cohort will be returned.}
+\item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
+cohorts will be returned together with the new
+ones. If \code{FALSE}, only the new cohort(s) will be
+returned.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -41,20 +49,43 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A \code{cohort_table} object containing the sampled and matched cohorts
+(and the original cohorts if \code{keepOriginalCohorts = TRUE}). Its
+settings include \code{index_cohort_name}, \code{target_cohort_name} (\code{"None (database population)"} when \code{targetCohortTable} is \code{NULL}), and
+\code{match_status} (\code{"sampled"} or \code{"matched"}). Returns an empty
+cohort table with a warning if \code{cohortId} is empty or
+\code{targetCohortTable} has no valid cohorts.
 }
 \description{
-\code{matchCohorts()} generate a new cohort matched to individuals in an
-existing cohort. Individuals can be matched based on year of birth and sex.
+\code{matchCohorts()} generates a new cohort matched to individuals in an
+existing cohort. Individuals are matched based on year of birth and sex.
 Matching is done at the record level, so if individuals have multiple
-cohort entries they can be matched to different individuals for each of their
-records.
+cohort entries they can be matched to different individuals for each of
+their records. Two new cohorts are created for each match: the first
+contains those cohort entries which were matched (\verb{_sampled} is appended to
+the cohort name), and the other contains the matches found from the
+database population or \code{targetCohortTable} (\verb{_matched} is appended to the
+cohort name). When \code{targetCohortTable} is supplied, a pair of cohorts is
+created for each combination of input cohort and target cohort, named
+\verb{<index_cohort_name>_<target_cohort_name>_sampled} and
+\verb{<index_cohort_name>_<target_cohort_name>_matched}.
+}
+\details{
+For each input cohort, \code{matchCohorts()} removes cases from the eligible
+control pool (either the database population or each selected cohort in
+\code{targetCohortTable}), randomly pairs eligible controls with input cohort
+records sharing the same matching characteristics (sex and year of birth),
+keeps only controls who are in observation (or actively in
+\code{targetCohortTable}) on their paired record's start date, and caps the number
+of controls per record at \code{ratio}. Input cohort records with no eligible
+control are excluded.
 
-Two new cohorts will be created when matching. The first is those
-cohort entries which were matched ("_sampled" is added to the original
-cohort name for this cohort). The other is the matches found from the
-database population ("_matched" is added to the original cohort name
-for this cohort).
+To speed up matching when multiple cohorts are processed together, the same
+random ordering of the control pool is reused across all input cohorts in
+the call. This means the same individuals are more likely to be selected as
+controls across different cohorts. Each matched cohort is still a valid
+random sample on its own, but if you need completely independent control
+groups across cohorts, run \code{matchCohorts()} separately for each \code{cohortId}.
 }
 \examples{
 \donttest{
@@ -65,8 +96,6 @@ cdm$new_matched_cohort <- cdm$cohort2 |>
   matchCohorts(
     name = "new_matched_cohort",
     cohortId = 2,
-    matchSex = TRUE,
-    matchYearOfBirth = TRUE,
     ratio = 1)
 cdm$new_matched_cohort
 }

@@ -15,18 +15,37 @@ benchmarkCohortConstructor(
 \arguments{
 \item{cdm}{A cdm reference.}
 
-\item{runCIRCE}{Whether to run cohorts from JSON definitions generated with
-Atlas.}
+\item{runCIRCE}{A logical indicating whether to run cohorts from JSON
+definitions generated with Atlas. Defaults to \code{TRUE}.
+Automatically switched to \code{FALSE} with a warning when \code{cdm}
+has a \code{local_cdm} source.}
 
-\item{runCohortConstructorDefinition}{Whether to run the benchmark part where
-cohorts are created with CohortConstructor by definition (one by one,
-separately).}
+\item{runCohortConstructorDefinition}{A logical indicating whether to run
+the benchmark part where cohorts are
+created with CohortConstructor by
+definition (one by one, separately).
+Defaults to \code{TRUE}.}
 
-\item{runCohortConstructorDomain}{Whether to run the benchmark part where
-cohorts are created with CohortConstructor by domain (instantianting base
-cohort all together, as a set).}
+\item{runCohortConstructorDomain}{A logical indicating whether to run the
+benchmark part where cohorts are created
+with CohortConstructor by domain
+(instantiating base cohorts all together,
+as a set). Defaults to \code{TRUE}.}
 
-\item{dropCohorts}{Whether to drop cohorts created during benchmark.}
+\item{dropCohorts}{A logical indicating whether to drop the \code{benchmark}
+cohort table created during the benchmark. Intermediate
+tables are always dropped regardless of this setting.
+Defaults to \code{TRUE}.}
+}
+\value{
+A \verb{<summarised_result>} object combining benchmark execution
+times, cohort counts, and OMOP table counts, along with cohort
+overlap and timing comparisons when both \code{runCIRCE} and at least
+one CohortConstructor benchmark (\code{runCohortConstructorDefinition}
+or \code{runCohortConstructorDomain}) are \code{TRUE}. Intermediate tables
+created during the benchmark are always dropped from \code{cdm}, and
+the \code{benchmark} cohort table is dropped when \code{dropCohorts} is
+\code{TRUE}.
 }
 \description{
 Run benchmark of CohortConstructor cohort instantiation time compared to

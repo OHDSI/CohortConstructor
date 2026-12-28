@@ -6,7 +6,7 @@
 \usage{
 yearCohorts(
   cohort,
-  years,
+  years = c(NA, NA),
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -15,11 +15,17 @@ yearCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{years}{Numeric vector of years to use to restrict observation to.}
+\item{years}{Length-2 numeric (integerish) vector \code{c(min_year, max_year)}
+specifying the inclusive lower and upper year bounds. Use \code{NA} for either
+bound to leave it unrestricted (inferred from the cohort's minimum
+\code{cohort_start_date} or maximum \code{cohort_end_date}). Defaults to
+\code{c(NA, NA)} (no restriction).}
 
 \item{cohortId}{Vector identifying which cohorts to include
-(cohort_definition_id or cohort_name). Cohorts not included will be
-removed from the cohort set.}
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
@@ -31,10 +37,19 @@ all within observation period, and 4) that there are no overlapping
 cohort entries}
 }
 \value{
-A cohort table.
+A cohort table (\code{cohort_table} object) containing one cohort for
+each combination of selected \code{cohortId} and year in the resolved range,
+with \code{year}, \code{target_cohort_name}, and \code{target_cohort_definition_id} added
+to its settings. Returns an empty cohort table (with a warning) if
+\code{cohortId} is empty or if no records fall within the resolved year bounds.
 }
 \description{
-\code{yearCohorts()} splits a cohort into multiple cohorts, one for each year.
+\code{yearCohorts()} splits a cohort into multiple cohorts, one for each year
+within the specified range. For each year and selected cohort,
+\code{cohort_start_date} and \code{cohort_end_date} are trimmed to fall between
+1 January and 31 December of that year, and records outside the year are
+excluded. New cohorts are named by appending \verb{_<year>} to the original
+cohort name, with attrition updated and cohort codelists retained.
 }
 \examples{
 \donttest{
@@ -42,7 +57,7 @@ library(CohortConstructor)
 cdm <- mockCohortConstructor()
 
 cdm$cohort1 <- cdm$cohort1 |>
-  yearCohorts(years = 2000:2002)
+  yearCohorts(years = c(2000, 2002))
 
 settings(cdm$cohort1)
 }

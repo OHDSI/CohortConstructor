@@ -4,8 +4,13 @@
 \alias{conceptSetDoc}
 \title{Helper for consistent documentation of \code{conceptSet}.}
 \arguments{
-\item{conceptSet}{A conceptSet, which can either be a codelist
-or a conceptSetExpression.}
+\item{conceptSet}{A \code{conceptSet}, which can either be a \code{codelist} or a
+\code{conceptSetExpression} (validated with
+\code{omopgenerics::validateConceptSetArgument()}). Only one
+entry is allowed in \code{measurementCohort()}. If empty,
+\code{conceptCohort()} and \code{measurementCohort()} return an
+empty cohort, and \code{requireConceptIntersect()} returns the
+input cohort.}
 }
 \description{
 Helper for consistent documentation of \code{conceptSet}.

@@ -1,4 +1,4 @@
-#' Require cohort subjects are present (or absence) in another cohort
+#' Require cohort subjects are present (or absent) in another cohort
 #'
 #' @description
 #' `requireCohortIntersect()` filters a cohort table based on a requirement
@@ -12,7 +12,11 @@
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
 #'
-#' @return Cohort table with only those entries satisfying the criteria
+#' @return A `cohort_table` object with only those entries satisfying the
+#'   criteria for the specified `cohortId` (cohorts not in `cohortId`
+#'   are kept unchanged), with attrition recorded. If `cohortId` is
+#'   invalid (length 0), the entry `cohort` is returned unchanged with a
+#'   warning.
 #'
 #' @export
 #'
@@ -64,7 +68,7 @@ requireCohortIntersect <- function(cohort,
   omopgenerics::assertLogical(atFirst, length = 1)
 
   if (length(cohortId) == 0) {
-    cli::cli_inform("Returning entry cohort as `cohortId` is not valid.")
+    cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
     # return entry cohort as cohortId is used to modify not subset
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_requireCohortIntersect_entry_1_")
@@ -136,6 +140,32 @@ requireCohortIntersect <- function(cohort,
     dplyr::pull("cohort_name")
   intersectCols <- paste0("intersect_", intersectCols)
 
+  missCount <- newCohort |>
+    dplyr::filter(!!!glue::glue("is.na(.data${intersectCols[1]})") |> rlang::parse_exprs()) |>
+    dplyr::tally() |>
+    dplyr::pull("n")
+  if(missCount > 0){
+    if(window_end < 0) {
+      cli::cli_inform("A total of {missCount} records do not have at least {abs(window_end)} days of prior observation and so will be dropped.")
+      cli::cli_inform("Adding requirement of {abs(window_end)} days of prior observation")
+      newCohort <- newCohort |>
+        requirePriorObservation(minPriorObservation = abs(window_end),
+                                cohortId = cohortId,
+                                indexDate = indexDate,
+                                atFirst = atFirst,
+                                name = tableName(newCohort))
+    } else if (window_start > 0){
+      cli::cli_inform("A total of {missCount} records do not have at least {window_start} days of future observation and so will be dropped.")
+      cli::cli_inform("Adding requirement of {window_start} days of future observation")
+      newCohort <- newCohort |>
+        requireFutureObservation(minFutureObservation = window_start,
+                                 cohortId = cohortId,
+                                 indexDate = indexDate,
+                                 atFirst = atFirst,
+                                 name = tableName(newCohort))
+    }
+  }
+
   newCohort <- applyCohortRequirement(
     cdm, newCohort, tmpNewCohort, atFirst, lower_limit, upper_limit,
     intersectCols, combinations_lower_limit, combinations_upper_limit
@@ -176,13 +206,10 @@ requireCohortIntersect <- function(cohort,
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
+  addIndex(
       cohort = newCohort,
       cols = c("subject_id", "cohort_start_date")
     )
-  }
 
   return(newCohort)
 }
@@ -222,7 +249,7 @@ applyCohortRequirement <- function(cdm, newCohort, tmpNewCohort, atFirst, lower_
 getMutateFilterExpression <- function(lower_limit, upper_limit, intersectCols) {
   mutateExpr <- NULL
   for (col in intersectCols) {
-    mutateExpr <- c(mutateExpr, glue::glue("dplyr::if_else(.data${col} >= {lower_limit} & .data${col} <= {upper_limit}, 1L, 0L)"))
+    mutateExpr <- c(mutateExpr, glue::glue("dplyr::if_else(!is.na(.data${col}) & (.data${col} >= {lower_limit} & .data${col} <= {upper_limit}), 1L, 0L)"))
   }
   mutateExpr <- c(mutateExpr, glue::glue("{paste0('.data$', intersectCols, collapse = ' + ')}"))
   mutateExpr |> rlang::parse_exprs() |> rlang::set_names(c(intersectCols, "cc_requirement_sum"))

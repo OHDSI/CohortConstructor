@@ -20,6 +20,7 @@ reference:
   - demographicsCohort
   - measurementCohort
   - ageCohort
+  - customCohort
 - subtitle: Apply cohort table related requirements
 - contents:
   - requireMinCohortCount
@@ -58,6 +59,8 @@ reference:
 - subtitle: Split cohorts
 - contents:
   - yearCohorts
+  - quarterCohorts
+  - monthCohorts
   - stratifyCohorts
   - timeWindowCohorts
 - subtitle: Combine cohorts

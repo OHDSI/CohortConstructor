@@ -2,51 +2,37 @@
 #'
 #' @description
 #' `measurementCohort()` creates cohorts based on patient records from the
-#' measurement or observation tables. It extends the function `conceptCohort()`
-#' by allowing users to specify measurement values associated with those records.
+#' measurement or observation tables. It extends the function
+#' `conceptCohort()` by allowing users to specify measurement values
+#' associated with those records.
 #'
 #' This function supports both concept-based and value-based filtering:
 #'
 #' * Either `valueAsConcept` or `valueAsNumber` must be provided.
-#' * If one of them is specified (not NULL), only records that satisfy the other
-#'   filter will be included.
+#' * If one of them is specified (not NULL), only records that satisfy that
+#' filter will be included.
 #' * If both are provided, records that meet _either_ filter will be included.
 #'
 #' @inheritParams cdmDoc
 #' @inheritParams conceptSetDoc
 #' @inheritParams nameDoc
 #' @inheritParams baseCohortDoc
-#'
 #' @param valueAsConcept A named list defining cohorts based on measurement
 #' values as concept IDs. Each element name defines the name of cohort to
 #' create, and its value is a vector of concept IDs used to filter measurements
-#' by `value_as_concept_id.`
-#' If NULL, all records will be included regardless of `value_as_concept_id.`
-#'
-#' For instance, to create two bmi cohorts from a bmi `conceptSet` we can do the
-#' following:
-#' `valueAsConcept = list(high_bmi = c(4328749, 35819253), low_bmi = c(4267416, 45881666))`
-#'
-#' See more examples in the function examples.
-#'
+#' by `value_as_concept_id`. If `NULL`, no filtering is applied on
+#' `value_as_concept_id`.
 #' @param valueAsNumber A named list defining cohorts based on numeric
 #' measurement ranges.
 #' Each list element should contain one or more numeric vectors of length two,
 #' specifying the allowed range(s) for the measurement value.
 #' If the numeric vector is named, the name should correspond to the
 #' `unit_concept_id` that will be used for that range.
+#' @param table Character vector specifying which OMOP tables to use. Accepts
+#'   "measurement", "observation", or both. Defaults to `NULL`.
 #'
-#' For example, the following creates a cohort named "low_weight" based on
-#' measurements recorded in kilograms (unit_concept_id = 9529) and stones
-#' (unit_concept_id = 21498905):
-#' `valueAsNumber = list("low_weight" = list("9529" = c(30, 40), "21498905" = c(4.7, 6.3))) `
-#'
-#' See the examples below for how to define multiple cohorts based on different measurement filters.
-#'
-#' @param table Character vector specifying which OMOP tables to use.
-#' Accepts "measurement", "observation", or both.
-#'
-#' @return A cohort table.
+#' @return A `cohort_table` object stored in `cdm` under `name`, containing
+#'   the cohort set, attrition, and codelist attributes.
 #'
 #' @export
 #'
@@ -123,6 +109,7 @@ measurementCohort <- function(cdm,
                               valueAsConcept = NULL,
                               valueAsNumber = NULL,
                               table = NULL,
+                              typeConceptId = NULL,
                               useRecordsBeforeObservation = FALSE,
                               useSourceFields = FALSE,
                               subsetCohort = NULL,
@@ -140,22 +127,51 @@ measurementCohort <- function(cdm,
   omopgenerics::assertLogical(useSourceFields, length = 1)
   omopgenerics::assertLogical(useRecordsBeforeObservation, length = 1)
   omopgenerics::assertCharacter(subsetCohort, length = 1, null = TRUE)
+  omopgenerics::assertNumeric(typeConceptId, integerish = TRUE, null = TRUE)
+
+  isSubsetCohortTable <- FALSE
+  subsetPersonCol <- NULL
   if (!is.null(subsetCohort)) {
-    subsetCohort <- omopgenerics::validateCohortArgument(cdm[[subsetCohort]])
-    subsetCohortId <- omopgenerics::validateCohortIdArgument({{subsetCohortId}}, subsetCohort, validation = "warning")
+    omopgenerics::assertChoice(subsetCohort, choices = names(cdm), length = 1)
+    isSubsetCohortTable <- inherits(cdm[[subsetCohort]], "cohort_table")
+
+    if (isSubsetCohortTable) {
+      subsetCohort <- omopgenerics::validateCohortArgument(cdm[[subsetCohort]])
+      subsetCohortId <- omopgenerics::validateCohortIdArgument(
+        {{ subsetCohortId }}, subsetCohort, validation = "warning"
+      )
+    } else {
+      subsetCohort <- cdm[[subsetCohort]]
+      omopgenerics::assertClass(subsetCohort, "cdm_table")
+      idCols <- intersect(c("person_id", "subject_id"), colnames(subsetCohort))
+      if (length(idCols) == 0) {
+        cli::cli_abort(
+          "`subsetCohort` must be a cohort table or a cdm table containing a `person_id` or `subject_id` column."
+        )
+      }
+      subsetPersonCol <- idCols[1]
+      if (!is.null(subsetCohortId)) {
+        cli::cli_warn(
+          "`subsetCohortId` is ignored because `subsetCohort` is a cdm table rather than a cohort table."
+        )
+        subsetCohortId <- NULL
+      }
+    }
   }
   omopgenerics::assertChoice(table, choices = c("measurement", "observation"), null = TRUE)
   table <- validateTable(table)
 
-  useIndexes <- getOption("CohortConstructor.use_indexes")
   cohortSet <- measurementConceptSet(valueAsNumber, valueAsConcept, cdm)
   # empty concept set
   if (length(conceptSet) == 0) {
     cli::cli_inform(c("i" = "Empty codelist provided, returning empty cohort"))
-    cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-    cdm[[name]] <- cdm[[name]] |>
-      omopgenerics::newCohortTable(cohortSetRef = cohortSet)
-    return(cdm[[name]])
+    return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
+  }
+
+  # empty typeConceptId
+  if (length(typeConceptId) == 0 & !is.null(typeConceptId)) {
+    cli::cli_inform(c("i" = "Empty `typeConceptId` provided, returning empty cohort"))
+    return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
   }
 
   # attributes
@@ -179,42 +195,46 @@ measurementCohort <- function(cdm,
     name = tableCohortSet,
     table = cohortSet
   )
-  if (!isFALSE(useIndexes)) {
-    addIndex(
-      cohort = cdm[[tableCohortCodelist]],
-      cols = "concept_id"
-    )
-  }
+  addIndex(
+    cohort = cdm[[tableCohortCodelist]],
+    cols = "concept_id"
+  )
 
   # subsetCohort
   if (!is.null(subsetCohort)) {
     subsetName <- omopgenerics::uniqueTableName(prefix = tablePref)
-    subsetIndividuals <- subsetCohort |>
-      dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
-      dplyr::distinct(.data$subject_id) |>
-      dplyr::compute(name = subsetName, temporary = FALSE,
-                     logPrefix = "CohortConstructor_conceptCohort_subsetCohort_")
-    if (omopgenerics::isTableEmpty(subsetIndividuals)) {
-      cli::cli_warn("There are no individuals in the `subsetCohort` and `subsetCohortId` provided. Returning empty cohort.")
-      cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-      cdm[[name]] <- cdm[[name]] |>
-        omopgenerics::newCohortTable(
-          cohortSetRef = cohortSet,
-          cohortAttritionRef = dplyr::tibble(
-            "cohort_definition_id" = cohortSet$cohort_definition_id,
-            "number_records" = 0L, "number_subjects" = 0L,
-            "reason_id" = 1L, "reason" = "Qualifying initial events",
-            "excluded_records" = NA_integer_, "excluded_subjects" = NA_integer_
-          )
-        )
-      return(cdm[[name]])
+    if (isSubsetCohortTable) {
+      subsetIndividuals <- subsetCohort |>
+        dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
+        dplyr::distinct(.data$subject_id)
+    } else {
+      subsetIndividuals <- subsetCohort |>
+        dplyr::select("subject_id" = dplyr::all_of(subsetPersonCol)) |>
+        dplyr::distinct()
     }
-    if (!isFALSE(useIndexes)) {
-      addIndex(
-        cohort = subsetIndividuals,
-        cols = "subject_id"
+
+    subsetIndividuals <- subsetIndividuals |>
+      dplyr::compute(
+        name = subsetName,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_measurementCohort_subsetCohort_"
       )
+
+    if (omopgenerics::isTableEmpty(subsetIndividuals)) {
+      msg <- if (isSubsetCohortTable) {
+        "There are no individuals in the `subsetCohort` and `subsetCohortId` provided. Returning empty cohort."
+      } else {
+        "There are no individuals in the `subsetCohort` table provided. Returning empty cohort."
+      }
+      cli::cli_warn(msg)
+      return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
     }
+
+    addIndex(
+      cohort = subsetIndividuals,
+      cols = "subject_id",
+      unique = TRUE
+    )
   } else {
     subsetIndividuals <- NULL
   }
@@ -229,6 +249,7 @@ measurementCohort <- function(cdm,
     name = name,
     extraCols = c("value_as_number", "value_as_concept_id", "unit_concept_id"),
     exit = "event_start_date",
+    typeConceptId = typeConceptId,
     useSourceFields = useSourceFields,
     subsetIndividuals = subsetIndividuals,
     tablePrefix = tablePref
@@ -290,18 +311,14 @@ measurementCohort <- function(cdm,
   }
 
   cli::cli_inform(c("i" = "Getting records in observation."))
-  useIndexes <- getOption("CohortConstructor.use_indexes")
-  if (!isFALSE(useIndexes)) {
-    addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
-  }
+  addIndex(
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
   cdm[[name]] <- fulfillCohortReqs(
     cdm, name,
     useRecordsBeforeObservation = useRecordsBeforeObservation,
-    type = "start",
-    useIndexes = useIndexes
+    type = "start"
   )
 
   cdm[[name]] <- cdm[[name]] |>
@@ -320,12 +337,10 @@ measurementCohort <- function(cdm,
 
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
-  if (!isFALSE(useIndexes)) {
-    addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
-  }
+  addIndex(
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(cdm[[name]])
 }

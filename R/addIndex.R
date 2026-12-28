@@ -6,7 +6,8 @@
 #'
 #' @inheritParams cohortDoc
 #'
-#' @return The cohort table
+#' @return The validated `cohort` table (a `cohort_table` object), with an
+#'   index added to the underlying database table when supported.
 #' @export
 #'
 #' @examples
