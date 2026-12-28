@@ -10,6 +10,8 @@
   : Create cohorts based on patient demographics
 - [`measurementCohort()`](https://ohdsi.github.io/CohortConstructor/reference/measurementCohort.md)
   : Create measurement-based cohorts
+- [`ageCohort()`](https://ohdsi.github.io/CohortConstructor/reference/ageCohort.md)
+  : Create cohorts based on patients birthday
 - [`customCohort()`](https://ohdsi.github.io/CohortConstructor/reference/customCohort.md)
   : Create cohorts based on an arbitrary field in the OMOP CDM
 
