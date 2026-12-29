@@ -2,14 +2,16 @@
 % Please edit documentation in R/ageCohort.R
 \name{ageCohort}
 \alias{ageCohort}
-\title{Create cohorts based on patients birthday}
+\title{Create cohorts based on patient age ranges}
 \usage{
 ageCohort(
   cdm,
   name,
-  age = 0,
+  ageRange = list(c(0, 150)),
   ageUnit = "years",
-  cohortName = "birthday_{age}_{ageUnit}"
+  ageAtEntry = FALSE,
+  cohortName = "age_{min_age}_{max_age}_{age_unit}",
+  reason = "Age requirement: {minAge} to {maxAge} {ageUnit}"
 )
 }
 \arguments{
@@ -17,24 +19,33 @@ ageCohort(
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
-\item{age}{Age of entry and exit to the cohort. Multiple values can be
-supplied.}
+\item{ageRange}{A length-2 numeric vector or a list of length-2 numeric
+vectors defining inclusive age ranges (e.g., \code{list(c(0, 17), c(18, 30))}).
+\code{Inf} is supported as the upper bound.}
 
-\item{ageUnit}{Unit for the age, it can either be \emph{years} (default), or
-\emph{days}. Multiple values can be supplied. Its length must be 1 or the same
-than \code{age}.}
+\item{ageUnit}{Unit for \code{ageRange}: either \code{"years"} (default) or \code{"days"}.}
 
-\item{cohortName}{Names of the created cohort, you can provide glue patterns
-like: \verb{cohort_\{age\}_\{ageUnit\}} or a vector with as many names as cohorts as
-created.}
+\item{ageAtEntry}{Logical. If \code{FALSE}, individuals entering observation
+partway through an age range join when they enter the data source and may
+re-enter across multiple observation periods. If \code{TRUE}, individuals must be
+in observation on the date they reach \code{min_age}.}
+
+\item{cohortName}{Names of the created cohorts. Accepts a glue pattern using
+\code{{min_age}}, \code{{max_age}}, and \code{{age_unit}}, or a character vector with one
+name per age range.}
+
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{ageRange}}, \code{{atFirst}}. After gluing it must produce a length 1 character.}
 }
 \value{
-A cohort table object.
+A cohort table (a \code{cohort_table} object) stored in \code{cdm} under \code{name}.
 }
 \description{
-\code{ageCohort()} creates a cohort table based on patient bithday. The
-cohort entry and exit date will be the \code{nth} bithday of the individual.
-cohort entry ends.
+\code{ageCohort()} creates a cohort table based on patient age ranges. Each range
+\code{c(min_age, max_age)} starts on the date the individual reaches
+\code{min_age} (or \code{observation_period_start_date} when \code{ageAtEntry = FALSE} and
+they enter observation partway through the range) and ends the day before
+reaching \code{max_age + 1} or at \code{observation_period_end_date}, whichever comes
+first.
 }
 \examples{
 \donttest{
@@ -42,19 +53,19 @@ library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
 
-cdm$cohort4 <- ageCohort(cdm = cdm, name = "cohort4", age = 2)
-
-attrition(cdm$cohort4)
-
-# Can also create multiple age cohorts
-
-cdm$cohort5 <- ageCohort(
+# Age ranges in years
+cdm$cohort1 <- ageCohort(
   cdm = cdm,
-  name = "cohort5",
-  age = c(15, 3),
-  ageUnit = c("days", "years")
+  name = "cohort1",
+  ageRange = list(c(0, 17), c(18, 30))
 )
 
-attrition(cdm$cohort5)
+# Age ranges in days
+cdm$cohort2 <- ageCohort(
+  cdm = cdm,
+  name = "cohort2",
+  ageRange = list(c(0, 30), c(31, 365)),
+  ageUnit = "days"
+)
 }
 }

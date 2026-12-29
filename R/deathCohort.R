@@ -36,7 +36,7 @@
 #' death_cohort
 #'
 #' # Create a demographics cohort with age range and sex filters
-#' cdm$my_cohort <- demographicsCohort(cdm, "my_cohort", ageRange = c(50,100), sex = "Female")
+#' cdm$my_cohort <- ageCohort(cdm, "my_cohort", c(50,100))
 #' # Generate a death cohort, restricted to individuals in 'my_cohort'
 #' death_cohort <- deathCohort(cdm, name = "death_cohort", subsetCohort = "my_cohort")
 #' death_cohort |> attrition()

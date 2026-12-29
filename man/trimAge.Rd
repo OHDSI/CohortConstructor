@@ -7,8 +7,9 @@
 trimAge(
   cohort,
   ageRange,
+  ageUnit = "years",
   cohortId = NULL,
-  reason = "Age requirement: {minAge} to {maxAge}",
+  reason = "Age requirement: {minAge} to {maxAge} {ageUnit}",
   name = tableName(cohort)
 )
 }
@@ -16,6 +17,9 @@ trimAge(
 \item{cohort}{A cohort table in a cdm reference.}
 
 \item{ageRange}{A list of vectors specifying minimum and maximum age.}
+
+\item{ageUnit}{Unit for \code{ageRange}: either \code{"years"} (default) or \code{"days"}.
+Only a single unit is allowed.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be

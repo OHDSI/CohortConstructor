@@ -49,7 +49,8 @@ library(clock)
 
 cdm <- mockCdmFromDataset(datasetName = "GiBleed", source = "duckdb")
 
-cdm$cohort <- demographicsCohort(cdm = cdm, name = "cohort", sex = "Female")
+cdm$cohort <- ageCohort(cdm = cdm, name = "cohort") |> 
+  requireSex(sex = "Female", name = "cohort")
 ```
 
 
