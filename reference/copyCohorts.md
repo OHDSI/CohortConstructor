@@ -45,7 +45,7 @@ A new cohort table containing cohorts from the original cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6Sev2r/id_mds' already exists
+#> Warning: '/tmp/RtmpE0gN3G/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort3 <- copyCohorts(cdm$cohort1, n = 2, cohortId = 1, name = "cohort3")
 # }

@@ -67,6 +67,7 @@ with a warning.
 library(CohortConstructor)
 library(PatientProfiles)
 cdm <- mockCohortConstructor()
+#> Warning: '/tmp/RtmpE0gN3G/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$my_cohort <- cdm$cohort1 |>

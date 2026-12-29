@@ -61,7 +61,7 @@ dropped. Cohort attrition is updated.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmp6Sev2r/id_boq' already exists
+#> Warning: '/tmp/RtmpE0gN3G/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

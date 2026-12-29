@@ -121,6 +121,10 @@
   certain years
 - [`stratifyCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/stratifyCohorts.md)
   : Create a new cohort table from stratifying an existing one
+- [`stratifyBySex()`](https://ohdsi.github.io/CohortConstructor/reference/stratifyBySex.md)
+  : Create a new cohort table stratified by sex (Female and Male)
+- [`stratifyByAgeGroup()`](https://ohdsi.github.io/CohortConstructor/reference/stratifyByAgeGroup.md)
+  : Create a new cohort table stratified by age group
 - [`timeWindowCohorts()`](https://ohdsi.github.io/CohortConstructor/reference/timeWindowCohorts.md)
   : Split cohorts based on time-windows
 
