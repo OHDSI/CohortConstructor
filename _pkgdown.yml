@@ -62,6 +62,8 @@ reference:
   - quarterCohorts
   - monthCohorts
   - stratifyCohorts
+  - stratifyBySex
+  - stratifyByAgeGroup
   - timeWindowCohorts
 - subtitle: Combine cohorts
 - contents:
