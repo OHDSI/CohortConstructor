@@ -243,9 +243,9 @@ cdm$celecoxib |>
 #> Rows: ??
 #> Columns: 4
 #> $ cohort_definition_id <int> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
-#> $ subject_id           <int> 245, 605, 782, 1046, 1229, 1588, 1641, 1796, 2412…
-#> $ cohort_start_date    <date> 1954-06-24, 1995-02-21, 1944-10-27, 2012-10-15, …
-#> $ cohort_end_date      <date> 1954-06-24, 1995-02-21, 1944-10-27, 2012-10-15, …
+#> $ subject_id           <int> 1, 78, 141, 260, 334, 352, 625, 672, 727, 842, 91…
+#> $ cohort_start_date    <date> 1982-08-12, 2003-02-15, 2015-11-12, 2010-03-19, …
+#> $ cohort_end_date      <date> 1982-08-12, 2003-02-15, 2015-11-12, 2010-03-19, …
 ```
 
 ## Demographic based cohort creation
@@ -256,26 +256,25 @@ and leave at on the day before their 66th birthday.
 
 ``` r
 
-cdm$working_age_cohort <- demographicsCohort(cdm = cdm, 
-                                             ageRange = c(18, 65), 
-                                             name = "working_age_cohort")
+cdm$working_age_cohort <- ageCohort(cdm = cdm, 
+                                    ageRange = c(18, 65), 
+                                    name = "working_age_cohort")
 
 settings(cdm$working_age_cohort)
-#> # A tibble: 1 × 3
-#>   cohort_definition_id cohort_name  age_range
-#>                  <int> <chr>        <chr>    
-#> 1                    1 demographics 18_65
+#> # A tibble: 1 × 6
+#>   cohort_definition_id cohort_name     min_age max_age age_unit age_at_entry
+#>                  <int> <chr>           <chr>   <chr>   <chr>    <lgl>       
+#> 1                    1 age_18_65_years 18      65      years    FALSE
 cohortCount(cdm$working_age_cohort)
 #> # A tibble: 1 × 3
 #>   cohort_definition_id number_records number_subjects
 #>                  <int>          <int>           <int>
 #> 1                    1           2694            2694
 attrition(cdm$working_age_cohort)
-#> # A tibble: 2 × 7
+#> # A tibble: 1 × 7
 #>   cohort_definition_id number_records number_subjects reason_id reason          
 #>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1           2694            2694         1 Initial qualify…
-#> 2                    1           2694            2694         2 Age requirement…
+#> 1                    1           2694            2694         1 Age requirement…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 ```
 
@@ -284,51 +283,55 @@ with sex “female”.
 
 ``` r
 
-cdm$female_working_age_cohort <- demographicsCohort(cdm = cdm, 
-                                             ageRange = c(18, 65),
-                                             sex = "Female",
-                                             name = "female_working_age_cohort")
+cdm$female_working_age_cohort <- ageCohort(cdm = cdm,
+                                           ageRange = c(18, 65),
+                                           name = "female_working_age_cohort") |> 
+  requireSex(sex = "Female", 
+             name = "female_working_age_cohort")
 
 settings(cdm$female_working_age_cohort)
-#> # A tibble: 1 × 4
-#>   cohort_definition_id cohort_name  age_range sex   
-#>                  <int> <chr>        <chr>     <chr> 
-#> 1                    1 demographics 18_65     Female
+#> # A tibble: 1 × 7
+#>   cohort_definition_id cohort_name   min_age max_age age_unit age_at_entry sex  
+#>                  <int> <chr>         <chr>   <chr>   <chr>    <lgl>        <chr>
+#> 1                    1 age_18_65_ye… 18      65      years    FALSE        Fema…
 cohortCount(cdm$female_working_age_cohort)
 #> # A tibble: 1 × 3
 #>   cohort_definition_id number_records number_subjects
 #>                  <int>          <int>           <int>
 #> 1                    1           1373            1373
 attrition(cdm$female_working_age_cohort)
-#> # A tibble: 3 × 7
+#> # A tibble: 2 × 7
 #>   cohort_definition_id number_records number_subjects reason_id reason          
 #>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1           2694            2694         1 Initial qualify…
+#> 1                    1           2694            2694         1 Age requirement…
 #> 2                    1           1373            1373         2 Sex requirement…
-#> 3                    1           1373            1373         3 Age requirement…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 ```
 
-We can also use this function to create cohorts for different
+We can also use this approach to create cohorts for different
 combinations of age groups and sex.
 
 ``` r
 
-cdm$age_sex_cohorts <- demographicsCohort(cdm = cdm, 
-                                             ageRange = list(c(0, 17), c(18, 65), c(66,120)),
-                                             sex = c("Female", "Male"),
-                                             name = "age_sex_cohorts")
+cdm$age_sex_cohorts <- ageCohort(cdm = cdm,
+                                 ageRange = list(c(0, 17), 
+                                            c(18, 65),
+                                            c(66,120)),
+                                           name = "age_sex_cohorts") |> 
+  stratifyBySex(name = "age_sex_cohorts")
 
 settings(cdm$age_sex_cohorts)
-#> # A tibble: 6 × 4
-#>   cohort_definition_id cohort_name      age_range sex   
-#>                  <int> <chr>            <chr>     <chr> 
-#> 1                    1 demographics_1_1 0_17      Female
-#> 2                    2 demographics_2_1 0_17      Male  
-#> 3                    3 demographics_1_2 18_65     Female
-#> 4                    4 demographics_2_2 18_65     Male  
-#> 5                    5 demographics_1_3 66_120    Female
-#> 6                    6 demographics_2_3 66_120    Male
+#> # A tibble: 6 × 11
+#>   cohort_definition_id cohort_name   target_cohort_id target_cohort_name min_age
+#>                  <int> <chr>                    <int> <chr>              <chr>  
+#> 1                    1 age_0_17_yea…                1 age_0_17_years     0      
+#> 2                    2 age_0_17_yea…                1 age_0_17_years     0      
+#> 3                    3 age_18_65_ye…                2 age_18_65_years    18     
+#> 4                    4 age_18_65_ye…                2 age_18_65_years    18     
+#> 5                    5 age_66_120_y…                3 age_66_120_years   66     
+#> 6                    6 age_66_120_y…                3 age_66_120_years   66     
+#> # ℹ 6 more variables: max_age <chr>, age_unit <chr>, age_at_entry <lgl>,
+#> #   target_cohort_table_name <chr>, strata_columns <chr>, sex <chr>
 cohortCount(cdm$age_sex_cohorts)
 #> # A tibble: 6 × 3
 #>   cohort_definition_id number_records number_subjects
@@ -340,27 +343,21 @@ cohortCount(cdm$age_sex_cohorts)
 #> 5                    5            393             393
 #> 6                    6            378             378
 attrition(cdm$age_sex_cohorts)
-#> # A tibble: 18 × 7
+#> # A tibble: 12 × 7
 #>    cohort_definition_id number_records number_subjects reason_id reason         
 #>                   <int>          <int>           <int>     <int> <chr>          
-#>  1                    1           2694            2694         1 Initial qualif…
-#>  2                    1           1373            1373         2 Sex requiremen…
-#>  3                    1           1373            1373         3 Age requiremen…
-#>  4                    2           2694            2694         1 Initial qualif…
-#>  5                    2           1321            1321         2 Sex requiremen…
-#>  6                    2           1321            1321         3 Age requiremen…
-#>  7                    3           2694            2694         1 Initial qualif…
-#>  8                    3           1373            1373         2 Sex requiremen…
-#>  9                    3           1373            1373         3 Age requiremen…
-#> 10                    4           2694            2694         1 Initial qualif…
-#> 11                    4           1321            1321         2 Sex requiremen…
-#> 12                    4           1321            1321         3 Age requiremen…
-#> 13                    5           2694            2694         1 Initial qualif…
-#> 14                    5           1373            1373         2 Sex requiremen…
-#> 15                    5            393             393         3 Age requiremen…
-#> 16                    6           2694            2694         1 Initial qualif…
-#> 17                    6           1321            1321         2 Sex requiremen…
-#> 18                    6            378             378         3 Age requiremen…
+#>  1                    1           2694            2694         1 Age requiremen…
+#>  2                    1           1373            1373         2 Not female     
+#>  3                    2           2694            2694         1 Age requiremen…
+#>  4                    2           1321            1321         2 Not male       
+#>  5                    3           2694            2694         1 Age requiremen…
+#>  6                    3           1373            1373         2 Not female     
+#>  7                    4           2694            2694         1 Age requiremen…
+#>  8                    4           1321            1321         2 Not male       
+#>  9                    5            771             771         1 Age requiremen…
+#> 10                    5            393             393         2 Not female     
+#> 11                    6            771             771         1 Age requiremen…
+#> 12                    6            378             378         2 Not male       
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 ```
 
@@ -369,17 +366,19 @@ required.
 
 ``` r
 
-cdm$working_age_cohort_0_365 <- demographicsCohort(cdm = cdm, 
+cdm$working_age_cohort_0_365 <- ageCohort(cdm = cdm, 
                                              ageRange = c(18, 65), 
-                                             name = "working_age_cohort_0_365",
-                                             minPriorObservation = c(0,365))
+                                             name = "working_age_cohort_0_365") |> 
+  trimPriorObservation(minPriorObservation = c(0,365), 
+                       name = "working_age_cohort_0_365")
 
 settings(cdm$working_age_cohort_0_365)
-#> # A tibble: 2 × 4
-#>   cohort_definition_id cohort_name    min_prior_observation age_range
-#>                  <int> <chr>                          <dbl> <chr>    
-#> 1                    1 demographics_1                     0 18_65    
-#> 2                    2 demographics_2                   365 18_65
+#> # A tibble: 2 × 7
+#>   cohort_definition_id cohort_name       min_prior_observation min_age max_age
+#>                  <int> <chr>                             <dbl> <chr>   <chr>  
+#> 1                    1 age_18_65_years_1                     0 18      65     
+#> 2                    2 age_18_65_years_2                   365 18      65     
+#> # ℹ 2 more variables: age_unit <chr>, age_at_entry <lgl>
 cohortCount(cdm$working_age_cohort_0_365)
 #> # A tibble: 2 × 3
 #>   cohort_definition_id number_records number_subjects
@@ -387,15 +386,13 @@ cohortCount(cdm$working_age_cohort_0_365)
 #> 1                    1           2694            2694
 #> 2                    2           2694            2694
 attrition(cdm$working_age_cohort_0_365)
-#> # A tibble: 6 × 7
+#> # A tibble: 4 × 7
 #>   cohort_definition_id number_records number_subjects reason_id reason          
 #>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1           2694            2694         1 Initial qualify…
-#> 2                    1           2694            2694         2 Age requirement…
-#> 3                    1           2694            2694         3 Prior observati…
-#> 4                    2           2694            2694         1 Initial qualify…
-#> 5                    2           2694            2694         2 Age requirement…
-#> 6                    2           2694            2694         3 Prior observati…
+#> 1                    1           2694            2694         1 Age requirement…
+#> 2                    1           2694            2694         2 Prior observati…
+#> 3                    2           2694            2694         1 Age requirement…
+#> 4                    2           2694            2694         2 Prior observati…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 ```
 

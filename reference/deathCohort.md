@@ -52,7 +52,7 @@ death cohort.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpE0gN3G/id_mds' already exists
+#> Warning: '/tmp/Rtmpkg2ccd/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 # Generate a death cohort
@@ -75,12 +75,9 @@ death_cohort
 #> 10                    1         39 2019-12-02        2019-12-02     
 
 # Create a demographics cohort with age range and sex filters
-cdm$my_cohort <- demographicsCohort(cdm, "my_cohort", ageRange = c(50,100), sex = "Female")
-#> ℹ Building new trimmed cohort
-#> Adding demographics information
-#> Creating initial cohort
-#> Trim age
-#> ✔ Cohort trimmed
+cdm$my_cohort <- ageCohort(cdm, "my_cohort", c(50,100))
+#> ℹ Building age cohort
+#> ✔ Age cohort created
 # Generate a death cohort, restricted to individuals in 'my_cohort'
 death_cohort <- deathCohort(cdm, name = "death_cohort", subsetCohort = "my_cohort")
 #> ℹ Applying cohort requirements.
@@ -91,8 +88,8 @@ death_cohort |> attrition()
 #>                  <int>          <int>           <int>     <int> <chr>           
 #> 1                    1             10              10         1 Initial qualify…
 #> 2                    1             10              10         2 Record in obser…
-#> 3                    1              0               0         3 In subset cohor…
-#> 4                    1              0               0         4 First death rec…
+#> 3                    1              1               1         3 In subset cohor…
+#> 4                    1              1               1         4 First death rec…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 # }
 ```

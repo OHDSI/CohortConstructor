@@ -1,8 +1,11 @@
-# Create cohorts based on patients birthday
+# Create cohorts based on patient age ranges
 
-`ageCohort()` creates a cohort table based on patient bithday. The
-cohort entry and exit date will be the `nth` bithday of the individual.
-cohort entry ends.
+`ageCohort()` creates a cohort table based on patient age ranges. Each
+range `c(min_age, max_age)` starts on the date the individual reaches
+`min_age` (or `observation_period_start_date` when `ageAtEntry = FALSE`
+and they enter observation partway through the range) and ends the day
+before reaching `max_age + 1` or at `observation_period_end_date`,
+whichever comes first.
 
 ## Usage
 
@@ -10,9 +13,11 @@ cohort entry ends.
 ageCohort(
   cdm,
   name,
-  age = 0,
+  ageRange = list(c(0, 150)),
   ageUnit = "years",
-  cohortName = "birthday_{age}_{ageUnit}"
+  ageAtEntry = FALSE,
+  cohortName = "age_{min_age}_{max_age}_{age_unit}",
+  reason = "Age requirement: {minAge} to {maxAge} {ageUnit}"
 )
 ```
 
@@ -26,25 +31,39 @@ ageCohort(
 
   Name of the new cohort table created in the cdm object.
 
-- age:
+- ageRange:
 
-  Age of entry and exit to the cohort. Multiple values can be supplied.
+  A length-2 numeric vector or a list of length-2 numeric vectors
+  defining inclusive age ranges (e.g., `list(c(0, 17), c(18, 30))`).
+  `Inf` is supported as the upper bound.
 
 - ageUnit:
 
-  Unit for the age, it can either be *years* (default), or *days*.
-  Multiple values can be supplied. Its length must be 1 or the same than
-  `age`.
+  Unit for `ageRange`: either `"years"` (default) or `"days"`.
+
+- ageAtEntry:
+
+  Logical. If `FALSE`, individuals entering observation partway through
+  an age range join when they enter the data source and may re-enter
+  across multiple observation periods. If `TRUE`, individuals must be in
+  observation on the date they reach `min_age`.
 
 - cohortName:
 
-  Names of the created cohort, you can provide glue patterns like:
-  `cohort_{age}_{ageUnit}` or a vector with as many names as cohorts as
-  created.
+  Names of the created cohorts. Accepts a glue pattern using
+  `{min_age}`, `{max_age}`, and `{age_unit}`, or a character vector with
+  one name per age range.
+
+- reason:
+
+  Character string of length 1 or glue expression that is used to append
+  one line in the attrition table. Glue statment can contain:
+  `{ageRange}`, `{atFirst}`. After gluing it must produce a length 1
+  character.
 
 ## Value
 
-A cohort table object.
+A cohort table (a `cohort_table` object) stored in `cdm` under `name`.
 
 ## Examples
 
@@ -55,36 +74,25 @@ library(CohortConstructor)
 cdm <- mockCohortConstructor()
 #> ℹ Reading GiBleed tables.
 
-cdm$cohort4 <- ageCohort(cdm = cdm, name = "cohort4", age = 2)
-
-attrition(cdm$cohort4)
-#> # A tibble: 3 × 7
-#>   cohort_definition_id number_records number_subjects reason_id reason          
-#>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1            100             100         1 All individuals…
-#> 2                    1            100             100         2 Drop individual…
-#> 3                    1              4               4         3 In observation …
-#> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
-
-# Can also create multiple age cohorts
-
-cdm$cohort5 <- ageCohort(
+# Age ranges in years
+cdm$cohort1 <- ageCohort(
   cdm = cdm,
-  name = "cohort5",
-  age = c(15, 3),
-  ageUnit = c("days", "years")
+  name = "cohort1",
+  ageRange = list(c(0, 17), c(18, 30))
 )
+#> Warning: ! There already exist a table named `cohort1`. It will be overwritten.
+#> ℹ Building age cohort
+#> ✔ Age cohort created
 
-attrition(cdm$cohort5)
-#> # A tibble: 6 × 7
-#>   cohort_definition_id number_records number_subjects reason_id reason          
-#>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1            100             100         1 All individuals…
-#> 2                    1            100             100         2 Drop individual…
-#> 3                    1              0               0         3 In observation …
-#> 4                    2            100             100         1 All individuals…
-#> 5                    2            100             100         2 Drop individual…
-#> 6                    2              6               6         3 In observation …
-#> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
+# Age ranges in days
+cdm$cohort2 <- ageCohort(
+  cdm = cdm,
+  name = "cohort2",
+  ageRange = list(c(0, 30), c(31, 365)),
+  ageUnit = "days"
+)
+#> Warning: ! There already exist a table named `cohort2`. It will be overwritten.
+#> ℹ Building age cohort
+#> ✔ Age cohort created
 # }
 ```

@@ -42,7 +42,7 @@ A cohort_table object.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpE0gN3G/id_mds' already exists
+#> Warning: '/tmp/Rtmpkg2ccd/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 settings(cdm$cohort1)

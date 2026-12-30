@@ -7,11 +7,11 @@
 - [`deathCohort()`](https://ohdsi.github.io/CohortConstructor/reference/deathCohort.md)
   : Create cohort based on the death table
 - [`demographicsCohort()`](https://ohdsi.github.io/CohortConstructor/reference/demographicsCohort.md)
-  : Create cohorts based on patient demographics
+  **\[deprecated\]** : Create cohorts based on patient demographics
 - [`measurementCohort()`](https://ohdsi.github.io/CohortConstructor/reference/measurementCohort.md)
   : Create measurement-based cohorts
 - [`ageCohort()`](https://ohdsi.github.io/CohortConstructor/reference/ageCohort.md)
-  : Create cohorts based on patients birthday
+  : Create cohorts based on patient age ranges
 - [`customCohort()`](https://ohdsi.github.io/CohortConstructor/reference/customCohort.md)
   : Create cohorts based on an arbitrary field in the OMOP CDM
 
@@ -45,7 +45,7 @@
 ### Impose multiple demographic requirements on existing cohorts
 
 - [`requireDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/requireDemographics.md)
-  : Restrict cohort on patient demographics
+  **\[deprecated\]** : Restrict cohort on patient demographics
 
 ### Impose requirements of presence or absence in other cohorts, concept sets, or table
 
@@ -81,7 +81,7 @@
 - [`trimAge()`](https://ohdsi.github.io/CohortConstructor/reference/trimAge.md)
   : Trim cohort on age
 - [`trimDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/trimDemographics.md)
-  : Trim cohort on patient demographics
+  **\[deprecated\]** : Trim cohort on patient demographics
 - [`trimDuration()`](https://ohdsi.github.io/CohortConstructor/reference/trimDuration.md)
   : Trim cohort dates to be within a certain interval of days
 - [`trimFutureObservation()`](https://ohdsi.github.io/CohortConstructor/reference/trimFutureObservation.md)

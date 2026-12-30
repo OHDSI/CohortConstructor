@@ -1,5 +1,7 @@
 # Restrict cohort on patient demographics
 
+**\[deprecated\]**
+
 `requireDemographics()` filters cohort records, keeping only records
 where individuals satisfy the specified demographic criteria. The
 criteria cover age range (`ageRange`), sex (`sex`), minimum prior

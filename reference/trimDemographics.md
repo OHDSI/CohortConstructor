@@ -1,5 +1,7 @@
 # Trim cohort on patient demographics
 
+**\[deprecated\]**
+
 `trimDemographics()` resets the cohort start and end dates and filters
 records so that the specified demographic criteria (age range, sex,
 minimum prior observation, and minimum future observation) are
