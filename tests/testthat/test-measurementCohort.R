@@ -2,7 +2,7 @@ test_that("mearurementCohorts works", {
   skip_on_cran()
   cdm <- omock::mockPerson(nPerson = 5)
   cdm <- omopgenerics::insertTable(
-    cdm = cdm, name = "cohort_1", table =dplyr::tibble(
+    cdm = cdm, name = "cohort_1", table = dplyr::tibble(
       cohort_definition_id = 1L,
       subject_id = c(1L, 1L, 2L, 3L, 4L),
       cohort_start_date = as.Date(c(
@@ -111,8 +111,7 @@ test_that("mearurementCohorts works", {
     # three tables with settings, attrition, and codelist)
     # no temp tables will have been created
     expect_true(startTempTables == endTempTables)
-    expect_true(startPermanentTables + 4 == endPermanentTables
-    )
+    expect_true(startPermanentTables + 4 == endPermanentTables)
   }
 
   expect_identical(collectCohort(cdm$cohort, 1), dplyr::tibble(
@@ -124,16 +123,12 @@ test_that("mearurementCohorts works", {
     cdm$cohort |> attrition() |> dplyr::as_tibble(),
     dplyr::tibble(
       "cohort_definition_id" = 1L,
-      "number_records" = rep(2L, 3),
-      "number_subjects" = rep(2L, 3),
-      "reason_id" = 1:3L,
-      "reason" = c(
-        "Initial qualifying events",
-        "Record in observation",
-        "Drop duplicate records"
-      ),
-      "excluded_records" = c(0L, 0L, 0L),
-      "excluded_subjects" = c(0L, 0L, 0L),
+      "number_records" = 2L,
+      "number_subjects" = 2L,
+      "reason_id" = 1L,
+      "reason" = "Measurement: normal_blood_pressure",
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
     )
   )
   expect_true(settings(cdm$cohort)$cohort_name == "normal_blood_pressure")
@@ -199,7 +194,7 @@ test_that("mearurementCohorts works", {
   ))
   expect_true(settings(cdm$cohort5)$cohort_name == "high_blood_pressure")
   codes <- attr(cdm$cohort5, "cohort_codelist") |> dplyr::collect()
-  expect_true(all(codes$concept_id  |> sort() == c(4298393, 4326744, 45770407)))
+  expect_true(all(codes$concept_id |> sort() == c(4298393, 4326744, 45770407)))
 
   # concept values ----
   cdm$cohort6 <- measurementCohort(
@@ -216,7 +211,7 @@ test_that("mearurementCohorts works", {
   ))
   expect_true(settings(cdm$cohort6)$cohort_name == "normal_blood_pressure")
   codes <- attr(cdm$cohort6, "cohort_codelist") |> dplyr::collect()
-  expect_true(all(codes$concept_id  |> sort() == c(4298393, 4326744, 45770407)))
+  expect_true(all(codes$concept_id |> sort() == c(4298393, 4326744, 45770407)))
 
   # more than 1 filter ----
   cdm$cohort7 <- measurementCohort(
@@ -234,24 +229,17 @@ test_that("mearurementCohorts works", {
   ))
   expect_identical(collectCohort(cdm$cohort7, 1), dplyr::tibble(
     subject_id = as.integer(c(3, 3)),
-    cohort_start_date = as.Date(c("2015-02-19","2015-02-20")),
+    cohort_start_date = as.Date(c("2015-02-19", "2015-02-20")),
     cohort_end_date = as.Date(c("2015-02-19", "2015-02-20"))
   ))
   expect_identical(
     attrition(cdm$cohort7) |> dplyr::as_tibble(),
     dplyr::tibble(
-      "cohort_definition_id" = c(rep(1L, 3), rep(2L, 3)),
-      "number_records" = c(rep(2L, 3), rep(1L, 3)),
-      "number_subjects" = c(rep(1L, 3), rep(1L, 3)),
-      "reason_id" = rep(1:3L, 2),
-      "reason" = c(
-        "Initial qualifying events",
-        "Record in observation",
-        "Drop duplicate records",
-        "Initial qualifying events",
-        "Record in observation",
-        "Drop duplicate records"
-      ),
+      "cohort_definition_id" = c(1L, 2L),
+      "number_records" = c(2L, 1L),
+      "number_subjects" = c(1L, 1L),
+      "reason_id" = 1L,
+      "reason" = c("Measurement: c1", "Measurement: c2"),
       "excluded_records" = 0L,
       "excluded_subjects" = 0L
     )
@@ -266,7 +254,7 @@ test_that("mearurementCohorts works", {
     name = "cohort7",
     conceptSet = list("blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsConcept = list("c1" = c(4124457, 999999, 12345), "c2" = c(4124457, 999999, 12345)),
-    valueAsNumber = list("c2" = list("8876" = c(70, 120), "908" = c(800, 900)), "c3" = list(c(0,100))),
+    valueAsNumber = list("c2" = list("8876" = c(70, 120), "908" = c(800, 900)), "c3" = list(c(0, 100))),
     table = "measurement"
   )
   expect_equal(settings(cdm$cohort7)$cohort_name, paste0("c", 1:3))
@@ -281,7 +269,7 @@ test_that("mearurementCohorts works", {
   expect_equal(
     collectCohort(cdm$cohort7, 2),
     dplyr::tibble(
-      subject_id = c(1L, 3L,3L),
+      subject_id = c(1L, 3L, 3L),
       cohort_start_date = as.Date(c("2000-07-01", "2015-02-19", "2015-02-20")),
       cohort_end_date = cohort_start_date
     )
@@ -307,7 +295,7 @@ test_that("mearurementCohorts works", {
   expect_true(cdm$cohort8 |> dplyr::tally() |> dplyr::pull("n") == 0)
   expect_true(settings(cdm$cohort8)$cohort_name == "c1")
   codes <- attr(cdm$cohort8, "cohort_codelist") |> dplyr::collect()
-  expect_true(all(codes$concept_id  |> sort() == c(123456)))
+  expect_true(all(codes$concept_id |> sort() == c(123456)))
 
   # Indexes ----
   if (dbToTest == "postgres CDMConnector" & testIndexes) {
@@ -373,7 +361,7 @@ test_that("mearurementCohorts works", {
     table = "measurement",
     useSourceFields = TRUE,
     subsetCohort = "cohort7",
-    subsetCohortId =  dplyr::ends_with(cohort_name_end)
+    subsetCohortId = dplyr::ends_with(cohort_name_end)
   )
   expect_true(nrow(collectCohort(cdm$cohort13, 1)) == 0)
 
@@ -480,7 +468,7 @@ test_that("useRecordsBeforeObservation TRUE + edge cases", {
       number_records = 0L,
       number_subjects = 0L,
       reason_id = 1L,
-      reason = "Initial qualifying events",
+      reason = "Measurement: a",
       excluded_records = 0L,
       excluded_subjects = 0L
     )
@@ -500,7 +488,7 @@ test_that("useRecordsBeforeObservation TRUE + edge cases", {
       number_records = 0L,
       number_subjects = 0L,
       reason_id = 1L,
-      reason = "Initial qualifying events",
+      reason = "Measurement: a",
       excluded_records = 0L,
       excluded_subjects = 0L
     )
@@ -531,7 +519,7 @@ test_that("useRecordsBeforeObservation TRUE + edge cases", {
       number_records = 0L,
       number_subjects = 0L,
       reason_id = 1L,
-      reason = "Initial qualifying events",
+      reason = "Measurement: a",
       excluded_records = 0L,
       excluded_subjects = 0L
     )
@@ -539,5 +527,126 @@ test_that("useRecordsBeforeObservation TRUE + edge cases", {
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("reason argument", {
+  skip_on_cran()
+  cdm <- omopgenerics::cdmFromTables(
+    tables = list(
+      person = dplyr::tibble(
+        person_id = 1:2L,
+        gender_concept_id = 8532L,
+        year_of_birth = 1970L,
+        race_concept_id = 0L,
+        ethnicity_concept_id = 0L
+      ),
+      observation_period = dplyr::tibble(
+        "observation_period_id" = 1:2L,
+        "person_id" = 1:2L,
+        "observation_period_start_date" = as.Date("2000-01-01"),
+        "observation_period_end_date" = as.Date("2025-01-01"),
+        "period_type_concept_id" = NA_integer_
+      )
+    ),
+    cdmName = "mock"
+  ) |>
+    omock::mockVocabularyTables(concept = dplyr::tibble(
+      "concept_id" = 1L,
+      "concept_name" = "Blood pressure",
+      "domain_id" = "measurement",
+      "vocabulary_id" = NA_character_,
+      "concept_class_id" = NA_character_,
+      "concept_code" = NA_character_,
+      "valid_start_date" = as.Date(NA),
+      "valid_end_date" = as.Date(NA)
+    )) |>
+    omopgenerics::insertTable(
+      name = "measurement",
+      table = dplyr::tibble(
+        "measurement_id" = 1:2L,
+        "person_id" = 1:2L,
+        "measurement_concept_id" = 1L,
+        "measurement_date" = as.Date(c("2020-01-01", "2020-02-01")),
+        "measurement_type_concept_id" = 1L,
+        "value_as_number" = c(100, 150),
+        "value_as_concept_id" = c(10L, 20L),
+        "unit_concept_id" = 1L
+      )
+    ) |>
+    copyCdm()
+
+  # custom glue reason with {cohort_name} and {concept_set}
+  cdm$cohort_glue <- measurementCohort(
+    cdm = cdm,
+    name = "cohort_glue",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L, high_bp = 20L),
+    reason = "{concept_set} ({cohort_name})"
+  )
+  expect_identical(
+    attrition(cdm$cohort_glue)$reason,
+    c("bp (high_bp)", "bp (normal_bp)")
+  )
+
+  # custom character vector reason (one per cohort)
+  cdm$cohort_vec <- measurementCohort(
+    cdm = cdm,
+    name = "cohort_vec",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L, high_bp = 20L),
+    reason = c("High blood pressure", "Normal blood pressure")
+  )
+  expect_identical(
+    attrition(cdm$cohort_vec)$reason,
+    c("High blood pressure", "Normal blood pressure")
+  )
+
+  # custom reason preserved on empty cohort return
+  cdm$cohort_empty_type <- measurementCohort(
+    cdm = cdm,
+    name = "cohort_empty_type",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L, high_bp = 20L),
+    typeConceptId = integer(),
+    reason = "{concept_set}: {cohort_name}"
+  )
+  expect_identical(
+    attrition(cdm$cohort_empty_type) |> dplyr::as_tibble(),
+    dplyr::tibble(
+      "cohort_definition_id" = c(1L, 2L),
+      "number_records" = 0L,
+      "number_subjects" = 0L,
+      "reason_id" = 1L,
+      "reason" = c("bp: high_bp", "bp: normal_bp"),
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
+    )
+  )
+
+  # invalid reason inputs
+  expect_error(measurementCohort(
+    cdm = cdm,
+    name = "cohort_err",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L, high_bp = 20L),
+    reason = "Single reason without glue"
+  ))
+  expect_error(measurementCohort(
+    cdm = cdm,
+    name = "cohort_err",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L),
+    reason = "Unknown {placeholder}"
+  ))
+  expect_error(measurementCohort(
+    cdm = cdm,
+    name = "cohort_err",
+    conceptSet = list(bp = 1L),
+    valueAsConcept = list(normal_bp = 10L),
+    reason = 123
+  ))
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
   dropCreatedTables(cdm = cdm)
 })

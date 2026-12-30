@@ -116,11 +116,22 @@ test_that("initial tests", {
       "cohort_definition_id" = 1L, "cohort_name" = "a",
       "cdm_version" = attr(cdm, "cdm_version"), "vocabulary_version" = "mock")
   )
-  expect_true(nrow(attrition(x)) == 1)
+  expect_identical(
+    attrition(x) |> dplyr::as_tibble(),
+    dplyr::tibble(
+      "cohort_definition_id" = 1L,
+      "number_records" = 0L,
+      "number_subjects" = 0L,
+      "reason_id" = 1L,
+      "reason" = "Concept set: a",
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
+    )
+  )
   expect_true(nrow(dplyr::collect(attr(x, "cohort_codelist"))) == 1)
 
   # simple exampe ----
-  if(dbToTest == "duckdb CDMConnector") {
+  if (dbToTest == "duckdb CDMConnector") {
     startTempTables <- countDuckdbTempTables(
       con = attr(omopgenerics::cdmSource(cdm),
                  "dbcon"))
@@ -131,7 +142,7 @@ test_that("initial tests", {
   expect_no_error(cohort <- conceptCohort(cdm = cdm,
                                           conceptSet = list(a = 1L),
                                           name = "my_cohort"))
-  if(dbToTest == "duckdb CDMConnector") {
+  if (dbToTest == "duckdb CDMConnector") {
     endTempTables <- countDuckdbTempTables(
       con = attr(omopgenerics::cdmSource(cdm),
                  "dbcon"))
@@ -161,14 +172,11 @@ test_that("initial tests", {
     attrition(cohort) |> dplyr::as_tibble(),
     dplyr::tibble(
       "cohort_definition_id" = 1L,
-      "number_records" = c(5L, 5L, 4L),
+      "number_records" = 4L,
       "number_subjects" = 2L,
-      "reason_id" = 1:3L,
-      "reason" = c(
-        "Initial qualifying events", "Record in observation",
-        "Merge overlapping records"
-      ),
-      "excluded_records" = c(0L, 0L, 1L),
+      "reason_id" = 1L,
+      "reason" = "Concept set: a",
+      "excluded_records" = 0L,
       "excluded_subjects" = 0L
     )
   )
@@ -245,7 +253,7 @@ test_that("initial tests", {
   )
   expect_equal(
     attrition(cohort)$reason,
-    c('Initial qualifying events', 'Record in observation', 'Drop duplicate records')
+    "Concept set: c"
   )
   expect_warning(cohort <- conceptCohort(
     cdm = cdm,
@@ -341,12 +349,12 @@ test_that("initial tests", {
   cdm$drug_exposure <- cdm$drug_exposure |>
     dplyr::select(!"drug_source_concept_id")
   expect_no_error(conceptCohort(cdm, conceptSet = list("a" = 5L),
-                name = "cohort",
-                table = "drug_exposure"))
+                                name = "cohort",
+                                table = "drug_exposure"))
   expect_error(conceptCohort(cdm, conceptSet = list("a" = 5L),
-                useSourceFields = TRUE,
-                name = "cohort",
-                table = "drug_exposure"))
+                             useSourceFields = TRUE,
+                             name = "cohort",
+                             table = "drug_exposure"))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
   dropCreatedTables(cdm = cdm)
@@ -412,8 +420,8 @@ test_that("out of observation", {
   expect_true(all(cdm$cohort1 |>
                     dplyr::pull("subject_id") %in% c(1, 4)))
   expect_true(all(cdm$cohort1 |>
-                dplyr::filter(cohort_definition_id == 1) |>
-                dplyr::pull("cohort_start_date") |> sort() == as.Date(c("2010-01-01", "2011-03-07"))))
+                    dplyr::filter(cohort_definition_id == 1) |>
+                    dplyr::pull("cohort_start_date") |> sort() == as.Date(c("2010-01-01", "2011-03-07"))))
   expect_true(all(cdm$cohort1 |>
                     dplyr::filter(cohort_definition_id == 1) |>
                     dplyr::pull("cohort_end_date") |> sort() == as.Date(c("2011-03-07", "2012-03-11"))))
@@ -621,8 +629,17 @@ test_that("overlap option", {
                               "2020-01-08",
                               "2020-01-21",
                               "2020-01-21"))))
-  expect_true(
-    attrition(cdm$cohort_1) |> dplyr::filter(reason_id == 3 & cohort_definition_id == 1) |> dplyr::pull(excluded_records) == 2
+  expect_identical(
+    attrition(cdm$cohort_1) |> dplyr::as_tibble(),
+    dplyr::tibble(
+      "cohort_definition_id" = c(1L, 2L),
+      "number_records" = c(3L, 1L),
+      "number_subjects" = c(2L, 1L),
+      "reason_id" = 1L,
+      "reason" = c("Concept set: a", "Concept set: b"),
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
+    )
   )
 
   expect_no_error(cdm$cohort_2 <- conceptCohort(cdm = cdm,
@@ -766,7 +783,18 @@ test_that("overlap option", {
   expect_true((cdm$cohort_8 |> dplyr::pull("cohort_end_date")) == as.Date("2020-01-30"))
 
   # check attrition when >1 observation period
-  expect_true(all(unique(attrition(cdm$cohort_8)$excluded_records) == c(0, 1)))
+  expect_identical(
+    attrition(cdm$cohort_8) |> dplyr::as_tibble(),
+    dplyr::tibble(
+      "cohort_definition_id" = 1L,
+      "number_records" = 1L,
+      "number_subjects" = 1L,
+      "reason_id" = 1L,
+      "reason" = "Concept set: a",
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
+    )
+  )
 
   dropCreatedTables(cdm = cdm)
 })
@@ -904,15 +932,15 @@ test_that("typeConceptId", {
   skip_on_cran()
   cdm <- omock::mockVocabularySet() |>
     omock::mockCdmFromTables(tables = list(
-    condition_occurrence = dplyr::tibble(
-      condition_occurrence_id = 1:5L,
-      person_id = 1:5L,
-      condition_concept_id = 35208414L,
-      condition_start_date = as.Date("2020-01-01"),
-      condition_end_date = condition_start_date,
-      condition_type_concept_id = c(rep(32817L, 3L), rep(32879L, 2L))
-    )
-  )) |>
+      condition_occurrence = dplyr::tibble(
+        condition_occurrence_id = 1:5L,
+        person_id = 1:5L,
+        condition_concept_id = 35208414L,
+        condition_start_date = as.Date("2020-01-01"),
+        condition_end_date = condition_start_date,
+        condition_type_concept_id = c(rep(32817L, 3L), rep(32879L, 2L))
+      )
+    )) |>
     copyCdm()
 
   codelist <- list(my_concept = 35208414L)
@@ -1069,6 +1097,111 @@ test_that("subsetCohort as a cdm table", {
       subsetCohort = "not_a_table"
     )
   )
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("reason argument", {
+  skip_on_cran()
+  cdm <- omock::mockPerson(nPerson = 2)
+  cdm <- omopgenerics::insertTable(
+    cdm = cdm, name = "observation_period", table = dplyr::tibble(
+      "observation_period_id" = c(1L, 2L),
+      "person_id" = c(1L, 2L),
+      "observation_period_start_date" = as.Date("2000-01-01"),
+      "observation_period_end_date" = as.Date("2025-01-01"),
+      "period_type_concept_id" = NA_integer_
+    )
+  )
+  cdm <- omopgenerics::insertTable(
+    cdm = cdm, name = "concept", table = dplyr::tibble(
+      "concept_id" = c(1L, 2L),
+      "concept_name" = c("concept 1", "concept 2"),
+      "domain_id" = "drug",
+      "vocabulary_id" = NA_character_,
+      "concept_class_id" = NA_character_,
+      "concept_code" = NA_character_,
+      "valid_start_date" = as.Date(NA),
+      "valid_end_date" = as.Date(NA)
+    )
+  )
+  cdm <- omopgenerics::insertTable(
+    cdm = cdm, name = "drug_exposure", table = dplyr::tibble(
+      "drug_exposure_id" = c(1L, 2L),
+      "person_id" = c(1L, 2L),
+      "drug_concept_id" = c(1L, 2L),
+      "drug_exposure_start_date" = as.Date(c("2020-01-01", "2020-02-01")),
+      "drug_exposure_end_date" = as.Date(c("2020-01-10", "2020-02-10")),
+      "drug_type_concept_id" = 1L
+    )
+  )
+  cdm <- cdm |> copyCdm()
+
+  # custom glue reason
+  cdm$cohort_glue <- conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L, drug_b = 2L),
+    name = "cohort_glue",
+    reason = "Exposure to {concept_set}"
+  )
+  expect_identical(
+    attrition(cdm$cohort_glue)$reason,
+    c("Exposure to drug_a", "Exposure to drug_b")
+  )
+
+  # custom character vector reason (one per cohort)
+  cdm$cohort_vec <- conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L, drug_b = 2L),
+    name = "cohort_vec",
+    reason = c("First cohort", "Second cohort")
+  )
+  expect_identical(
+    attrition(cdm$cohort_vec)$reason,
+    c("First cohort", "Second cohort")
+  )
+
+  # custom reason preserved on empty cohort return
+  cdm$cohort_empty_type <- conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L, drug_b = 2L),
+    name = "cohort_empty_type",
+    typeConceptId = integer(),
+    reason = "Exposure to {concept_set}"
+  )
+  expect_identical(
+    attrition(cdm$cohort_empty_type) |> dplyr::as_tibble(),
+    dplyr::tibble(
+      "cohort_definition_id" = c(1L, 2L),
+      "number_records" = 0L,
+      "number_subjects" = 0L,
+      "reason_id" = 1L,
+      "reason" = c("Exposure to drug_a", "Exposure to drug_b"),
+      "excluded_records" = 0L,
+      "excluded_subjects" = 0L
+    )
+  )
+
+  # invalid reason inputs
+  expect_error(conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L, drug_b = 2L),
+    name = "cohort_err",
+    reason = "Single reason without glue"
+  ))
+  expect_error(conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L),
+    name = "cohort_err",
+    reason = "Unknown {placeholder}"
+  ))
+  expect_error(conceptCohort(
+    cdm = cdm,
+    conceptSet = list(drug_a = 1L),
+    name = "cohort_err",
+    reason = 123
+  ))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
   dropCreatedTables(cdm = cdm)
