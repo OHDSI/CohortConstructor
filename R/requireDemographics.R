@@ -5,6 +5,8 @@
 #' satisfy the specified age criteria.
 #'
 #' @inheritParams requireDemographics
+#' @param ageUnit Unit for `ageRange`: either `"years"` (default) or `"days"`.
+#'   Only a single unit is allowed.
 #' @param reason `r reasonDoc("age")`
 #'
 #' @return The cohort table with only records for individuals satisfying the
@@ -21,16 +23,18 @@
 #' }
 requireAge <- function(cohort,
                        ageRange,
+                       ageUnit = "years",
                        cohortId = NULL,
                        indexDate = "cohort_start_date",
                        atFirst = FALSE,
-                       reason = "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
+                       reason = "Age requirement: {ageRange[1]} to {ageRange[2]} {ageUnit}{atFirst}",
                        name = tableName(cohort)) {
   cohort <- demographicsFilter(
     cohort = cohort,
     cohortId = {{cohortId}},
     indexDate = indexDate,
     ageRange = ageRange,
+    ageUnit = ageUnit,
     sex = "Both",
     minPriorObservation = 0,
     minFutureObservation = 0,
@@ -197,6 +201,7 @@ demographicsFilter <- function(cohort,
                                cohortId,
                                indexDate,
                                ageRange,
+                               ageUnit = "years",
                                sex,
                                minPriorObservation,
                                minFutureObservation,
@@ -215,6 +220,7 @@ demographicsFilter <- function(cohort,
   validateCohortColumn(indexDate, cohort, class = "date")
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   ageRange <- validateDemographicRequirements(ageRange, sex, minPriorObservation, minFutureObservation)
+  omopgenerics::assertChoice(ageUnit, choices = c("years", "days"), length = 1)
   omopgenerics::assertLogical(atFirst, length = 1)
   atFirstReason <- ifelse(atFirst, ". Requirement applied to the first entry", "")
   requirementIds <- which(c(reqAge, reqSex, reqPriorObservation, reqFutureObservation))
@@ -222,6 +228,7 @@ demographicsFilter <- function(cohort,
     reason = reason,
     len = length(requirementIds),
     ageRange = ageRange[[1]],
+    ageUnit = ageUnit,
     sex = sex,
     minPriorObservation = minPriorObservation,
     minFutureObservation = minFutureObservation,
@@ -241,8 +248,8 @@ demographicsFilter <- function(cohort,
   }
 
   # output cohort attributes ----
-  reqCols <- c("age_range", "sex", "min_prior_observation", "min_future_observation")[c(
-    reqAge, reqSex, reqPriorObservation, reqFutureObservation
+  reqCols <- c("age_range", "age_unit", "sex", "min_prior_observation", "min_future_observation")[c(
+    reqAge, reqAge, reqSex, reqPriorObservation, reqFutureObservation
   )]
 
   # new settings
@@ -274,6 +281,7 @@ demographicsFilter <- function(cohort,
       dplyr::tibble(
         "cohort_definition_id" = cohortId,
         "age_range" = paste0(ageRange[[1]][1], "_", ageRange[[1]][2]),
+        "age_unit" = ageUnit,
         "sex" = sex,
         "min_prior_observation" = minPriorObservation,
         "min_future_observation" = minFutureObservation
@@ -300,20 +308,43 @@ demographicsFilter <- function(cohort,
   # because the cohort table passed to the function might have extra columns
   # that would conflict with ones we'll add, we'll take the core table first
   # join later
-  newCols <- uniqueColumnName(cdm[[tmpNewCohort]], n = 4)
-  cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
-    PatientProfiles::addDemographics(
-      indexDate = indexDate,
-      age = reqAge,
-      ageName = newCols[1],
-      sex = reqSex,
-      sexName = newCols[2],
-      priorObservation = reqPriorObservation,
-      priorObservationName = newCols[3],
-      futureObservation = reqFutureObservation,
-      futureObservationName = newCols[4],
-      name = tmpNewCohort
-    )
+  newCols <- uniqueColumnName(cdm[[tmpNewCohort]], n = 5)
+  reqAgeYears <- reqAge && ageUnit == "years"
+  if (reqAgeYears || reqSex || reqPriorObservation || reqFutureObservation) {
+    cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
+      PatientProfiles::addDemographics(
+        indexDate = indexDate,
+        age = reqAgeYears,
+        ageName = newCols[1],
+        sex = reqSex,
+        sexName = newCols[2],
+        priorObservation = reqPriorObservation,
+        priorObservationName = newCols[3],
+        futureObservation = reqFutureObservation,
+        futureObservationName = newCols[4],
+        name = tmpNewCohort
+      )
+  }
+
+  if (reqAge && ageUnit == "days") {
+    cdm[[tmpNewCohort]] <- cdm[[tmpNewCohort]] |>
+      PatientProfiles::addDateOfBirth(
+        dateOfBirthName = newCols[5],
+        name = tmpNewCohort
+      ) |>
+      dplyr::mutate(
+        !!newCols[1] := as.integer(clock::date_count_between(
+          start = .data[[newCols[5]]],
+          end = .data[[indexDate]],
+          precision = "day"
+        ))
+      ) |>
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_demographicsFilter_ageDays_"
+      )
+  }
 
   min_age <- ageRange[[1]][1]
   max_age <- ageRange[[1]][2]
