@@ -42,6 +42,8 @@ attrition. If \code{cohortId} is invalid or empty, a warning is issued
 and an empty \code{cohort_table} is returned.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
 \code{trimDemographics()} resets the cohort start and end dates and filters
 records so that the specified demographic criteria (age range, sex, minimum
 prior observation, and minimum future observation) are satisfied.

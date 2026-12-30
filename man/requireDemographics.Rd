@@ -48,6 +48,8 @@ The cohort table with only records for individuals satisfying the
 demographic requirements
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
 \code{requireDemographics()} filters cohort records, keeping only records where
 individuals satisfy the specified demographic criteria. The criteria cover
 age range (\code{ageRange}), sex (\code{sex}), minimum prior observation

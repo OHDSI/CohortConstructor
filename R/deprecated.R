@@ -1,6 +1,9 @@
 #' Restrict cohort on patient demographics
 #'
 #' @description
+#'
+#' `r lifecycle::badge("deprecated")`
+#'
 #' `requireDemographics()` filters cohort records, keeping only records where
 #' individuals satisfy the specified demographic criteria. The criteria cover
 #' age range (`ageRange`), sex (`sex`), minimum prior observation
@@ -37,6 +40,9 @@ requireDemographics <- function(cohort,
 #' Trim cohort on patient demographics
 #'
 #' @description
+#'
+#' `r lifecycle::badge("deprecated")`
+#'
 #' `trimDemographics()` resets the cohort start and end dates and filters
 #' records so that the specified demographic criteria (age range, sex, minimum
 #' prior observation, and minimum future observation) are satisfied.
@@ -70,6 +76,9 @@ trimDemographics <- function(cohort,
 #' Create cohorts based on patient demographics
 #'
 #' @description
+#'
+#' `r lifecycle::badge("deprecated")`
+#'
 #' `demographicsCohort()` creates a cohort table based on patient
 #' characteristics. If and when an individual satisfies all the criteria they
 #' enter the cohort. When they stop satisfying any of the criteria their
@@ -83,28 +92,6 @@ trimDemographics <- function(cohort,
 #'   `name`.
 #'
 #' @export
-#'
-#' @examples
-#' \donttest{
-#' library(CohortConstructor)
-#'
-#' cdm <- mockCohortConstructor()
-#'
-#' cohort <-  cdm |>
-#'     demographicsCohort(name = "cohort3", ageRange = c(18,40), sex = "Male")
-#'
-#' attrition(cohort)
-#'
-#' # Can also create multiple demographic cohorts, and add minimum prior history requirements.
-#'
-#' cohort <- cdm |>
-#'     demographicsCohort(name = "cohort4",
-#'     ageRange = list(c(0, 19),c(20, 64),c(65, 150)),
-#'     sex = c("Male", "Female", "Both"),
-#'     minPriorObservation = 365)
-#'
-#'attrition(cohort)
-#'}
 demographicsCohort <- function(cdm,
                                name,
                                ageRange = NULL,
