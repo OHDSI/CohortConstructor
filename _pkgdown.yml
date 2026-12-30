@@ -17,7 +17,6 @@ reference:
 - contents:
   - conceptCohort
   - deathCohort
-  - demographicsCohort
   - measurementCohort
   - ageCohort
   - customCohort
@@ -35,9 +34,6 @@ reference:
   - requireSex
   - requirePriorObservation
   - requireFutureObservation
-- subtitle: Impose multiple demographic requirements on existing cohorts
-- contents:
-  - requireDemographics
 - subtitle: Impose requirements of presence or absence in other cohorts, concept sets, or table
 - contents:
   - requireCohortIntersect
@@ -45,7 +41,7 @@ reference:
   - requireTableIntersect
 - subtitle: Update cohort start and end dates
 - contents:
-  - matches("^trim|exit|entry|padCohortDate|padCohortStart|padCohortEnd")
+  - matches("^trimAge|trimPriorObservation|trimFutureObservation|trimDuration|trimToDateRange|exit|entry|padCohortDate|padCohortStart|padCohortEnd")
 - subtitle: Concatanate cohort entries
 - contents:
   - collapseCohorts
@@ -83,3 +79,8 @@ reference:
 - contents:
   - renameCohort
   - addCohortTableIndex
+- subtitle: Deprecated functions
+- contents:
+  - demographicsCohort
+  - requireDemographics
+  - trimDemographics
