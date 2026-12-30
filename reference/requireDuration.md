@@ -61,7 +61,7 @@ required duration dropped
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpGe2W1m/id_boq' already exists
+#> Warning: '/tmp/RtmpckPLSq/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireDuration(daysInCohort = c(2, Inf))

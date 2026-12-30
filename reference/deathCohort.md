@@ -8,13 +8,19 @@ restricted by standard cohort requirements via `fulfillCohortReqs()`
 (without using records before observation). If `subsetCohort` is
 supplied, records are inner-joined to subjects in that cohort table (and
 optionally filtered to `subsetCohortId`). Finally, only the earliest
-death record per `subject_id` is retained and attrition steps are
-recorded.
+death record per `subject_id` is retained and attrition is recorded with
+`reason`.
 
 ## Usage
 
 ``` r
-deathCohort(cdm, name, subsetCohort = NULL, subsetCohortId = NULL)
+deathCohort(
+  cdm,
+  name,
+  subsetCohort = NULL,
+  subsetCohortId = NULL,
+  reason = "Death record"
+)
 ```
 
 ## Arguments
@@ -40,6 +46,11 @@ deathCohort(cdm, name, subsetCohort = NULL, subsetCohortId = NULL)
   include. If none are provided, all cohorts from the `subsetCohort` are
   included.
 
+- reason:
+
+  Glue expressions can contain:
+  [`{}`](https://rdrr.io/r/base/Paren.html).
+
 ## Value
 
 A `cohort_table` object stored in `cdm` under `name` containing the
@@ -52,7 +63,7 @@ death cohort.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpGe2W1m/id_mds' already exists
+#> Warning: '/tmp/RtmpckPLSq/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 # Generate a death cohort
@@ -62,7 +73,7 @@ death_cohort <- deathCohort(cdm, name = "death_cohort")
 death_cohort
 #> # A tibble: 10 × 4
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
-#>                   <int>      <int> <date>            <date>         
+#>  *                <int>      <int> <date>            <date>         
 #>  1                    1         14 2005-01-07        2005-01-07     
 #>  2                    1         34 2008-02-07        2008-02-07     
 #>  3                    1         59 2009-05-28        2009-05-28     
@@ -83,13 +94,10 @@ death_cohort <- deathCohort(cdm, name = "death_cohort", subsetCohort = "my_cohor
 #> ℹ Applying cohort requirements.
 #> ✔ Cohort death_cohort created.
 death_cohort |> attrition()
-#> # A tibble: 4 × 7
-#>   cohort_definition_id number_records number_subjects reason_id reason          
-#>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1             10              10         1 Initial qualify…
-#> 2                    1             10              10         2 Record in obser…
-#> 3                    1              1               1         3 In subset cohor…
-#> 4                    1              1               1         4 First death rec…
+#> # A tibble: 1 × 7
+#>   cohort_definition_id number_records number_subjects reason_id reason      
+#>                  <int>          <int>           <int>     <int> <chr>       
+#> 1                    1              1               1         1 Death record
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 # }
 ```

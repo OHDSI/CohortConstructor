@@ -70,7 +70,7 @@ fall within the resolved year bounds.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpGe2W1m/id_diu' already exists
+#> Warning: '/tmp/RtmpckPLSq/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>

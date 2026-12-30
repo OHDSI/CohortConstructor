@@ -16,7 +16,8 @@ customCohort(
   overlap = "merge",
   useRecordsBeforeObservation = FALSE,
   subsetCohort = NULL,
-  subsetCohortId = NULL
+  subsetCohortId = NULL,
+  reason = "Custom cohort: {cohort_name}"
 )
 ```
 
@@ -80,6 +81,11 @@ customCohort(
   include. If none are provided, all cohorts from the `subsetCohort` are
   included.
 
+- reason:
+
+  Glue expressions can contain:
+  [`{}`](https://rdrr.io/r/base/Paren.html).
+
 ## Value
 
 A `cohort_table` object stored in `cdm` under `name`. Returns an empty
@@ -92,7 +98,7 @@ individuals, or if no matching records are found.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpGe2W1m/id_mds' already exists
+#> Warning: '/tmp/RtmpckPLSq/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")
@@ -105,9 +111,9 @@ cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "co
 cdm$cohort |>
   attrition()
 #> # A tibble: 1 × 7
-#>   cohort_definition_id number_records number_subjects reason_id reason          
-#>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1              0               0         1 Initial qualify…
+#>   cohort_definition_id number_records number_subjects reason_id reason        
+#>                  <int>          <int>           <int>     <int> <chr>         
+#> 1                    1              0               0         1 Concept set: a
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 
 # Create a cohort based on a concept set. The cohort exit is set to the event start date.
@@ -137,8 +143,8 @@ cdm$study_cohort |>
 #> # A tibble: 2 × 7
 #>   cohort_definition_id number_records number_subjects reason_id reason          
 #>                  <int>          <int>           <int>     <int> <chr>           
-#> 1                    1              0               0         1 Qualifying init…
-#> 2                    2              0               0         1 Qualifying init…
+#> 1                    1              0               0         1 Concept set: ni…
+#> 2                    2              0               0         1 Concept set: po…
 #> # ℹ 2 more variables: excluded_records <int>, excluded_subjects <int>
 # }
 ```

@@ -50,11 +50,11 @@ benchmark_results <- benchmarkCohortConstructor(
   runCohortConstructorDefinition = FALSE,
   runCohortConstructorDomain = TRUE
 )
-#> cc_set_no_strata: 101.011 sec elapsed
-#> cc_set_strata: 1.165 sec elapsed
+#> cc_set_no_strata: 63.804 sec elapsed
+#> cc_set_strata: 0.752 sec elapsed
 benchmark_results |> 
   glimpse()
-#> Rows: 229
+#> Rows: 189
 #> Columns: 13
 #> $ result_id        <int> 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9,…
 #> $ cdm_name         <chr> "GiBleed", "GiBleed", "GiBleed", "GiBleed", "GiBleed"…

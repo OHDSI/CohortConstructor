@@ -30,7 +30,8 @@ measurementCohort(
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
   subsetCohort = NULL,
-  subsetCohortId = NULL
+  subsetCohortId = NULL,
+  reason = "Measurement: {cohort_name}"
 )
 ```
 
@@ -113,6 +114,11 @@ measurementCohort(
   include. If none are provided, all cohorts from the `subsetCohort` are
   included.
 
+- reason:
+
+  Glue expressions can contain:
+  [`{}`](https://rdrr.io/r/base/Paren.html).
+
 ## Value
 
 A `cohort_table` object stored in `cdm` under `name`, containing the
@@ -174,7 +180,7 @@ cdm$cohort <- measurementCohort(
 cdm$cohort
 #> # A tibble: 2 × 4
 #>   cohort_definition_id subject_id cohort_start_date cohort_end_date
-#>                  <int>      <int> <date>            <date>         
+#> *                <int>      <int> <date>            <date>         
 #> 1                    1          1 2000-07-01        2000-07-01     
 #> 2                    1          3 2015-02-19        2015-02-19     
 
