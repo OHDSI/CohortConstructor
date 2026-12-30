@@ -15,7 +15,8 @@ conceptCohort(
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
   subsetCohort = NULL,
-  subsetCohortId = NULL
+  subsetCohortId = NULL,
+  reason = "Concept set: {concept_set}"
 )
 }
 \arguments{
@@ -74,6 +75,8 @@ subsetting is applied.}
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
+
+\item{reason}{Glue expressions can contain: \code{{}}.}
 }
 \value{
 A \code{cohort_table} object (\code{cdm[[name]]}) containing columns

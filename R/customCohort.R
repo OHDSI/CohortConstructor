@@ -20,6 +20,7 @@
 #' "merge", cohort end will be the latest end date. If "extend",
 #' cohort end date will be set by adding together the total days
 #' from each of the overlapping records.
+#' @param reason `r reasonDoc("custom")`
 #'
 #' @export
 #'
@@ -65,7 +66,8 @@ customCohort <- function(cdm,
                          overlap = "merge",
                          useRecordsBeforeObservation = FALSE,
                          subsetCohort = NULL,
-                         subsetCohortId = NULL) {
+                         subsetCohortId = NULL,
+                         reason = "Custom cohort: {cohort_name}") {
 
   # initial input validation
   name <- omopgenerics::validateNameArgument(name, validation = "warning")
@@ -115,15 +117,27 @@ customCohort <- function(cdm,
   tmpPref <- omopgenerics::tmpPrefix()
   on.exit(omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tmpPref)))
 
-  # empty concept set
+  # empty values
   cohortSet <- conceptSetToCohortSet(values, cdm)
   if (length(values) == 0) {
+    omopgenerics::assertCharacter(reason, minNumCharacter = 1)
     cli::cli_inform(c("i" = "Empty values provided, returning empty cohort"))
-    cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-    cdm[[name]] <- cdm[[name]] |>
-      omopgenerics::newCohortTable(cohortSetRef = cohortSet)
-    return(cdm[[name]])
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      cohortCodelist = NULL,
+      empty = TRUE
+    ))
   }
+
+  reasons <- validateReason(
+    reason = reason,
+    len = nrow(cohortSet),
+    cohort_name = cohortSet$cohort_name,
+    table = rep(paste(table, collapse = ", "), nrow(cohortSet)),
+    field = rep(field, nrow(cohortSet))
+  )
 
   # codelist attribute
   cohortCodelist <- valuesToCohortCodelist(values)
@@ -162,18 +176,14 @@ customCohort <- function(cdm,
         "There are no individuals in the `subsetCohort` table provided. Returning empty cohort."
       }
       cli::cli_warn(msg)
-      cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-      cdm[[name]] <- cdm[[name]] |>
-        omopgenerics::newCohortTable(
-          cohortSetRef = cohortSet,
-          cohortAttritionRef = dplyr::tibble(
-            "cohort_definition_id" = cohortSet$cohort_definition_id,
-            "number_records" = 0L, "number_subjects" = 0L,
-            "reason_id" = 1L, "reason" = "Qualifying initial events",
-            "excluded_records" = NA_integer_, "excluded_subjects" = NA_integer_
-          )
-        )
-      return(cdm[[name]])
+      return(finaliseConceptCohort(
+        cdm = cdm,
+        name = name,
+        cohortSet = cohortSet,
+        reasons = reasons,
+        cohortCodelist = NULL,
+        empty = TRUE
+      ))
     }
 
     addIndex(
@@ -199,36 +209,17 @@ customCohort <- function(cdm,
 
   cdm[[tableCohortCodelist]] <- NULL
 
-  if (cdm[[name]] |>
-      utils::head(1) |>
-      dplyr::tally() |>
-      dplyr::pull("n") == 0) {
+  if (omopgenerics::isTableEmpty(cdm[[name]])) {
     cli::cli_inform(c("i" = "No cohort entries found, returning empty cohort table."))
-    cdm[[name]] <- cdm[[name]] |>
-      dplyr::select(
-        "cohort_definition_id",
-        "subject_id",
-        "cohort_start_date",
-        "cohort_end_date"
-      ) |>
-      omopgenerics::newCohortTable(
-        cohortSetRef = cohortSet,
-        cohortAttritionRef = NULL,
-        cohortCodelistRef = NULL,
-        .softValidation = TRUE
-      )
-
-    return(cdm[[name]])
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      reasons = reasons,
+      cohortCodelist = NULL,
+      empty = TRUE
+    ))
   }
-
-  cli::cli_inform(c("i" = "Creating cohort attributes."))
-  cdm[[name]] <- cdm[[name]] |>
-    omopgenerics::newCohortTable(
-      cohortSetRef = cohortSet,
-      cohortAttritionRef = NULL,
-      cohortCodelistRef = NULL,
-      .softValidation = TRUE
-    )
 
   addIndex(
     cohort = cdm[[name]],
@@ -239,49 +230,49 @@ customCohort <- function(cdm,
   cdm[[name]] <- fulfillCohortReqs(
     cdm = cdm,
     name = name,
-    useRecordsBeforeObservation = useRecordsBeforeObservation
+    useRecordsBeforeObservation = useRecordsBeforeObservation,
+    recordAttrition = FALSE
   )
 
   if (overlap == "merge") {
     if (exit == "event_end_date") {
       cli::cli_inform(c("i" = "Merging overlapping records."))
-      reason <- "Merge overlapping records"
       cdm[[name]] <- cdm[[name]] |>
-        joinOverlap(name = name, gap = 0) |>
-        omopgenerics::recordCohortAttrition(reason = reason)
+        joinOverlap(name = name, gap = 0)
     } else if (exit == "event_start_date") {
       cli::cli_inform(c("i" = "Dropping duplicated records."))
-      reason <- "Drop duplicate records"
       cdm[[name]] <- cdm[[name]] |>
         dplyr::distinct(
           .data$cohort_definition_id, .data$subject_id, .data$cohort_start_date,
           .data$cohort_end_date
         ) |>
-        dplyr::compute(name = name) |>
-        omopgenerics::recordCohortAttrition(reason = reason)
+        dplyr::compute(name = name)
     }
   }
 
   if (overlap == "extend") {
     cli::cli_inform(c("i" = "Adding overlapping records."))
     cdm[[name]] <- cdm[[name]] |>
-      extendOverlap(name = name) |>
-      omopgenerics::recordCohortAttrition(reason = "Add overlapping records")
+      extendOverlap(name = name)
 
     # adding days might mean we no longer satisfy cohort requirements
-    cli::cli_inform(c("i" = "Re-appplying cohort requirements."))
+    cli::cli_inform(c("i" = "Re-applying cohort requirements."))
     cdm[[name]] <- fulfillCohortReqs(
       cdm = cdm,
       name = name,
-      useRecordsBeforeObservation = useRecordsBeforeObservation
+      useRecordsBeforeObservation = useRecordsBeforeObservation,
+      recordAttrition = FALSE
     )
   }
 
-  cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
-
-  addIndex(
-    cohort = cdm[[name]],
-    cols = c("subject_id", "cohort_start_date")
+  cli::cli_inform(c("i" = "Creating cohort attributes."))
+  cdm[[name]] <- finaliseConceptCohort(
+    cdm = cdm,
+    name = name,
+    cohortSet = cohortSet,
+    reasons = reasons,
+    cohortCodelist = NULL,
+    empty = FALSE
   )
 
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
@@ -303,18 +294,17 @@ valuesToCohortCodelist <- function(values) {
                   "value"
     )
 }
+
 uploadValuesCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, table) {
+  cohortCodelist <- cohortCodelist |>
+    dplyr::select("cohort_definition_id", "value") |>
+    dplyr::mutate(table = tolower(.env$table))
 
-    cohortCodelist <- cohortCodelist |>
-      dplyr::select("cohort_definition_id", "value") |>
-      dplyr::mutate(table = tolower(.env$table))
-
-    cdm <- omopgenerics::insertTable(
-      cdm = cdm,
-      name = tableCohortCodelist,
-      table = cohortCodelist
-    )
-
+  cdm <- omopgenerics::insertTable(
+    cdm = cdm,
+    name = tableCohortCodelist,
+    table = cohortCodelist
+  )
 
   cdm
 }
@@ -330,9 +320,9 @@ unerafiedValuesCohort <- function(cdm,
                                   tablePrefix) {
 
   tables <- sort(cdm[[tableCohortCodelist]] |>
-                    dplyr::select("table") |>
-                    dplyr::distinct() |>
-                    dplyr::pull())
+                   dplyr::select("table") |>
+                   dplyr::distinct() |>
+                   dplyr::pull())
 
   tableRef <- domainsData |>
     dplyr::filter(.data$table %in% .env$tables)
@@ -369,10 +359,7 @@ unerafiedValuesCohort <- function(cdm,
         domain, nameK, subsetIndividuals, tablePrefix = tablePrefix
       )
 
-      if (valuesCohort |>
-          utils::head(1) |>
-          dplyr::tally() |>
-          dplyr::pull("n") > 0) {
+      if (!omopgenerics::isTableEmpty(valuesCohort)) {
         cohorts[[k]] <- valuesCohort
       }
     } else {
@@ -416,13 +403,13 @@ getValuesCohort <- function(cdm,
                             subsetIndividuals,
                             tablePrefix) {
 
-  if(!field %in% colnames(cdm[[table]])){
+  if (!field %in% colnames(cdm[[table]])) {
     cli::cli_abort("{field} not found in {table} table")
   }
-  if(!start %in% colnames(cdm[[table]])){
+  if (!start %in% colnames(cdm[[table]])) {
     cli::cli_abort("{start} not found in {table} table")
   }
-  if(!end %in% colnames(cdm[[table]])){
+  if (!end %in% colnames(cdm[[table]])) {
     cli::cli_abort("{end} not found in {table} table")
   }
 
@@ -435,22 +422,22 @@ getValuesCohort <- function(cdm,
                    name = paste0(tablePrefix, "temp_codelist_cohort_id"),
                    logPrefix = "CohortConstructor_tempCodelistCohortId_")
   # codelist only (will use for main join)
-  cdm[[paste0(tablePrefix, "temp_codelist")]] <-cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]] |>
+  cdm[[paste0(tablePrefix, "temp_codelist")]] <- cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]] |>
     dplyr::select("value") |>
     dplyr::distinct() |>
     dplyr::compute(temporary = FALSE,
                    name = paste0(tablePrefix, "temp_codelist"),
                    logPrefix = "CohortConstructor_tempCodelist_")
 
-    addIndex(
-      cohort = cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]],
-      cols = c("cohort_definition_id", "value")
-    )
-    addIndex(
-      cohort = cdm[[paste0(tablePrefix, "temp_codelist")]],
-      cols = "value",
-      unique = TRUE
-    )
+  addIndex(
+    cohort = cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]],
+    cols = c("cohort_definition_id", "value")
+  )
+  addIndex(
+    cohort = cdm[[paste0(tablePrefix, "temp_codelist")]],
+    cols = "value",
+    unique = TRUE
+  )
 
   if (is.null(subsetIndividuals)) {
     tempCohort <- cdm[[table]] |>
@@ -458,7 +445,8 @@ getValuesCohort <- function(cdm,
         "subject_id" = "person_id",
         "value" = dplyr::all_of(.env$field),
         "cohort_start_date" = dplyr::all_of(.env$start),
-        "cohort_end_date" = dplyr::all_of(.env$end)) |>
+        "cohort_end_date" = dplyr::all_of(.env$end)
+      ) |>
       dplyr::inner_join(
         cdm[[paste0(tablePrefix, "temp_codelist")]],
         by = "value"
@@ -472,15 +460,16 @@ getValuesCohort <- function(cdm,
         "subject_id" = "person_id",
         "value" = dplyr::all_of(.env$field),
         "cohort_start_date" = dplyr::all_of(.env$start),
-        "cohort_end_date" = dplyr::all_of(.env$end)) |>
-      dplyr::inner_join(subsetIndividuals,  by = "subject_id") |>
+        "cohort_end_date" = dplyr::all_of(.env$end)
+      ) |>
+      dplyr::inner_join(subsetIndividuals, by = "subject_id") |>
       dplyr::compute(temporary = FALSE, name = name,
                      logPrefix = "CohortConstructor_subsetIndividuals_")
 
     tempCohort <- tempCohort |>
       dplyr::inner_join(
         cdm[[paste0(tablePrefix, "temp_codelist")]],
-        by =  "value"
+        by = "value"
       ) |>
       dplyr::compute(temporary = FALSE, name = name,
                      logPrefix = "CohortConstructor_tempCohort_")
@@ -488,7 +477,8 @@ getValuesCohort <- function(cdm,
   tempCohort <- tempCohort |>
     dplyr::inner_join(
       cdm[[paste0(tablePrefix, "temp_codelist_cohort_id")]],
-      by = "value") |>
+      by = "value"
+    ) |>
     dplyr::select("cohort_definition_id",
                   "subject_id",
                   "cohort_start_date",

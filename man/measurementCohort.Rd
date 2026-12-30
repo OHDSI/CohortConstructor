@@ -15,7 +15,8 @@ measurementCohort(
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
   subsetCohort = NULL,
-  subsetCohortId = NULL
+  subsetCohortId = NULL,
+  reason = "Measurement: {cohort_name}"
 )
 }
 \arguments{
@@ -75,6 +76,8 @@ subsetting is applied.}
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
+
+\item{reason}{Glue expressions can contain: \code{{}}.}
 }
 \value{
 A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing

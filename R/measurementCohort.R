@@ -30,6 +30,7 @@
 #' `unit_concept_id` that will be used for that range.
 #' @param table Character vector specifying which OMOP tables to use. Accepts
 #'   "measurement", "observation", or both. Defaults to `NULL`.
+#' @param reason `r reasonDoc("measurement")`
 #'
 #' @return A `cohort_table` object stored in `cdm` under `name`, containing
 #'   the cohort set, attrition, and codelist attributes.
@@ -113,7 +114,8 @@ measurementCohort <- function(cdm,
                               useRecordsBeforeObservation = FALSE,
                               useSourceFields = FALSE,
                               subsetCohort = NULL,
-                              subsetCohortId = NULL) {
+                              subsetCohortId = NULL,
+                              reason = "Measurement: {cohort_name}") {
   # initial input validation
   name <- omopgenerics::validateNameArgument(name, validation = "warning")
   cdm <- omopgenerics::validateCdmArgument(cdm)
@@ -162,16 +164,42 @@ measurementCohort <- function(cdm,
   table <- validateTable(table)
 
   cohortSet <- measurementConceptSet(valueAsNumber, valueAsConcept, cdm)
+  conceptSetName <- if (length(conceptSet) == 0) "" else names(conceptSet)
+  reasons <- validateReason(
+    reason = reason,
+    len = nrow(cohortSet),
+    cohort_name = cohortSet$cohort_name,
+    concept_set = rep(conceptSetName, nrow(cohortSet))
+  )
+
   # empty concept set
   if (length(conceptSet) == 0) {
     cli::cli_inform(c("i" = "Empty codelist provided, returning empty cohort"))
-    return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      reasons = reasons,
+      empty = TRUE
+    ))
   }
+
+  cohortCodelist <- conceptSetToCohortCodelist(
+    rep(conceptSet, nrow(cohortSet)) |> rlang::set_names(cohortSet$cohort_name)
+  ) |>
+    dplyr::mutate(codelist_name = names(conceptSet))
 
   # empty typeConceptId
   if (length(typeConceptId) == 0 & !is.null(typeConceptId)) {
     cli::cli_inform(c("i" = "Empty `typeConceptId` provided, returning empty cohort"))
-    return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      reasons = reasons,
+      cohortCodelist = cohortCodelist,
+      empty = TRUE
+    ))
   }
 
   # attributes
@@ -180,10 +208,6 @@ measurementCohort <- function(cdm,
   tableCohortCodelist <- omopgenerics::uniqueTableName(prefix = tablePref)
   tableCohortSet <- omopgenerics::uniqueTableName(prefix = tablePref)
   tempCodelist <- conceptSetToCohortCodelist(conceptSet)
-  cohortCodelist <- conceptSetToCohortCodelist(
-    rep(conceptSet, nrow(cohortSet)) |> rlang::set_names(cohortSet$cohort_name)
-  ) |>
-    dplyr::mutate(codelist_name = names(conceptSet))
   cdm <- uploadCohortCodelistToCdm(
     cdm = cdm,
     cohortCodelist = tempCodelist,
@@ -227,7 +251,14 @@ measurementCohort <- function(cdm,
         "There are no individuals in the `subsetCohort` table provided. Returning empty cohort."
       }
       cli::cli_warn(msg)
-      return(internalEmptyCohort(cdm = cdm, name = name, cohortSetRef = cohortSet))
+      return(finaliseConceptCohort(
+        cdm = cdm,
+        name = name,
+        cohortSet = cohortSet,
+        reasons = reasons,
+        cohortCodelist = cohortCodelist,
+        empty = TRUE
+      ))
     }
 
     addIndex(
@@ -255,17 +286,16 @@ measurementCohort <- function(cdm,
     tablePrefix = tablePref
   )
 
-  if (cdm[[name]] |> dplyr::tally() |> dplyr::pull("n") == 0) {
+  if (omopgenerics::isTableEmpty(cdm[[name]])) {
     cli::cli_inform(c("i" = "No table could be subsetted, returning empty cohort."))
-    cohortAttrition <- attrition(cdm[[name]])
-    cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-    cdm[[name]] <- cdm[[name]] |>
-      omopgenerics::newCohortTable(
-        cohortSetRef = cohortSet,
-        cohortAttritionRef = NULL,
-        cohortCodelistRef = cohortCodelist
-      )
-    return(cdm[[name]])
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      reasons = reasons,
+      cohortCodelist = cohortCodelist,
+      empty = TRUE
+    ))
   }
 
   cli::cli_inform(c("i" = "Applying measurement requirements."))
@@ -283,31 +313,21 @@ measurementCohort <- function(cdm,
     dplyr::compute(
       name = name, temporary = FALSE,
       logPrefix = "CohortConstructor_measurementCohort_filter_"
-    ) |>
-    omopgenerics::newCohortTable(
-      cohortSetRef = cohortSet,
-      cohortAttritionRef = NULL,
-      cohortCodelistRef = cohortCodelist,
-      .softValidation = TRUE
     )
 
-  if (cdm[[name]] |> dplyr::tally() |> dplyr::pull("n") == 0) {
+  if (omopgenerics::isTableEmpty(cdm[[name]])) {
     cli::cli_warn(
       "There are no subjects with the specified value_as_concept_id or value_as_number."
     )
-  }
-
-  if (cdm[[name]] |> dplyr::tally() |> dplyr::pull("n") == 0) {
     cli::cli_inform(c("i" = "No table could be subsetted, returning empty cohort."))
-    cohortAttrition <- attrition(cdm[[name]])
-    cdm <- omopgenerics::emptyCohortTable(cdm = cdm, name = name)
-    cdm[[name]] <- cdm[[name]] |>
-      omopgenerics::newCohortTable(
-        cohortSetRef = cohortSet,
-        cohortAttritionRef = cohortAttrition,
-        cohortCodelistRef = cohortCodelist
-      )
-    return(cdm[[name]])
+    return(finaliseConceptCohort(
+      cdm = cdm,
+      name = name,
+      cohortSet = cohortSet,
+      reasons = reasons,
+      cohortCodelist = cohortCodelist,
+      empty = TRUE
+    ))
   }
 
   cli::cli_inform(c("i" = "Getting records in observation."))
@@ -318,29 +338,34 @@ measurementCohort <- function(cdm,
   cdm[[name]] <- fulfillCohortReqs(
     cdm, name,
     useRecordsBeforeObservation = useRecordsBeforeObservation,
-    type = "start"
+    type = "start",
+    recordAttrition = FALSE
   )
 
   cdm[[name]] <- cdm[[name]] |>
-    dplyr::select("cohort_definition_id",
-                  "subject_id",
-                  "cohort_start_date",
-                  "cohort_end_date") |>
+    dplyr::select(
+      "cohort_definition_id",
+      "subject_id",
+      "cohort_start_date",
+      "cohort_end_date"
+    ) |>
     dplyr::distinct() |>
-    dplyr::compute(name = name, temporary = FALSE,
-                   logPrefix = "CohortConstructor_measurementCohort_distinct_") |>
-    omopgenerics::recordCohortAttrition(reason = "Drop duplicate records")
+    dplyr::compute(
+      name = name, temporary = FALSE,
+      logPrefix = "CohortConstructor_measurementCohort_distinct_"
+    )
 
   cli::cli_inform(c("i" = "Creating cohort attributes."))
-
-  cdm[[name]] <- cdm[[name]] |> omopgenerics::newCohortTable()
+  cdm[[name]] <- finaliseConceptCohort(
+    cdm = cdm,
+    name = name,
+    cohortSet = cohortSet,
+    reasons = reasons,
+    cohortCodelist = cohortCodelist,
+    empty = FALSE
+  )
 
   cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
-
-  addIndex(
-    cohort = cdm[[name]],
-    cols = c("subject_id", "cohort_start_date")
-  )
 
   return(cdm[[name]])
 }
@@ -355,8 +380,8 @@ getMutateExpression <- function(cohortSet, valueAsConcept, valueAsNumber) {
     # numeric filter
     if (!is.null(numberFilter)) {
       for (ii in seq_along(numberFilter)) {
-        if(!is.null(names(numberFilter)[ii])){
-          if(is.infinite(numberFilter[[ii]][2])){
+        if (!is.null(names(numberFilter)[ii])) {
+          if (is.infinite(numberFilter[[ii]][2])) {
             cohortFilter[ii] <- glue::glue(
               "(.data$unit_concept_id %in% {as.integer(names(numberFilter)[ii])} &
       .data$value_as_number >= {numberFilter[[ii]][1]})"
@@ -369,16 +394,16 @@ getMutateExpression <- function(cohortSet, valueAsConcept, valueAsNumber) {
             )
           }
         } else {
-          if(is.infinite(numberFilter[[ii]][2])){
-          cohortFilter[ii] <- glue::glue(
-            "(.data$value_as_number >= {numberFilter[[ii]][1]})"
-          )
+          if (is.infinite(numberFilter[[ii]][2])) {
+            cohortFilter[ii] <- glue::glue(
+              "(.data$value_as_number >= {numberFilter[[ii]][1]})"
+            )
           } else {
             cohortFilter[ii] <- glue::glue(
               "(.data$value_as_number >= {numberFilter[[ii]][1]} &
           .data$value_as_number <= {numberFilter[[ii]][2]})"
             )
-        }
+          }
         }
       }
     } else {
@@ -404,52 +429,52 @@ measurementConceptSet <- function(valueAsNumber, valueAsConcept, cdm) {
     "vocabulary_version" = CodelistGenerator::vocabularyVersion(cdm)
   )
 
-if(!is.null(valueAsNumber)){
+  if (!is.null(valueAsNumber)) {
 
-  valueAsNumberNamed <- purrr::keep(valueAsNumber, is_named)
-  valueAsNumberUnamed <- purrr::discard(valueAsNumber, is_named)
+    valueAsNumberNamed <- purrr::keep(valueAsNumber, is_named)
+    valueAsNumberUnamed <- purrr::discard(valueAsNumber, is_named)
 
-  settingsValueAsNumber <- list()
-  if(!is.null(valueAsNumberNamed)){
-    settingsValueAsNumber[["named"]] <- tibble::enframe(valueAsNumberNamed,
-                    name = "cohort_name",
-                    value = "measurement_value_as_number") |>
-      dplyr::mutate(
-        measurement_value_as_number = purrr::map_chr(
-          .data$measurement_value_as_number,
-          ~ {
-            purrr::imap_chr(.x, ~ paste0("Concept ID ", .y, ": ",
-                                         paste(.x, collapse = " to "))) |>
-              paste(collapse = "; ")
-          }
-        ))
+    settingsValueAsNumber <- list()
+    if (!is.null(valueAsNumberNamed)) {
+      settingsValueAsNumber[["named"]] <- tibble::enframe(valueAsNumberNamed,
+                                                          name = "cohort_name",
+                                                          value = "measurement_value_as_number") |>
+        dplyr::mutate(
+          measurement_value_as_number = purrr::map_chr(
+            .data$measurement_value_as_number,
+            ~ {
+              purrr::imap_chr(.x, ~ paste0("Concept ID ", .y, ": ",
+                                           paste(.x, collapse = " to "))) |>
+                paste(collapse = "; ")
+            }
+          ))
+    }
+    if (!is.null(valueAsNumberUnamed)) {
+      settingsValueAsNumber[["unnamed"]] <- tibble::enframe(valueAsNumberUnamed,
+                                                            name = "cohort_name",
+                                                            value = "measurement_value_as_number") |>
+        dplyr::mutate(measurement_value_as_number = purrr::map_chr(
+          .data$measurement_value_as_number, ~ paste(.x, collapse = "; "))) |>
+        dplyr::mutate(
+          measurement_value_as_number = stringr::str_remove_all(.data$measurement_value_as_number, "c\\(|\\)"),
+          measurement_value_as_number = stringr::str_replace_all(.data$measurement_value_as_number, ",\\s*", " to ")
+        )
+    }
+    settingsValueAsNumber <- dplyr::bind_rows(settingsValueAsNumber)
+
+    cohortSettings <- cohortSettings |>
+      dplyr::left_join(settingsValueAsNumber,
+                       by = "cohort_name")
   }
-  if(!is.null(valueAsNumberUnamed)){
-  settingsValueAsNumber[["unnamed"]] <- tibble::enframe(valueAsNumberUnamed,
+
+  if (!is.null(valueAsConcept)) {
+    cohortSettings <- cohortSettings |>
+      dplyr::left_join(tibble::enframe(valueAsConcept,
                                        name = "cohort_name",
-                                       value = "measurement_value_as_number") |>
-                         dplyr::mutate(measurement_value_as_number = purrr::map_chr(
-                           .data$measurement_value_as_number, ~ paste(.x, collapse = "; "))) |>
-    dplyr::mutate(
-      measurement_value_as_number = stringr::str_remove_all(.data$measurement_value_as_number, "c\\(|\\)"),
-      measurement_value_as_number = stringr::str_replace_all(.data$measurement_value_as_number, ",\\s*", " to ")
-    )
-  }
-  settingsValueAsNumber <- dplyr::bind_rows(settingsValueAsNumber)
-
-  cohortSettings <- cohortSettings |>
-    dplyr::left_join(settingsValueAsNumber,
-                     by = "cohort_name")
-}
-
-  if(!is.null(valueAsConcept)){
-  cohortSettings <- cohortSettings |>
-    dplyr::left_join(tibble::enframe(valueAsConcept,
-                                     name = "cohort_name",
-                                     value = "measurement_value_as_concept") |>
-                       dplyr::mutate(measurement_value_as_concept = purrr::map_chr(
-                         .data$measurement_value_as_concept, ~ paste(.x, collapse = "; "))),
-                     by = "cohort_name")
+                                       value = "measurement_value_as_concept") |>
+                         dplyr::mutate(measurement_value_as_concept = purrr::map_chr(
+                           .data$measurement_value_as_concept, ~ paste(.x, collapse = "; "))),
+                       by = "cohort_name")
   }
 
   cohortSettings
@@ -458,4 +483,3 @@ if(!is.null(valueAsNumber)){
 is_named <- function(x) {
   !is.null(names(x)) && any(names(x) != "")
 }
-

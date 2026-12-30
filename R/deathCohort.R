@@ -9,7 +9,7 @@
 #' (without using records before observation). If `subsetCohort` is supplied,
 #' records are inner-joined to subjects in that cohort table (and optionally
 #' filtered to `subsetCohortId`). Finally, only the earliest death record per
-#' `subject_id` is retained and attrition steps are recorded.
+#' `subject_id` is retained and attrition is recorded with `reason`.
 #' @inheritParams cdmDoc
 #' @inheritParams nameDoc
 #' @param subsetCohort A length-1 character string referring to a cohort table
@@ -20,6 +20,7 @@
 #' @param subsetCohortId Optional. Specifies cohort IDs from the `subsetCohort`
 #' table to include. If none are provided, all cohorts from the `subsetCohort`
 #' are included.
+#' @param reason `r reasonDoc("death")`
 #'
 #' @return A `cohort_table` object stored in `cdm` under `name` containing the
 #'   death cohort.
@@ -45,7 +46,8 @@ deathCohort <- function(
     cdm,
     name,
     subsetCohort = NULL,
-    subsetCohortId = NULL) {
+    subsetCohortId = NULL,
+    reason = "Death record") {
 
   name <- omopgenerics::validateNameArgument(name, validation = "warning")
   cdm <- omopgenerics::validateCdmArgument(cdm)
@@ -96,6 +98,12 @@ deathCohort <- function(
     "subset_cohort_id" = paste0(subsetCohortId, collapse = "; ")
   )
 
+  reasons <- validateReason(
+    reason = reason,
+    len = 1L,
+    cohort_name = cohortSetRef$cohort_name
+  )
+
   cdm[[name]] <- cdm$death |>
     dplyr::mutate(cohort_definition_id = 1L) |>
     dplyr::select(
@@ -106,12 +114,6 @@ deathCohort <- function(
     ) |>
     dplyr::compute(temporary = FALSE, name = name)
 
-  cdm[[name]] <- cdm[[name]] |>
-    omopgenerics::newCohortTable(
-      cohortSetRef = cohortSetRef,
-      .softValidation = TRUE
-    )
-
   addIndex(
     cohort = cdm[[name]],
     cols = c("subject_id", "cohort_start_date")
@@ -121,43 +123,28 @@ deathCohort <- function(
   cdm[[name]] <- fulfillCohortReqs(
     cdm, name,
     useRecordsBeforeObservation = FALSE,
-    type = "start"
+    type = "start",
+    recordAttrition = FALSE
   )
 
   if (!is.na(subsetCohort)) {
     if (isSubsetCohortTable) {
+      subsetTbl <- cdm[[subsetCohort]]
       if (any(!is.na(subsetCohortId))) {
-        subsetCohortName <- omopgenerics::settings(cdm[[subsetCohort]]) |>
-          dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
-          dplyr::pull("cohort_name")
-        subsetCohortName <- paste0(subsetCohortName, collapse = "; ")
-        cdm[[name]] <- cdm[[name]] |>
-          dplyr::inner_join(
-            cdm[[subsetCohort]] |>
-              dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId) |>
-              dplyr::select("subject_id"),
-            by = c("subject_id")
-          ) |>
-          dplyr::compute(
-            name = name,
-            temporary = FALSE,
-            overwrite = TRUE
-          ) |>
-          omopgenerics::recordCohortAttrition(glue::glue("In subset cohort ({subsetCohortName})"))
-      } else {
-        cdm[[name]] <- cdm[[name]] |>
-          dplyr::inner_join(
-            cdm[[subsetCohort]] |>
-              dplyr::select("subject_id"),
-            by = c("subject_id")
-          ) |>
-          dplyr::compute(
-            name = name,
-            temporary = FALSE,
-            overwrite = TRUE
-          ) |>
-          omopgenerics::recordCohortAttrition("In subset cohort")
+        subsetTbl <- subsetTbl |>
+          dplyr::filter(.data$cohort_definition_id %in% .env$subsetCohortId)
       }
+      cdm[[name]] <- cdm[[name]] |>
+        dplyr::inner_join(
+          subsetTbl |>
+            dplyr::select("subject_id"),
+          by = c("subject_id")
+        ) |>
+        dplyr::compute(
+          name = name,
+          temporary = FALSE,
+          overwrite = TRUE
+        )
     } else {
       cdm[[name]] <- cdm[[name]] |>
         dplyr::inner_join(
@@ -170,8 +157,7 @@ deathCohort <- function(
           name = name,
           temporary = FALSE,
           overwrite = TRUE
-        ) |>
-        omopgenerics::recordCohortAttrition(glue::glue("In subset table ({subsetCohort})"))
+        )
     }
   }
 
@@ -188,16 +174,18 @@ deathCohort <- function(
       name = name,
       temporary = FALSE,
       overwrite = TRUE
-    ) |>
-    omopgenerics::recordCohortAttrition("First death record")
+    )
 
-  cdm[[name]] <- omopgenerics::newCohortTable(table = cdm[[name]])
-  cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
-
-  addIndex(
-    cohort = cdm[[name]],
-    cols = c("subject_id", "cohort_start_date")
+  cdm[[name]] <- finaliseConceptCohort(
+    cdm = cdm,
+    name = name,
+    cohortSet = cohortSetRef,
+    reasons = reasons,
+    cohortCodelist = NULL,
+    empty = FALSE
   )
+
+  cli::cli_inform(c("v" = "Cohort {.strong {name}} created."))
 
   return(cdm[[name]])
 }

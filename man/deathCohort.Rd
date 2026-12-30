@@ -4,7 +4,13 @@
 \alias{deathCohort}
 \title{Create cohort based on the death table}
 \usage{
-deathCohort(cdm, name, subsetCohort = NULL, subsetCohortId = NULL)
+deathCohort(
+  cdm,
+  name,
+  subsetCohort = NULL,
+  subsetCohortId = NULL,
+  reason = "Death record"
+)
 }
 \arguments{
 \item{cdm}{A cdm reference.}
@@ -20,6 +26,8 @@ subsetting is applied.}
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
 are included.}
+
+\item{reason}{Glue expressions can contain: \code{{}}.}
 }
 \value{
 A \code{cohort_table} object stored in \code{cdm} under \code{name} containing the
@@ -34,7 +42,7 @@ restricted by standard cohort requirements via \code{fulfillCohortReqs()}
 (without using records before observation). If \code{subsetCohort} is supplied,
 records are inner-joined to subjects in that cohort table (and optionally
 filtered to \code{subsetCohortId}). Finally, only the earliest death record per
-\code{subject_id} is retained and attrition steps are recorded.
+\code{subject_id} is retained and attrition is recorded with \code{reason}.
 }
 \examples{
 \donttest{
