@@ -92,7 +92,7 @@ individuals, or if no matching records are found.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpkg2ccd/id_mds' already exists
+#> Warning: '/tmp/RtmpGe2W1m/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")

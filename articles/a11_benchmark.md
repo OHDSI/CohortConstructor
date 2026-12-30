@@ -50,8 +50,8 @@ benchmark_results <- benchmarkCohortConstructor(
   runCohortConstructorDefinition = FALSE,
   runCohortConstructorDomain = TRUE
 )
-#> cc_set_no_strata: 118.18 sec elapsed
-#> cc_set_strata: 1.327 sec elapsed
+#> cc_set_no_strata: 101.011 sec elapsed
+#> cc_set_strata: 1.165 sec elapsed
 benchmark_results |> 
   glimpse()
 #> Rows: 229

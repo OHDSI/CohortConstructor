@@ -6,8 +6,6 @@
   : Create cohorts based on a concept set
 - [`deathCohort()`](https://ohdsi.github.io/CohortConstructor/reference/deathCohort.md)
   : Create cohort based on the death table
-- [`demographicsCohort()`](https://ohdsi.github.io/CohortConstructor/reference/demographicsCohort.md)
-  **\[deprecated\]** : Create cohorts based on patient demographics
 - [`measurementCohort()`](https://ohdsi.github.io/CohortConstructor/reference/measurementCohort.md)
   : Create measurement-based cohorts
 - [`ageCohort()`](https://ohdsi.github.io/CohortConstructor/reference/ageCohort.md)
@@ -42,11 +40,6 @@
 - [`requireFutureObservation()`](https://ohdsi.github.io/CohortConstructor/reference/requireFutureObservation.md)
   : Restrict cohort on future observation
 
-### Impose multiple demographic requirements on existing cohorts
-
-- [`requireDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/requireDemographics.md)
-  **\[deprecated\]** : Restrict cohort on patient demographics
-
 ### Impose requirements of presence or absence in other cohorts, concept sets, or table
 
 - [`requireCohortIntersect()`](https://ohdsi.github.io/CohortConstructor/reference/requireCohortIntersect.md)
@@ -80,8 +73,6 @@
   : Add days to cohort start
 - [`trimAge()`](https://ohdsi.github.io/CohortConstructor/reference/trimAge.md)
   : Trim cohort on age
-- [`trimDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/trimDemographics.md)
-  **\[deprecated\]** : Trim cohort on patient demographics
 - [`trimDuration()`](https://ohdsi.github.io/CohortConstructor/reference/trimDuration.md)
   : Trim cohort dates to be within a certain interval of days
 - [`trimFutureObservation()`](https://ohdsi.github.io/CohortConstructor/reference/trimFutureObservation.md)
@@ -159,3 +150,12 @@
   : Utility function to change the name of a cohort
 - [`addCohortTableIndex()`](https://ohdsi.github.io/CohortConstructor/reference/addCohortTableIndex.md)
   : Add an index to a cohort table
+
+### Deprecated functions
+
+- [`demographicsCohort()`](https://ohdsi.github.io/CohortConstructor/reference/demographicsCohort.md)
+  **\[deprecated\]** : Create cohorts based on patient demographics
+- [`requireDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/requireDemographics.md)
+  **\[deprecated\]** : Restrict cohort on patient demographics
+- [`trimDemographics()`](https://ohdsi.github.io/CohortConstructor/reference/trimDemographics.md)
+  **\[deprecated\]** : Trim cohort on patient demographics

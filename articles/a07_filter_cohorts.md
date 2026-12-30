@@ -42,26 +42,26 @@ each cohort.
 
 cdm$medications |> sampleCohorts(cohortId = NULL, n = 100)
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/Rtmpb9Qpvg/file25d43cbeebc4.duckdb]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2//tmp/RtmpdRnpXJ/file258669864227.duckdb]
 #>    cohort_definition_id subject_id cohort_start_date cohort_end_date
 #>                   <int>      <int> <date>            <date>         
-#>  1                    1         95 1979-02-24        1979-03-03     
-#>  2                    1         95 1990-09-19        1990-10-03     
-#>  3                    1        759 1948-12-14        1948-12-21     
-#>  4                    1        759 2005-07-25        2005-08-01     
-#>  5                    1        759 2015-11-02        2015-11-23     
-#>  6                    1        863 1953-12-24        1954-01-21     
-#>  7                    1       3128 2009-05-28        2009-06-25     
-#>  8                    2        161 2011-01-01        2011-01-01     
-#>  9                    2        621 1953-11-29        1953-11-29     
-#> 10                    2        923 1995-02-26        1995-02-26     
+#>  1                    1       1982 1957-05-18        1957-07-24     
+#>  2                    1       2150 1954-12-27        1955-01-10     
+#>  3                    1       3092 2007-06-08        2007-06-22     
+#>  4                    1       3092 2011-07-31        2011-08-21     
+#>  5                    1       3932 2006-09-27        2006-10-04     
+#>  6                    1       3932 2018-05-06        2018-05-13     
+#>  7                    1       4898 1971-04-13        1971-05-11     
+#>  8                    1       4898 1983-03-29        1983-04-12     
+#>  9                    1       4898 1991-08-24        1991-09-07     
+#> 10                    1       5068 1962-04-09        1962-04-16     
 #> # ℹ more rows
 
 cohortCount(cdm$medications)
 #> # A tibble: 2 × 3
 #>   cohort_definition_id number_records number_subjects
 #>                  <int>          <int>           <int>
-#> 1                    1            378             100
+#> 1                    1            369             100
 #> 2                    2            100             100
 ```
 
