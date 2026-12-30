@@ -144,7 +144,7 @@ test_that("original cohort attributes unchanged", {
     omock::mockObservationPeriod() |>
     copyCdm()
 
-  cdm$cohort <- demographicsCohort(cdm, name = "cohort")
+  cdm$cohort <- ageCohort(cdm, name = "cohort")
   cohort_before <- attrition(cdm$cohort)
 
   cdm$new_cohort <- cdm$cohort |>

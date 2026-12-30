@@ -1,36 +1,3 @@
-#' Trim cohort on patient demographics
-#'
-#' @description
-#' `trimDemographics()` resets the cohort start and end dates and filters
-#' records so that the specified demographic criteria (age range, sex, minimum
-#' prior observation, and minimum future observation) are satisfied.
-#'
-#' @inheritParams requireDemographics
-#' @inheritParams cohortIdModifyDoc
-#'
-#' @return A `cohort_table` with trimmed `cohort_start_date` and
-#'   `cohort_end_date` containing only records satisfying the
-#'   demographic requirements, along with updated cohort settings and
-#'   attrition. If `cohortId` is invalid or empty, a warning is issued
-#'   and an empty `cohort_table` is returned.
-#'
-#' @export
-trimDemographics <- function(cohort,
-                             cohortId = NULL,
-                             ageRange = NULL,
-                             sex = NULL,
-                             minPriorObservation = NULL,
-                             minFutureObservation = NULL,
-                             name = tableName(cohort)) {
-  lifecycle::deprecate_stop(
-    when = "0.7.0",
-    what = "trimDemographics()",
-    details = c(
-      i = "Use `trimAge()`, `trimPriorObservation()`, `trimFutureObservation()`, and/or `requireSex()` in a pipeline instead"
-    )
-  )
-}
-
 #' Trim cohort on age
 #'
 #' @description
@@ -38,6 +5,8 @@ trimDemographics <- function(cohort,
 #' the specified age range criteria are satisfied.
 #'
 #' @inheritParams trimDemographics
+#' @param ageUnit Unit for `ageRange`: either `"years"` (default) or `"days"`.
+#'   Only a single unit is allowed.
 #' @param reason `r reasonDoc("age")`
 #'
 #' @return A `cohort_table` with trimmed `cohort_start_date` and
@@ -58,8 +27,9 @@ trimDemographics <- function(cohort,
 #' }
 trimAge <- function(cohort,
                     ageRange,
+                    ageUnit = "years",
                     cohortId = NULL,
-                    reason = "Age requirement: {minAge} to {maxAge}",
+                    reason = "Age requirement: {minAge} to {maxAge} {ageUnit}",
                     name = tableName(cohort)) {
   if (is.null(ageRange)) {
     cli::cli_abort("`ageRange` cannot be `NULL`.")
@@ -68,6 +38,7 @@ trimAge <- function(cohort,
     cohort = cohort,
     cohortId = {{cohortId}},
     ageRange = ageRange,
+    ageUnit = ageUnit,
     sex = NULL,
     minPriorObservation = NULL,
     minFutureObservation = NULL,
@@ -113,6 +84,7 @@ trimPriorObservation <- function(cohort,
     cohort = cohort,
     cohortId = {{cohortId}},
     ageRange = NULL,
+    ageUnit = "years",
     sex = NULL,
     minPriorObservation = minPriorObservation,
     minFutureObservation = NULL,
@@ -158,6 +130,7 @@ trimFutureObservation <- function(cohort,
     cohort = cohort,
     cohortId = {{cohortId}},
     ageRange = NULL,
+    ageUnit = "years",
     sex = NULL,
     minPriorObservation = NULL,
     minFutureObservation = minFutureObservation,
@@ -175,12 +148,18 @@ trimDemographicsInternal <- function(cohort,
                                      minFutureObservation,
                                      missingName,
                                      name,
-                                     reason) {
+                                     reason,
+                                     ageUnit = "years") {
   # checks
   name <- validateNameArgumentInternal(missingName, name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
+  if (is.integer(ageRange)) {
+    ageRange <- as.numeric(ageRange)
+  } else if (is.list(ageRange)) {
+    ageRange <- purrr::map(ageRange, \(x) if (is.integer(x)) as.numeric(x) else x)
+  }
   ageRange <- validateDemographicRequirements(
     ageRange = ageRange,
     sex = sex,
@@ -189,6 +168,7 @@ trimDemographicsInternal <- function(cohort,
     null = TRUE,
     length = NULL
   )
+  omopgenerics::assertChoice(ageUnit, c("days", "years"), length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -196,7 +176,6 @@ trimDemographicsInternal <- function(cohort,
     return(cdm[[name]])
   }
 
-  # replace age Inf to avoid potential sql issues
   # temp tables
   tablePrefix <- omopgenerics::tmpPrefix()
   tmpName <- omopgenerics::uniqueTableName(tablePrefix)
@@ -211,8 +190,11 @@ trimDemographicsInternal <- function(cohort,
       "cohort_start_date",
       "cohort_end_date"
     ) |>
-    dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                   logPrefix = "CohortConstructor_trimDemographics_trimmed_") |>
+    dplyr::compute(
+      name = tmpNewCohort,
+      temporary = FALSE,
+      logPrefix = "CohortConstructor_trimDemographics_trimmed_"
+    ) |>
     omopgenerics::newCohortTable(.softValidation = TRUE)
 
   if (!is.null(ageRange) ||
@@ -235,15 +217,35 @@ trimDemographicsInternal <- function(cohort,
   }
 
   oldSet <- settings(cohort)
-  newSet <- reqDemographicsCohortSet(
-    set = oldSet,
-    targetIds = as.integer(cohortId),
-    ageRange = ageRange,
-    sex = sex,
-    minPriorObservation = minPriorObservation,
-    minFutureObservation = minFutureObservation,
-    requirementInteractions = TRUE
-  )
+  if (!is.null(ageRange) &&
+      is.null(sex) &&
+      is.null(minPriorObservation) &&
+      is.null(minFutureObservation)) {
+    newSet <- reqAgeCohortSet(
+      set = oldSet,
+      targetIds = as.integer(cohortId),
+      ageRange = ageRange,
+      ageUnit = ageUnit
+    )
+  } else {
+    newSet <- reqDemographicsCohortSet(
+      set = oldSet,
+      targetIds = as.integer(cohortId),
+      ageRange = ageRange,
+      sex = sex,
+      minPriorObservation = minPriorObservation,
+      minFutureObservation = minFutureObservation,
+      requirementInteractions = TRUE
+    )
+    if (!is.null(ageRange)) {
+      newSet <- newSet |>
+        dplyr::mutate(
+          "min_age" = as.character(.data$min_age),
+          "max_age" = as.character(.data$max_age),
+          "age_unit" = dplyr::if_else(.data$requirements, .env$ageUnit, NA_character_)
+        )
+    }
+  }
 
   # insert settings
   cdm <- omopgenerics::insertTable(
@@ -266,13 +268,16 @@ trimDemographicsInternal <- function(cohort,
             .data$target_cohort_rand01
           )
         )) |>
-        dplyr::rename("sex_req" = "sex"),
+        dplyr::rename(dplyr::any_of(c("sex_req" = "sex"))),
       by = "target_cohort_rand01",
       relationship = "many-to-many"
     ) |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
-    dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                   logPrefix = "CohortConstructor_trimDemographics_initial_")
+    dplyr::compute(
+      name = tmpNewCohort,
+      temporary = FALSE,
+      logPrefix = "CohortConstructor_trimDemographics_initial_"
+    )
 
   newCohort <- newCohort |>
     omopgenerics::newCohortTable(
@@ -287,7 +292,6 @@ trimDemographicsInternal <- function(cohort,
     dplyr::pull("cohort_definition_id")
 
   if (!is.null(sex)) {
-
     filterSexMissing <- ".data$sex != 'None'"
     if (!all(oldSet$cohort_definition_id %in% cohortId)) {
       filterSexMissing <- paste0(filterSexMissing, " | !.data$cohort_definition_id %in% newChangeIds")
@@ -296,8 +300,11 @@ trimDemographicsInternal <- function(cohort,
     cli::cli_inform(c("Trim sex"))
     newCohort <- newCohort |>
       dplyr::filter(!!rlang::parse_expr(filterSexMissing)) |>
-      dplyr::compute(temporary = FALSE, name = tmpNewCohort,
-                     logPrefix = "CohortConstructor_trimDemographics_sexMissing_") |>
+      dplyr::compute(
+        temporary = FALSE,
+        name = tmpNewCohort,
+        logPrefix = "CohortConstructor_trimDemographics_sexMissing_"
+      ) |>
       omopgenerics::recordCohortAttrition(
         reason = validateReason(reason = "Non-missing sex", len = 1),
         cohortId = newChangeIds
@@ -305,42 +312,44 @@ trimDemographicsInternal <- function(cohort,
       dplyr::filter(
         .data$sex == .data$sex_req | .data$sex_req == "Both"
       ) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_trimDemographics_sex_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_trimDemographics_sex_"
+      )
     # attrition
     uniqueSex <- unique(newSet$sex)
     for (ii in seq_along(uniqueSex)) {
       ids <- newSet |>
         dplyr::filter(.data$sex == .env$uniqueSex[ii]) |>
         dplyr::filter(.data$requirements)
-      sex <- unique(ids$sex)
+      sexVal <- unique(ids$sex)
       ids <- ids$cohort_definition_id
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = validateReason(reason = "Sex requirement: {sex}", len = 1, sex = sex),
+            reason = validateReason(reason = "Sex requirement: {sex}", len = 1, sex = sexVal),
             cohortId = ids
           )
       }
     }
   }
+
   if (!is.null(ageRange)) {
     cli::cli_inform(c("Trim age"))
-
-    for (j in seq_along(ageRange)) {
-      ageRange[[j]][is.infinite(ageRange[[j]])] <- 999L
-    }
 
     filterBirthMissing <- "!is.na(.data$date_0)"
     if (!all(oldSet$cohort_definition_id %in% cohortId)) {
       filterBirthMissing <- paste0(filterBirthMissing, " | !.data$cohort_definition_id %in% newChangeIds")
     }
 
+    ageDateExprs <- datesAgeRange(ageRange, ageUnit = ageUnit, cohort = newCohort)
+
     newCohort <- newCohort |>
       dplyr::filter(!!rlang::parse_expr(filterBirthMissing)) |>
-      dplyr::mutate(!!!datesAgeRange(ageRange, cohort = newCohort)) |>
+      dplyr::mutate(!!!ageDateExprs) |>
       dplyr::mutate(
-        !!!caseAge(ageRange),
+        !!!caseAge(ageRange, ageUnit = ageUnit),
         "cohort_start_date" = dplyr::if_else(
           .data$cohort_start_date <= .data$new_cohort_start_date &
             .data$requirements == TRUE,
@@ -356,8 +365,11 @@ trimDemographicsInternal <- function(cohort,
         )
       ) |>
       dplyr::filter(.data$cohort_start_date <= .data$cohort_end_date) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_trimDemographics_dates_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_trimDemographics_dates_"
+      )
     # attrition
     uniqueRanges <- unique(newSet$age_range)
     for (ii in seq_along(uniqueRanges)) {
@@ -370,12 +382,19 @@ trimDemographicsInternal <- function(cohort,
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
-            reason = validateReason(reason = reason, len = 1, minAge = minAge, maxAge = maxAge),
+            reason = validateReason(
+              reason = reason,
+              len = 1,
+              minAge = minAge,
+              maxAge = maxAge,
+              ageUnit = ageUnit
+            ),
             cohortId = ids
           )
       }
     }
   }
+
   if (!is.null(minPriorObservation)) {
     cli::cli_inform(c("Trim prior observation"))
     newCohort <- newCohort |>
@@ -389,28 +408,33 @@ trimDemographicsInternal <- function(cohort,
         )
       ) |>
       dplyr::filter(.data$cohort_start_date <= .data$cohort_end_date) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_trimDemographics_priorObs_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_trimDemographics_priorObs_"
+      )
     # attrition
     uniquePrior <- unique(newSet$min_prior_observation)
     for (ii in seq_along(uniquePrior)) {
       ids <- newSet |>
         dplyr::filter(.data$min_prior_observation == .env$uniquePrior[ii]) |>
         dplyr::filter(.data$requirements)
-      minPriorObservation <- unique(ids$min_prior_observation)
+      minPriorVal <- unique(ids$min_prior_observation)
       ids <- ids$cohort_definition_id
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
             reason = validateReason(
-              reason = reason, len = 1,
-              minPriorObservation = minPriorObservation
+              reason = reason,
+              len = 1,
+              minPriorObservation = minPriorVal
             ),
             cohortId = ids
           )
       }
     }
   }
+
   if (!is.null(minFutureObservation)) {
     cli::cli_inform(c("Trim future observation"))
     newCohort <- newCohort |>
@@ -418,22 +442,26 @@ trimDemographicsInternal <- function(cohort,
         clock::date_count_between(start = .data$cohort_start_date, end = .data$future_observation, precision = "day") >=
           .data$min_future_observation
       ) |>
-      dplyr::compute(name = tmpNewCohort, temporary = FALSE,
-                     logPrefix = "CohortConstructor_trimDemographics_futureObs_")
+      dplyr::compute(
+        name = tmpNewCohort,
+        temporary = FALSE,
+        logPrefix = "CohortConstructor_trimDemographics_futureObs_"
+      )
     # attrition
     uniqueFuture <- unique(newSet$min_future_observation)
     for (ii in seq_along(uniqueFuture)) {
       ids <- newSet |>
         dplyr::filter(.data$min_future_observation == .env$uniqueFuture[ii]) |>
         dplyr::filter(.data$requirements)
-      minFutureObservation <- unique(ids$min_future_observation)
+      minFutureVal <- unique(ids$min_future_observation)
       ids <- ids$cohort_definition_id
       if (length(ids) > 0) {
         newCohort <- newCohort |>
           omopgenerics::recordCohortAttrition(
             reason = validateReason(
-              reason = reason, len = 1,
-              minFutureObservation = minFutureObservation
+              reason = reason,
+              len = 1,
+              minFutureObservation = minFutureVal
             ),
             cohortId = ids
           )
@@ -443,16 +471,11 @@ trimDemographicsInternal <- function(cohort,
 
   # get original columns in settings
   trimCols <- c(
-    "age_range",
-    "sex",
-    "min_prior_observation",
-    "min_future_observation"
-  )[!c(
-    is.null(ageRange),
-    is.null(sex),
-    is.null(minPriorObservation),
-    is.null(minFutureObservation)
-  )]
+    if (!is.null(ageRange)) c("min_age", "max_age", "age_unit"),
+    if (!is.null(sex)) "sex",
+    if (!is.null(minPriorObservation)) "min_prior_observation",
+    if (!is.null(minFutureObservation)) "min_future_observation"
+  )
 
   newSet <- newSet |>
     dplyr::select(dplyr::all_of(
@@ -485,20 +508,27 @@ trimDemographicsInternal <- function(cohort,
     dplyr::select(!c("cohort_start_date", "cohort_end_date")) |>
     dplyr::distinct() |>
     dplyr::rename("target_cohort_rand01" = "cohort_definition_id") |>
-    dplyr::inner_join(newCohort |>
-                        dplyr::select(dplyr::all_of(
-                          c(
-                            "cohort_definition_id",
-                            "subject_id",
-                            "cohort_start_date",
-                            "cohort_end_date",
-                            "target_cohort_rand01"
-                          )
-                        )), by = unique(c("target_cohort_rand01", "subject_id"))) |>
+    dplyr::inner_join(
+      newCohort |>
+        dplyr::select(dplyr::all_of(
+          c(
+            "cohort_definition_id",
+            "subject_id",
+            "cohort_start_date",
+            "cohort_end_date",
+            "target_cohort_rand01"
+          )
+        )),
+      by = unique(c("target_cohort_rand01", "subject_id"))
+    ) |>
     dplyr::select(!"target_cohort_rand01") |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
-    dplyr::compute(name = name, temporary = FALSE, overwrite = TRUE,
-                   logPrefix = "CohortConstructor_trimDemographics_original_") |>
+    dplyr::compute(
+      name = name,
+      temporary = FALSE,
+      overwrite = TRUE,
+      logPrefix = "CohortConstructor_trimDemographics_original_"
+    ) |>
     omopgenerics::newCohortTable(
       cohortSetRef = newSet,
       cohortAttritionRef = attrition(newCohort),
@@ -517,18 +547,33 @@ trimDemographicsInternal <- function(cohort,
   return(newCohort)
 }
 
-datesAgeRange <- function(ageRange, cohort) {
-  qA <- list()
-  values <- lapply(ageRange, function(x) {
-    x[2] <- x[2] + 1
-    return(x)
-  }) |>
-    unlist() |>
-    unique()
+datesAgeRange <- function(ageRange, ageUnit = "years", cohort) {
+  if (ageUnit == "years") {
+    values <- lapply(ageRange, function(x) {
+      if (!is.infinite(x[2])) {
+        x[2] <- x[2] + 1
+      }
+      return(x)
+    }) |>
+      unlist() |>
+      unique()
+  } else {
+    values <- unlist(ageRange) |>
+      unique()
+  }
+
   values <- values[!is.infinite(values)]
   values <- values[values != 0] |> as.integer()
 
-  if ("tbl_sql" %in% class(cohort)) {
+  if (length(values) == 0) {
+    return(list())
+  }
+
+  if (ageUnit == "days") {
+    glue::glue("as.Date(clock::add_days(.data$date_0, {values}L))") |>
+      rlang::parse_exprs() |>
+      rlang::set_names(glue::glue("date_{values}"))
+  } else if ("tbl_sql" %in% class(cohort)) {
     glue::glue(
       "dplyr::if_else(
   clock::get_month(.data$date_0) == 2 & clock::get_day(.data$date_0) == 29 & {!isLeap(values)},
@@ -538,14 +583,13 @@ datesAgeRange <- function(ageRange, cohort) {
       rlang::parse_exprs() |>
       rlang::set_names(glue::glue("date_{values}"))
   } else {
-    glue::glue("as.Date(clock::add_years(.data$date_0, {values}, invalid = 'next'))"
-    ) |>
+    glue::glue("as.Date(clock::add_years(.data$date_0, {values}, invalid = 'next'))") |>
       rlang::parse_exprs() |>
       rlang::set_names(glue::glue("date_{values}"))
   }
 }
 
-caseAge <- function(age) {
+caseAge <- function(age, ageUnit = "years") {
   ageMin <- lapply(age, function(x) {
     x[1]
   }) |>
@@ -553,7 +597,7 @@ caseAge <- function(age) {
   ageMax <- lapply(age, function(x) {
     x[2]
   }) |>
-    prepareColEnd("max_age")
+    prepareColEnd("max_age", ageUnit = ageUnit)
   c(ageMin, ageMax)
 }
 
@@ -561,38 +605,42 @@ prepareColStart <- function(x, col) {
   num <- x |>
     unlist() |>
     unique() |>
-    as.character() |>
-    tolower()
-  x <- paste0("date_", num)
-  x <- paste0(".data$", col, " == ", num, " ~ .data$", x) |>
-    paste0(collapse = ",")
-  x <- paste0("dplyr::case_when(", x, ")") |>
+    as.character()
+  x <- paste0('.data$', col, ' == "', num, '" ~ .data$date_', num) |>
+    paste0(collapse = ", ")
+  x <- paste0("dplyr::case_when(", x, ", .default = .data$cohort_start_date)") |>
     rlang::parse_exprs() |>
     rlang::set_names(c("new_cohort_start_date"))
   return(x)
 }
 
-prepareColEnd <- function(x, col) {
+prepareColEnd <- function(x, col, ageUnit = "years") {
   num <- unique(unlist(x))
   infFlag <- any(is.infinite(num))
   num <- num[!is.infinite(num)]
-  x <- paste0(
-    ".data$",
-    col,
-    " == ",
-    as.character(num),
-    " ~ as.Date(clock::add_days(x = .data$date_",
-    as.character(num + 1),
-    ", n = -1L))"
-  )
+
+  branches <- character()
+  if (length(num) > 0) {
+    if (ageUnit == "years") {
+      branches <- paste0(
+        '.data$', col, ' == "', as.character(num),
+        '" ~ as.Date(clock::add_days(x = .data$date_', as.character(num + 1), ', n = -1L))'
+      )
+    } else {
+      branches <- paste0(
+        '.data$', col, ' == "', as.character(num),
+        '" ~ .data$date_', as.character(num)
+      )
+    }
+  }
   if (infFlag) {
-    x <- c(
-      x,
-      paste0("is.infinite(.data$", col, ") ~ .data$cohort_end_date")
+    branches <- c(
+      branches,
+      paste0('.data$', col, ' == "Inf" ~ .data$cohort_end_date')
     )
   }
-  x <- paste0(x, collapse = ", ")
-  x <- paste0("dplyr::case_when(", x, ")") |>
+
+  x <- paste0("dplyr::case_when(", paste0(branches, collapse = ", "), ", .default = .data$cohort_end_date)") |>
     rlang::parse_exprs() |>
     rlang::set_names("new_cohort_end_date")
   return(x)

@@ -1,39 +1,3 @@
-#' Restrict cohort on patient demographics
-#'
-#' @description
-#' `requireDemographics()` filters cohort records, keeping only records where
-#' individuals satisfy the specified demographic criteria. The criteria cover
-#' age range (`ageRange`), sex (`sex`), minimum prior observation
-#' (`minPriorObservation`), and minimum future observation
-#' (`minFutureObservation`).
-#'
-#' @inheritParams cohortDoc
-#' @inheritParams cohortIdModifyDoc
-#' @inheritParams nameDoc
-#' @inheritParams requireDemographicsDoc
-#' @inheritParams atFirstDoc
-#'
-#' @return The cohort table with only records for individuals satisfying the
-#' demographic requirements
-#' @export
-requireDemographics <- function(cohort,
-                                cohortId = NULL,
-                                indexDate = "cohort_start_date",
-                                ageRange = list(c(0, 150)),
-                                sex = c("Both"),
-                                minPriorObservation = 0,
-                                minFutureObservation = 0,
-                                atFirst = FALSE,
-                                name = tableName(cohort)) {
-  lifecycle::deprecate_stop(
-    when = "0.7.0",
-    what = "requireDemographics()",
-    details = c(
-      i = "Use `requireAge()`, `requireSex()`, `requirePriorObservation()`, and/or `requireFutureObservation()` in a pipeline instead"
-    )
-  )
-}
-
 #' Restrict cohort on age
 #'
 #' @description

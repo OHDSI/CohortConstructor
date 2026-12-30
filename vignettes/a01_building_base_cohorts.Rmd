@@ -134,9 +134,9 @@ cdm$celecoxib |>
 One base cohort we can create is based around patient demographics. Here for example we create a cohort where people enter on their 18th birthday and leave at on the day before their 66th birthday.
 
 ```{r}
-cdm$working_age_cohort <- demographicsCohort(cdm = cdm, 
-                                             ageRange = c(18, 65), 
-                                             name = "working_age_cohort")
+cdm$working_age_cohort <- ageCohort(cdm = cdm, 
+                                    ageRange = c(18, 65), 
+                                    name = "working_age_cohort")
 
 settings(cdm$working_age_cohort)
 cohortCount(cdm$working_age_cohort)
@@ -146,43 +146,45 @@ attrition(cdm$working_age_cohort)
 We can also add an additional requirement of only people of working age with sex "female".
 
 ```{r}
-cdm$female_working_age_cohort <- demographicsCohort(cdm = cdm, 
-                                             ageRange = c(18, 65),
-                                             sex = "Female",
-                                             name = "female_working_age_cohort")
+cdm$female_working_age_cohort <- ageCohort(cdm = cdm,
+                                           ageRange = c(18, 65),
+                                           name = "female_working_age_cohort") |> 
+  requireSex(sex = "Female", 
+             name = "female_working_age_cohort")
 
 settings(cdm$female_working_age_cohort)
 cohortCount(cdm$female_working_age_cohort)
 attrition(cdm$female_working_age_cohort)
 ```
 
-We can also use this function to create cohorts for different combinations of age groups and sex.
+We can also use this approach to create cohorts for different combinations of age groups and sex.
 
 ```{r}
-cdm$age_sex_cohorts <- demographicsCohort(cdm = cdm, 
-                                             ageRange = list(c(0, 17), c(18, 65), c(66,120)),
-                                             sex = c("Female", "Male"),
-                                             name = "age_sex_cohorts")
+cdm$age_sex_cohorts <- ageCohort(cdm = cdm,
+                                 ageRange = list(c(0, 17), 
+                                            c(18, 65),
+                                            c(66,120)),
+                                           name = "age_sex_cohorts") |> 
+  stratifyBySex(name = "age_sex_cohorts")
 
 settings(cdm$age_sex_cohorts)
 cohortCount(cdm$age_sex_cohorts)
 attrition(cdm$age_sex_cohorts)
-
 ```
 
 We can also specify the minimum number of days of prior observation required.
 
 
 ```{r}
-cdm$working_age_cohort_0_365 <- demographicsCohort(cdm = cdm, 
+cdm$working_age_cohort_0_365 <- ageCohort(cdm = cdm, 
                                              ageRange = c(18, 65), 
-                                             name = "working_age_cohort_0_365",
-                                             minPriorObservation = c(0,365))
+                                             name = "working_age_cohort_0_365") |> 
+  trimPriorObservation(minPriorObservation = c(0,365), 
+                       name = "working_age_cohort_0_365")
 
 settings(cdm$working_age_cohort_0_365)
 cohortCount(cdm$working_age_cohort_0_365)
 attrition(cdm$working_age_cohort_0_365)
-
 ```
 
 ## Measurement Cohort
