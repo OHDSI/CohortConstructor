@@ -318,13 +318,14 @@ matchCohorts <- function(cohort,
   }
 
   cdm[[control]] <- cdm[[control]] |>
-    dplyr::select(-dplyr::any_of("orig_pair_id")) |>
+    dplyr::select(-dplyr::any_of(c("orig_pair_id", "cluster_id"))) |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
     omopgenerics::newCohortTable(
       cohortSetRef = controlSetRef,
       .softValidation = .softValidation
     )
   cdm[[target]] <- cdm[[target]] |>
+    dplyr::select(-dplyr::any_of("cluster_id")) |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
     omopgenerics::newCohortTable(
       cohortSetRef = targetSetRef,
