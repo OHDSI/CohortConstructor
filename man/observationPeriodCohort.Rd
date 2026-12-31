@@ -2,14 +2,16 @@
 % Please edit documentation in R/observationPeriodCohort.R
 \name{observationPeriodCohort}
 \alias{observationPeriodCohort}
-\title{Create a cohort from observation periods}
+\title{Create cohorts from observation periods}
 \usage{
 observationPeriodCohort(
   cdm,
   name,
   dateRange = as.Date(c(NA, NA)),
-  cohortName = "observation_period",
-  reason = "Observation period"
+  minPriorObservation = 0L,
+  cohortName = "observation_period_{min_prior_observation}",
+  reason =
+    "Observation period ({startDate} to {endDate}), min prior observation: {minPriorObservation} days"
 )
 }
 \arguments{
@@ -18,22 +20,28 @@ observationPeriodCohort(
 \item{name}{Name of the new cohort table created in the cdm object.}
 
 \item{dateRange}{A \code{Date} vector of length 2 giving the lower and upper
-bounds to which cohort dates are trimmed (use \code{NA} for an unbounded side).
-Defaults to \code{as.Date(c(NA, NA))} (no trimming).}
+bounds to which cohort dates are trimmed (use \code{NA} for an unbounded side).}
 
-\item{cohortName}{Name of the created cohort. Defaults to
-\code{"observation_period"}.}
+\item{minPriorObservation}{A numeric vector giving the minimum number of days
+of prior observation required (counted from \code{observation_period_start_date})
+after which patients enter the cohort. If multiple values are given, one
+cohort is created for each.}
 
-\item{reason}{Glue expressions can contain: \code{{}}.}
+\item{cohortName}{Names of the created cohorts. Accepts a glue pattern using
+\code{{min_prior_observation}} (or \code{{minPriorObservation}}), or a character
+vector with one name per value in \code{minPriorObservation}.}
+
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{startDate}}, \code{{endDate}}, \code{{minPriorObservation}}. After gluing it must produce a length 1 character.}
 }
 \value{
 A cohort table (a \code{cohort_table} object) stored in \code{cdm} under \code{name}.
 }
 \description{
-\code{observationPeriodCohort()} creates a single cohort table containing all
-observation periods in \code{cdm$observation_period} as separate cohort entries.
-Each entry starts on \code{observation_period_start_date} and ends on
-\code{observation_period_end_date}, optionally trimmed to \code{dateRange}.
+\code{observationPeriodCohort()} creates cohorts based on observation periods
+in \code{cdm$observation_period}. Each entry starts on
+\code{observation_period_start_date + minPriorObservation} (from
+\code{dateRange[1]} onwards) and ends on \code{observation_period_end_date}
+(or, if earlier, \code{dateRange[2]} when given).
 }
 \examples{
 \donttest{
@@ -44,7 +52,8 @@ cdm <- mockCohortConstructor()
 cdm$obs_cohort <- observationPeriodCohort(
   cdm = cdm,
   name = "obs_cohort",
-  dateRange = as.Date(c("2015-01-01", "2020-12-31"))
+  dateRange = as.Date(c("2015-01-01", "2020-12-31")),
+  minPriorObservation = c(0, 365)
 )
 }
 }

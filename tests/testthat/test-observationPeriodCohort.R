@@ -52,13 +52,19 @@ test_that("observationPeriodCohort - simple duckdb checks", {
     settings(cdm$obs),
     dplyr::tibble(
       "cohort_definition_id" = 1L,
-      "cohort_name" = "observation_period"
+      "cohort_name" = "observation_period_0",
+      "start_date" = as.Date(NA),
+      "end_date" = as.Date(NA),
+      "min_prior_observation" = 0L
     )
   )
   att <- attrition(cdm$obs)
   expect_identical(nrow(att), 1L)
   expect_identical(att$reason_id, 1L)
-  expect_identical(att$reason, "Observation period")
+  expect_identical(
+    att$reason,
+    "Observation period (any to any), min prior observation: 0 days"
+  )
   expect_identical(att$number_records, 5L)
   expect_identical(att$number_subjects, 4L)
   expect_identical(att$excluded_records, 0L)
@@ -84,9 +90,23 @@ test_that("observationPeriodCohort - simple duckdb checks", {
       ))
     )
   )
+  expect_identical(
+    settings(cdm$obs_range),
+    dplyr::tibble(
+      "cohort_definition_id" = 1L,
+      "cohort_name" = "observation_period_0",
+      "start_date" = as.Date("2015-01-01"),
+      "end_date" = as.Date("2020-01-01"),
+      "min_prior_observation" = 0L
+    )
+  )
   # single-line attrition even with dateRange
   attRange <- attrition(cdm$obs_range)
   expect_identical(nrow(attRange), 1L)
+  expect_identical(
+    attRange$reason,
+    "Observation period (2015-01-01 to 2020-01-01), min prior observation: 0 days"
+  )
   expect_identical(attRange$number_records, 4L)
   expect_identical(attRange$number_subjects, 3L)
   expect_identical(attRange$excluded_records, 0L)
@@ -120,7 +140,13 @@ test_that("observationPeriodCohort - simple duckdb checks", {
       ))
     )
   )
+  expect_identical(settings(cdm$obs_lower)$start_date, as.Date("2018-01-01"))
+  expect_identical(settings(cdm$obs_lower)$end_date, as.Date(NA))
   expect_identical(nrow(attrition(cdm$obs_lower)), 1L)
+  expect_identical(
+    attrition(cdm$obs_lower)$reason,
+    "Observation period (2018-01-01 to any), min prior observation: 0 days"
+  )
 
   # one-sided upper bound ----
   expect_no_error(
@@ -142,20 +168,116 @@ test_that("observationPeriodCohort - simple duckdb checks", {
       ))
     )
   )
+  expect_identical(settings(cdm$obs_upper)$start_date, as.Date(NA))
+  expect_identical(settings(cdm$obs_upper)$end_date, as.Date("2015-01-01"))
   expect_identical(nrow(attrition(cdm$obs_upper)), 1L)
+  expect_identical(
+    attrition(cdm$obs_upper)$reason,
+    "Observation period (any to 2015-01-01), min prior observation: 0 days"
+  )
+
+  # multiple minPriorObservation values + parity with trimPriorObservation() ----
+  expect_no_error(
+    cdm$obs_prior <- observationPeriodCohort(
+      cdm = cdm,
+      name = "obs_prior",
+      minPriorObservation = c(0, 365, 3000)
+    )
+  )
+  expect_identical(
+    settings(cdm$obs_prior),
+    dplyr::tibble(
+      "cohort_definition_id" = 1:3L,
+      "cohort_name" = c(
+        "observation_period_0",
+        "observation_period_365",
+        "observation_period_3000"
+      ),
+      "start_date" = as.Date(rep(NA, 3)),
+      "end_date" = as.Date(rep(NA, 3)),
+      "min_prior_observation" = c(0L, 365L, 3000L)
+    )
+  )
+  attPrior <- attrition(cdm$obs_prior)
+  expect_identical(nrow(attPrior), 3L)
+  expect_identical(
+    attPrior$reason,
+    c(
+      "Observation period (any to any), min prior observation: 0 days",
+      "Observation period (any to any), min prior observation: 365 days",
+      "Observation period (any to any), min prior observation: 3000 days"
+    )
+  )
+
+  cdm$obs_trim_prior <- cdm$obs |>
+    trimPriorObservation(
+      minPriorObservation = c(0, 365, 3000),
+      name = "obs_trim_prior"
+    )
+  for (val in c(0L, 365L, 3000L)) {
+    id1 <- settings(cdm$obs_prior) |>
+      dplyr::filter(.data$min_prior_observation == val) |>
+      dplyr::pull("cohort_definition_id")
+    id2 <- settings(cdm$obs_trim_prior) |>
+      dplyr::filter(.data$min_prior_observation == val) |>
+      dplyr::pull("cohort_definition_id")
+    expect_true(compareCohort(cdm$obs_prior, id1, cdm$obs_trim_prior, id2))
+  }
+
+  # minPriorObservation combined with dateRange (counted from obs_start, not dateRange[1]) ----
+  expect_no_error(
+    cdm$obs_prior_range <- observationPeriodCohort(
+      cdm = cdm,
+      name = "obs_prior_range",
+      dateRange = as.Date(c("2015-01-01", "2020-01-01")),
+      minPriorObservation = c(0, 365)
+    )
+  )
+  expect_identical(
+    collectCohort(cdm$obs_prior_range, 1),
+    dplyr::tibble(
+      "subject_id" = as.integer(c(1, 2, 2, 4)),
+      "cohort_start_date" = as.Date(c(
+        "2015-01-01", "2015-01-01", "2017-08-23", "2015-01-01"
+      )),
+      "cohort_end_date" = as.Date(c(
+        "2020-01-01", "2017-01-01", "2020-01-01", "2020-01-01"
+      ))
+    )
+  )
+  expect_identical(
+    collectCohort(cdm$obs_prior_range, 2),
+    dplyr::tibble(
+      "subject_id" = as.integer(c(1, 2, 2, 4)),
+      "cohort_start_date" = as.Date(c(
+        "2015-01-01", "2015-01-01", "2018-08-23", "2015-01-01"
+      )),
+      "cohort_end_date" = as.Date(c(
+        "2020-01-01", "2017-01-01", "2020-01-01", "2020-01-01"
+      ))
+    )
+  )
 
   # custom cohortName and reason ----
   cdm$obs_custom <- observationPeriodCohort(
     cdm = cdm,
     name = "obs_custom",
-    cohortName = "my_obs_period",
-    reason = "Custom observation period reason"
+    dateRange = as.Date(c("2015-01-01", "2020-01-01")),
+    minPriorObservation = c(0, 365),
+    cohortName = c("obs_none", "obs_1yr"),
+    reason = "Custom ({startDate}..{endDate}) prior={minPriorObservation}d"
   )
-  expect_identical(settings(cdm$obs_custom)$cohort_name, "my_obs_period")
-  expect_identical(nrow(attrition(cdm$obs_custom)), 1L)
+  expect_identical(
+    settings(cdm$obs_custom)$cohort_name,
+    c("obs_none", "obs_1yr")
+  )
+  expect_identical(nrow(attrition(cdm$obs_custom)), 2L)
   expect_identical(
     attrition(cdm$obs_custom)$reason,
-    "Custom observation period reason"
+    c(
+      "Custom (2015-01-01..2020-01-01) prior=0d",
+      "Custom (2015-01-01..2020-01-01) prior=365d"
+    )
   )
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
@@ -201,19 +323,29 @@ test_that("observationPeriodCohort: empty cohorts, NA dates, and edge cases", {
   expect_false(2L %in% (cdm$obs_valid |> dplyr::pull("subject_id")))
   expect_false(3L %in% (cdm$obs_valid |> dplyr::pull("subject_id")))
 
-  # dateRange outside all observation periods -> empty cohort with single-line attrition
+  # dateRange outside all observation periods -> empty cohorts with single-line attrition each
   cdm$obs_empty <- observationPeriodCohort(
     cdm = cdm,
     name = "obs_empty",
-    dateRange = as.Date(c("2030-01-01", "2035-01-01"))
+    dateRange = as.Date(c("2030-01-01", "2035-01-01")),
+    minPriorObservation = c(0, 365)
   )
-  expect_identical(omopgenerics::cohortCount(cdm$obs_empty)$number_records, 0L)
-  expect_identical(omopgenerics::cohortCount(cdm$obs_empty)$number_subjects, 0L)
-  expect_identical(nrow(omopgenerics::settings(cdm$obs_empty)), 1L)
+  expect_true(all(omopgenerics::cohortCount(cdm$obs_empty)$number_records == 0L))
+  expect_true(all(omopgenerics::cohortCount(cdm$obs_empty)$number_subjects == 0L))
+  expect_identical(nrow(omopgenerics::settings(cdm$obs_empty)), 2L)
   attEmpty <- omopgenerics::attrition(cdm$obs_empty)
-  expect_identical(nrow(attEmpty), 1L)
-  expect_identical(attEmpty$number_records, 0L)
-  expect_identical(attEmpty$number_subjects, 0L)
+  expect_identical(nrow(attEmpty), 2L)
+  expect_true(all(attEmpty$number_records == 0L))
+  expect_true(all(attEmpty$number_subjects == 0L))
+
+  # minPriorObservation exceeding all period lengths -> empty cohort
+  cdm$obs_empty_prior <- observationPeriodCohort(
+    cdm = cdm,
+    name = "obs_empty_prior",
+    minPriorObservation = 3650L
+  )
+  expect_identical(omopgenerics::cohortCount(cdm$obs_empty_prior)$number_records, 0L)
+  expect_identical(omopgenerics::cohortCount(cdm$obs_empty_prior)$number_subjects, 0L)
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -250,6 +382,12 @@ test_that("observationPeriodCohort: expected input errors", {
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", dateRange = as.Date("2015-01-01")))
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", dateRange = as.Date(c("2020-01-01", "2015-01-01"))))
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", dateRange = c("2015-01-01", "2020-01-01")))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = -1))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = 10.5))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = NA_real_))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = NULL))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = integer()))
+  expect_error(observationPeriodCohort(cdm = cdm, name = "c", minPriorObservation = c(0, 0)))
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", cohortName = c("a", "b")))
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", cohortName = 1L))
   expect_error(observationPeriodCohort(cdm = cdm, name = "c", reason = c("r1", "r2")))
@@ -280,7 +418,11 @@ test_that("observationPeriodCohort: test indexes - postgres", {
 
   con <- CDMConnector::cdmCon(cdm = cdm)
 
-  cdm$my_obs_cohort <- observationPeriodCohort(cdm = cdm, name = "my_obs_cohort")
+  cdm$my_obs_cohort <- observationPeriodCohort(
+    cdm = cdm,
+    name = "my_obs_cohort",
+    minPriorObservation = c(0, 365)
+  )
 
   expect_true(
     DBI::dbGetQuery(con, paste0("SELECT * FROM pg_indexes WHERE tablename = 'cc_my_obs_cohort';")) |> dplyr::pull("indexdef") ==

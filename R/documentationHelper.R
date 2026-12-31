@@ -314,6 +314,10 @@ reasonParams <- function(nm) {
     collapse = list(
       opt = c("gap"),
       len = 1
+    ),
+    observation_period = list(
+      opt = c("startDate", "endDate", "minPriorObservation"),
+      len = 1
     )
   )[[nm]]
 }
