@@ -9,10 +9,11 @@ individuals satisfy the specified age criteria.
 requireAge(
   cohort,
   ageRange,
+  ageUnit = "years",
   cohortId = NULL,
   indexDate = "cohort_start_date",
   atFirst = FALSE,
-  reason = "Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}",
+  reason = "Age requirement: {ageRange[1]} to {ageRange[2]} {ageUnit}{atFirst}",
   name = tableName(cohort)
 )
 ```
@@ -26,6 +27,11 @@ requireAge(
 - ageRange:
 
   A list of vectors specifying minimum and maximum age.
+
+- ageUnit:
+
+  Unit for `ageRange`: either `"years"` (default) or `"days"`. Only a
+  single unit is allowed.
 
 - cohortId:
 

@@ -63,7 +63,7 @@ death cohort.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpckPLSq/id_mds' already exists
+#> Warning: '/tmp/RtmpA2jCxc/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 # Generate a death cohort

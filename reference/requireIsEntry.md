@@ -55,7 +55,7 @@ A cohort table in a cdm reference.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpckPLSq/id_mds' already exists
+#> Warning: '/tmp/RtmpA2jCxc/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 <- requireIsEntry(cdm$cohort1, c(1, Inf))
 #> Warning: The `name` argument was not provided.

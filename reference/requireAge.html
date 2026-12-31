@@ -66,10 +66,11 @@ satisfy the specified age criteria.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">requireAge</span><span class="op">(</span></span>
 <span>  <span class="va">cohort</span>,</span>
 <span>  <span class="va">ageRange</span>,</span>
+<span>  ageUnit <span class="op">=</span> <span class="st">"years"</span>,</span>
 <span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  indexDate <span class="op">=</span> <span class="st">"cohort_start_date"</span>,</span>
 <span>  atFirst <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  reason <span class="op">=</span> <span class="st">"Age requirement: {ageRange[1]} to {ageRange[2]}{atFirst}"</span>,</span>
+<span>  reason <span class="op">=</span> <span class="st">"Age requirement: {ageRange[1]} to {ageRange[2]} {ageUnit}{atFirst}"</span>,</span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -84,6 +85,11 @@ satisfy the specified age criteria.</p>
 
 <dt id="arg-agerange">ageRange<a class="anchor" aria-label="anchor" href="#arg-agerange"></a></dt>
 <dd><p>A list of vectors specifying minimum and maximum age.</p></dd>
+
+
+<dt id="arg-ageunit">ageUnit<a class="anchor" aria-label="anchor" href="#arg-ageunit"></a></dt>
+<dd><p>Unit for <code>ageRange</code>: either <code>"years"</code> (default) or <code>"days"</code>.
+Only a single unit is allowed.</p></dd>
 
 
 <dt id="arg-cohortid">cohortId<a class="anchor" aria-label="anchor" href="#arg-cohortid"></a></dt>

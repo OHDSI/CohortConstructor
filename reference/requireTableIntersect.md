@@ -101,7 +101,7 @@ the entry cohort is returned unchanged.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpckPLSq/id_boq' already exists
+#> Warning: '/tmp/RtmpA2jCxc/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
