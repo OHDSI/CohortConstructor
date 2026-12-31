@@ -461,10 +461,10 @@ test_that("attrition and cohortId", {
     omopgenerics::attrition(cdm$cohort1)$reason %in%
       c('Initial qualifying events', 'Initial qualifying events',
         'cohort_start_date after 1990-01-01', 'cohort_start_date before 2025-01-01',
-        'Sex requirement: Female', 'Age requirement: 0 to 40',
+        'Sex requirement: Female', 'Age requirement: 0 to 40 years',
         'Trim to non overlapping entries', 'Initial qualifying events',
         'cohort_start_date after 1990-01-01', 'cohort_start_date before 2025-01-01',
-        'Sex requirement: Female', 'Age requirement: 0 to 40',
+        'Sex requirement: Female', 'Age requirement: 0 to 40 years',
         'Trim to non overlapping entries')
   ))
   expect_true(all(omopgenerics::attrition(cdm$cohort1)$reason_id ==  c(1, 1:6, 1:6)))
