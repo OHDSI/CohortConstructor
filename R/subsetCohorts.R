@@ -45,8 +45,7 @@ subsetCohorts <- function(cohort,
     return(cdm[[name]])
   }
 
-  allCohortIds <- settings(cohort)$cohort_definition_id
-  keepAll <- isFALSE(negate) && all(allCohortIds %in% cohortId)
+  keepAll <- isFALSE(negate) && isFALSE(needsIdFilter(cohort = cohort, cohortId = cohortId))
 
   if (keepAll) {
     if (isTRUE(name == tableName(cohort))) {
@@ -103,9 +102,9 @@ subsetCohorts <- function(cohort,
   }
 
   addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(cdm[[name]])
 }
