@@ -74,7 +74,7 @@ empty or the input cohort has no records, the subset specified by
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUk8L8f/id_mds' already exists
+#> Warning: '/tmp/RtmpB9VInb/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # if "cohort1" contained pregnancy episodes, we can generate trimester-specific
 # cohorts with this function

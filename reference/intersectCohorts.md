@@ -79,7 +79,7 @@ to the CDM under `name`.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUk8L8f/id_mds' already exists
+#> Warning: '/tmp/RtmpB9VInb/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort3 <- intersectCohorts(cohort = cdm$cohort2, name = "cohort3")

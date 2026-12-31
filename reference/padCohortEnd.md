@@ -80,7 +80,7 @@ A `cohort_table` object with updated `cohort_end_date` values.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUk8L8f/id_diu' already exists
+#> Warning: '/tmp/RtmpB9VInb/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 # add 10 days to each cohort exit
 cdm$cohort1 |>
