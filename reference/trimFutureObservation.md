@@ -57,7 +57,7 @@ empty `cohort_table` is returned.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpWCYsHB/id_xab' already exists
+#> Warning: '/tmp/RtmpUk8L8f/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
