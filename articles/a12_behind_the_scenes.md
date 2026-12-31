@@ -52,20 +52,20 @@ for(i in seq_along(sorted_files)) {
   sql_with_quotes <- paste0('"', paste(readLines(sorted_files[i]), collapse = '\n'), '"')
   cat(sql_with_quotes, "\n```\n\n")
 }
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00001_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00001_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.044 seconds
+#> time_taken: 0.050 seconds
 #> sql: <SQL>
 #>   SELECT DISTINCT concept.concept_id AS concept_id
 #>   FROM concept
-#>   INNER JOIN results.test_og_003_1798710708
-#>     ON (concept.concept_id = test_og_003_1798710708.concept_id)" 
+#>   INNER JOIN results.test_og_003_1798712304
+#>     ON (concept.concept_id = test_og_003_1798712304.concept_id)" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00002_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00002_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: collect
 #> schema: results
@@ -77,65 +77,65 @@ for(i in seq_along(sorted_files)) {
 #>   WHERE (vocabulary_id = 'None')" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00003_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00003_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: compute
 #> schema: results
 #> prefix: test_
-#> name: tmp_001_og_004_1798710708
+#> name: tmp_001_og_004_1798712304
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_uploadCohortCodelist
-#> time_taken: 0.146 seconds
+#> time_taken: 0.142 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     cohort_definition_id,
 #>     TRY_CAST(concept_id AS INTEGER) AS concept_id,
 #>     LOWER(domain_id) AS domain_id
 #>   FROM (
-#>     SELECT test_tmp_001_og_004_1798710708.*, domain_id
-#>     FROM results.test_tmp_001_og_004_1798710708
+#>     SELECT test_tmp_001_og_004_1798712304.*, domain_id
+#>     FROM results.test_tmp_001_og_004_1798712304
 #>     LEFT JOIN concept
-#>       ON (test_tmp_001_og_004_1798710708.concept_id = concept.concept_id)
+#>       ON (test_tmp_001_og_004_1798712304.concept_id = concept.concept_id)
 #>   ) AS q01" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00004_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00004_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.032 seconds
+#> time_taken: 0.030 seconds
 #> sql: <SQL>
 #>   SELECT domain_id, COUNT(*) AS n
-#>   FROM results.test_tmp_001_og_004_1798710708
+#>   FROM results.test_tmp_001_og_004_1798712304
 #>   GROUP BY domain_id" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00005_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00005_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.028 seconds
+#> time_taken: 0.026 seconds
 #> sql: <SQL>
 #>   SELECT DISTINCT domain_id
-#>   FROM results.test_tmp_001_og_004_1798710708" 
+#>   FROM results.test_tmp_001_og_004_1798712304" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00006_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00006_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.032 seconds
+#> time_taken: 0.031 seconds
 #> sql: <SQL>
 #>   SELECT COUNT(*) AS n
-#>   FROM results.test_tmp_001_og_004_1798710708
+#>   FROM results.test_tmp_001_og_004_1798712304
 #>   WHERE (domain_id IN ('drug'))" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00007_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00007_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -144,14 +144,14 @@ for(i in seq_along(sorted_files)) {
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_tempCodelistCohortId_
-#> time_taken: 0.061 seconds
+#> time_taken: 0.059 seconds
 #> sql: <SQL>
 #>   SELECT DISTINCT cohort_definition_id, concept_id
-#>   FROM results.test_tmp_001_og_004_1798710708
+#>   FROM results.test_tmp_001_og_004_1798712304
 #>   WHERE (domain_id IN ('drug'))" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00008_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00008_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -166,16 +166,16 @@ for(i in seq_along(sorted_files)) {
 #>   FROM results.test_tmp_001_temp_codelist_cohort_id" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00009_on_2026_12_31_at_09_51_48.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00009_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: compute
 #> schema: results
 #> prefix: test_
-#> name: tmp_001_og_005_1798710709_1
+#> name: tmp_001_og_005_1798712305_1
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_tempCohort_
-#> time_taken: 0.084 seconds
+#> time_taken: 0.082 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     person_id AS subject_id,
@@ -187,39 +187,39 @@ for(i in seq_along(sorted_files)) {
 #>     ON (drug_exposure.drug_concept_id = test_tmp_001_temp_codelist.concept_id)" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00010_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00010_on_2026_12_31_at_10_18_24.txt
 #> 
 #> "type: compute
 #> schema: results
 #> prefix: test_
-#> name: tmp_001_og_005_1798710709_1
+#> name: tmp_001_og_005_1798712305_1
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_tempCohort_
-#> time_taken: 0.118 seconds
+#> time_taken: 0.104 seconds
 #> sql: <SQL>
 #>   SELECT cohort_definition_id, subject_id, cohort_start_date, cohort_end_date
-#>   FROM results.test_tmp_001_og_005_1798710709_1
+#>   FROM results.test_tmp_001_og_005_1798712305_1
 #>   INNER JOIN results.test_tmp_001_temp_codelist_cohort_id
-#>     ON (test_tmp_001_og_005_1798710709_1.concept_id = test_tmp_001_temp_codelist_cohort_id.concept_id)" 
+#>     ON (test_tmp_001_og_005_1798712305_1.concept_id = test_tmp_001_temp_codelist_cohort_id.concept_id)" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00011_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00011_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.037 seconds
+#> time_taken: 0.038 seconds
 #> sql: <SQL>
 #>   SELECT COUNT(*) AS n
 #>   FROM (
 #>     SELECT *
-#>     FROM results.test_tmp_001_og_005_1798710709_1
+#>     FROM results.test_tmp_001_og_005_1798712305_1
 #>     LIMIT 1
 #>   ) AS q01" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00012_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00012_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -235,10 +235,10 @@ for(i in seq_along(sorted_files)) {
 #>     subject_id,
 #>     cohort_start_date,
 #>     COALESCE(cohort_end_date, cohort_start_date) AS cohort_end_date
-#>   FROM results.test_tmp_001_og_005_1798710709_1" 
+#>   FROM results.test_tmp_001_og_005_1798712305_1" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00013_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00013_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: collect
 #> schema: results
@@ -253,7 +253,7 @@ for(i in seq_along(sorted_files)) {
 #>   ) AS q01" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00014_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00014_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -262,7 +262,7 @@ for(i in seq_along(sorted_files)) {
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_fulfillCohortReqs_observationJoin_
-#> time_taken: 0.123 seconds
+#> time_taken: 0.122 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     test_drugs.*,
@@ -274,7 +274,7 @@ for(i in seq_along(sorted_files)) {
 #>     ON (test_drugs.subject_id = observation_period.person_id)" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00015_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00015_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -283,7 +283,7 @@ for(i in seq_along(sorted_files)) {
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_fulfillCohortReqs_useRecordsBeforeObservation_
-#> time_taken: 0.144 seconds
+#> time_taken: 0.138 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     cohort_definition_id,
@@ -297,7 +297,7 @@ for(i in seq_along(sorted_files)) {
 #>     (cohort_start_date <= observation_period_end_date)" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00016_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00016_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -306,7 +306,7 @@ for(i in seq_along(sorted_files)) {
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_fulfillCohortReqs_filterStartEnd_
-#> time_taken: 0.258 seconds
+#> time_taken: 0.220 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     cohort_definition_id,
@@ -316,12 +316,12 @@ for(i in seq_along(sorted_files)) {
 #>   FROM results.test_drugs" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00017_on_2026_12_31_at_09_51_49.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00017_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.032 seconds
+#> time_taken: 0.031 seconds
 #> sql: <SQL>
 #>   SELECT COUNT(*) AS n
 #>   FROM (
@@ -331,7 +331,7 @@ for(i in seq_along(sorted_files)) {
 #>   ) AS q01" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00018_on_2026_12_31_at_09_51_50.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00018_on_2026_12_31_at_10_18_25.txt
 #> 
 #> "type: compute
 #> schema: results
@@ -340,7 +340,7 @@ for(i in seq_along(sorted_files)) {
 #> temporary: FALSE
 #> overwrite: TRUE
 #> log_prefix: CohortConstructor_joinOverlap_relocate_
-#> time_taken: 0.317 seconds
+#> time_taken: 0.319 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     cohort_definition_id,
@@ -371,12 +371,12 @@ for(i in seq_along(sorted_files)) {
 #>   GROUP BY cohort_definition_id, subject_id, era_id" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00019_on_2026_12_31_at_09_51_50.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00019_on_2026_12_31_at_10_18_26.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.043 seconds
+#> time_taken: 0.045 seconds
 #> sql: <SQL>
 #>   SELECT
 #>     cohort_definition_id,
@@ -386,24 +386,24 @@ for(i in seq_along(sorted_files)) {
 #>   GROUP BY cohort_definition_id" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00020_on_2026_12_31_at_09_51_50.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00020_on_2026_12_31_at_10_18_26.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.021 seconds
+#> time_taken: 0.023 seconds
 #> sql: <SQL>
 #>   SELECT *
 #>   FROM results.test_drugs
 #>   LIMIT 1" 
 #> ```
 #> 
-#> ### /tmp/RtmpBdTjnn/sql_folder/logged_query_00021_on_2026_12_31_at_09_51_50.txt
+#> ### /tmp/Rtmpx2MQpK/sql_folder/logged_query_00021_on_2026_12_31_at_10_18_26.txt
 #> 
 #> "type: collect
 #> schema: results
 #> prefix: test_
-#> time_taken: 0.026 seconds
+#> time_taken: 0.027 seconds
 #> sql: <SQL>
 #>   SELECT DISTINCT cohort_definition_id
 #>   FROM results.test_drugs" 
