@@ -77,13 +77,14 @@ test_that("test it works and expected errors", {
     cohort_definition_id = 1L,
     cohort_name = "cohort_1",
     age_range = "0_35",
+    age_unit = "years",
     sex = "Both",
     min_prior_observation = 10,
     min_future_observation = 40
   ))
   expect_true(all(
     attrition(cdm$cohort)$reason ==
-      c('Initial qualifying events', 'Age requirement: 0 to 35',
+      c('Initial qualifying events', 'Age requirement: 0 to 35 years',
         'Sex requirement: Both', 'Prior observation requirement: 10 days',
         'Future observation requirement: 40 days')
   ))
@@ -110,6 +111,24 @@ test_that("test it works and expected errors", {
   expect_error(requireAge(
     cohort = cdm$cohort,
     ageRange = list(c(50, 0)),
+    name = "hi"
+  ))
+  expect_error(requireAge(
+    cohort = cdm$cohort,
+    ageRange = c(0, 50),
+    ageUnit = "months",
+    name = "hi"
+  ))
+  expect_error(requireAge(
+    cohort = cdm$cohort,
+    ageRange = c(0, 50),
+    ageUnit = c("years", "days"),
+    name = "hi"
+  ))
+  expect_error(requireAge(
+    cohort = cdm$cohort,
+    ageRange = c(0, 50),
+    ageUnit = 1,
     name = "hi"
   ))
   expect_error(requireSex(
@@ -172,13 +191,14 @@ test_that("restrictions applied to single cohort", {
     requireAge(ageRange = list(c(0, 5)), name = "cohort1")
   expect_true(all(c("2001-03-30", "2003-06-15") == cdm$cohort1 |> dplyr::pull("cohort_start_date")))
   expect_true(all(
-    c("Initial qualifying events", "Age requirement: 0 to 5") ==
+    c("Initial qualifying events", "Age requirement: 0 to 5 years") ==
       omopgenerics::attrition(cdm$cohort1)$reason))
   expect_true(all(c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")
                   == colnames(cdm$cohort1)))
   expect_true(settings(cdm$cohort1)$cohort_definition_id == 1)
   expect_true(settings(cdm$cohort1)$cohort_name == "cohort_1")
   expect_true(settings(cdm$cohort1)$age_range == "0_5")
+  expect_true(settings(cdm$cohort1)$age_unit == "years")
 
   cdm$cohort2 <- cdm$cohort |>
     requireSex(sex = "Male", name = "cohort2")
@@ -192,6 +212,78 @@ test_that("restrictions applied to single cohort", {
   expect_true(settings(cdm$cohort2)$cohort_definition_id == 1)
   expect_true(settings(cdm$cohort2)$cohort_name == "cohort_1")
   expect_true(settings(cdm$cohort2)$sex == "Male")
+
+  expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
+
+  dropCreatedTables(cdm = cdm)
+})
+
+test_that("requireAge with ageUnit = 'days'", {
+  skip_on_cran()
+
+  person <- dplyr::tibble(
+    person_id = c(1L, 2L),
+    gender_concept_id = c(8507L, 8532L),
+    year_of_birth = c(2020L, 2020L),
+    month_of_birth = c(1L, 1L),
+    day_of_birth = c(1L, 1L),
+    race_concept_id = NA_integer_,
+    ethnicity_concept_id = NA_integer_
+  )
+
+  obs <- dplyr::tibble(
+    observation_period_id = c(1L, 2L),
+    person_id = c(1L, 2L),
+    observation_period_start_date = as.Date(c("2020-01-01", "2020-01-01")),
+    observation_period_end_date = as.Date(c("2022-01-01", "2022-01-01")),
+    period_type_concept_id = NA_integer_
+  )
+
+  cohort_1 <- dplyr::tibble(
+    cohort_definition_id = rep(1L, 4),
+    subject_id = c(1L, 1L, 2L, 2L),
+    cohort_start_date = as.Date(c("2020-01-11", "2020-02-01", "2020-01-01", "2020-04-10")),
+    cohort_end_date = as.Date(c("2020-01-20", "2020-02-10", "2020-01-05", "2020-04-20"))
+  )
+
+  cdm <- omock::mockCdmFromTables(tables = list("cohort" = cohort_1)) |>
+    omopgenerics::insertTable(name = "observation_period", table = obs) |>
+    omopgenerics::insertTable(name = "person", table = person) |>
+    copyCdm()
+
+  # ages in days: person 1 = (10, 31); person 2 = (0, 100)
+  cdm$cohort_days <- cdm$cohort |>
+    requireAge(ageRange = c(10, 50), ageUnit = "days", name = "cohort_days")
+  expect_identical(
+    cdm$cohort_days |> dplyr::pull("cohort_start_date") |> sort(),
+    as.Date(c("2020-01-11", "2020-02-01"))
+  )
+  expect_identical(settings(cdm$cohort_days)$age_range, "10_50")
+  expect_identical(settings(cdm$cohort_days)$age_unit, "days")
+  expect_identical(
+    omopgenerics::attrition(cdm$cohort_days)$reason,
+    c("Initial qualifying events", "Age requirement: 10 to 50 days")
+  )
+
+  # atFirst = TRUE with ageUnit = "days"
+  cdm$cohort_days_first <- cdm$cohort |>
+    requireAge(ageRange = c(0, 5), ageUnit = "days", atFirst = TRUE, name = "cohort_days_first")
+  expect_identical(
+    cdm$cohort_days_first |> dplyr::pull("cohort_start_date") |> sort(),
+    as.Date(c("2020-01-01", "2020-04-10"))
+  )
+  expect_identical(
+    omopgenerics::attrition(cdm$cohort_days_first)$reason,
+    c("Initial qualifying events", "Age requirement: 0 to 5 days. Requirement applied to the first entry")
+  )
+
+  # Inf upper bound with ageUnit = "days"
+  cdm$cohort_days_inf <- cdm$cohort |>
+    requireAge(ageRange = c(31, Inf), ageUnit = "days", name = "cohort_days_inf")
+  expect_identical(
+    cdm$cohort_days_inf |> dplyr::pull("cohort_start_date") |> sort(),
+    as.Date(c("2020-02-01", "2020-04-10"))
+  )
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -352,8 +444,9 @@ test_that("cohortIds", {
     requireAge(cohortId = c(1, 3), ageRange = c(18, 35))
   expect_identical(settings(cdm$new_cohort)$sex, c("Male", "Female", NA))
   expect_identical(settings(cdm$new_cohort)$age_range, c("18_35", NA, "18_35"))
+  expect_identical(settings(cdm$new_cohort)$age_unit, c("years", NA, "years"))
   expect_identical(settings(cdm$new_cohort)$min_prior_observation, c(NA, NA, 1000))
-  expect_identical(colnames(settings(cdm$new_cohort)), c("cohort_definition_id", "cohort_name", "min_prior_observation", "sex", "age_range"))
+  expect_identical(colnames(settings(cdm$new_cohort)), c("cohort_definition_id", "cohort_name", "min_prior_observation", "sex", "age_range", "age_unit"))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -556,7 +649,7 @@ test_that("test indexes - postgres, and atFirst", {
                       c("2009-01-27", "2009-03-07", "2009-03-08")))
     expect_true(all(
       attrition(cdm$cohort1)$reason ==
-        c('Initial qualifying events', 'Age requirement: 60 to 70. Requirement applied to the first entry',
+        c('Initial qualifying events', 'Age requirement: 60 to 70 years. Requirement applied to the first entry',
           'Sex requirement: Both. Requirement applied to the first entry',
           'Prior observation requirement: 10 days. Requirement applied to the first entry',
           'Future observation requirement: 40 days. Requirement applied to the first entry')
