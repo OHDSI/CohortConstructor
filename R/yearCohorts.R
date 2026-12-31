@@ -203,8 +203,12 @@ splitCohortByPeriods <- function(cohort,
 
   # resolve unrestricted (NA) year bounds from the selected cohort entries
   if (any(is.na(years))) {
-    dateRange <- cohort |>
-      dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
+    dateRange <- cohort
+    if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
+      dateRange <- dateRange |>
+        dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
+    }
+    dateRange <- dateRange |>
       dplyr::summarise(
         "min_date" = min(.data$cohort_start_date, na.rm = TRUE),
         "max_date" = max(.data$cohort_end_date, na.rm = TRUE)

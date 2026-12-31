@@ -141,8 +141,13 @@ stratifyBySex <- function(cohort,
 
   on.exit(omopgenerics::dropSourceTable(cdm = cdm, name = tmpName), add = TRUE)
 
-  cohortSex <- cohort |>
-    dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
+  cohortSex <- cohort
+  if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
+    cohortSex <- cohortSex |>
+      dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
+  }
+
+  cohortSex <- cohortSex |>
     PatientProfiles::addSex(sexName = tmpSexCol, name = NULL) |>
     dplyr::filter(.data[[tmpSexCol]] %in% c("Female", "Male")) |>
     dplyr::compute(
@@ -184,7 +189,6 @@ stratifyBySex <- function(cohort,
     relabelAttrition = relabelSexAttrition
   )
 }
-
 #' Create a new cohort table stratified by age group
 #'
 #' @description
@@ -267,8 +271,11 @@ stratifyByAgeGroup <- function(cohort,
 
   on.exit(omopgenerics::dropSourceTable(cdm = cdm, name = tmpName), add = TRUE)
 
-  cohortAge <- cohort |>
-    dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
+  cohortAge <- cohort
+  if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
+    cohortAge <- cohortAge |>
+      dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
+  }
 
   if (ageAtFirstEntry) {
     cohortAge <- cohortAge |>
@@ -332,7 +339,6 @@ stratifyByAgeGroup <- function(cohort,
     relabelAttrition = relabelAgeGroupAttrition
   )
 }
-
 # Internal helpers ----
 
 emptyStratifyCohort <- function(cdm, name) {

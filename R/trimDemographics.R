@@ -293,7 +293,7 @@ trimDemographicsInternal <- function(cohort,
 
   if (!is.null(sex)) {
     filterSexMissing <- ".data$sex != 'None'"
-    if (!all(oldSet$cohort_definition_id %in% cohortId)) {
+    if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
       filterSexMissing <- paste0(filterSexMissing, " | !.data$cohort_definition_id %in% newChangeIds")
     }
 
@@ -339,7 +339,7 @@ trimDemographicsInternal <- function(cohort,
     cli::cli_inform(c("Trim age"))
 
     filterBirthMissing <- "!is.na(.data$date_0)"
-    if (!all(oldSet$cohort_definition_id %in% cohortId)) {
+    if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
       filterBirthMissing <- paste0(filterBirthMissing, " | !.data$cohort_definition_id %in% newChangeIds")
     }
 
@@ -546,7 +546,6 @@ trimDemographicsInternal <- function(cohort,
   cli::cli_inform(c("v" = "Cohort trimmed"))
   return(newCohort)
 }
-
 datesAgeRange <- function(ageRange, ageUnit = "years", cohort) {
   if (ageUnit == "years") {
     values <- lapply(ageRange, function(x) {

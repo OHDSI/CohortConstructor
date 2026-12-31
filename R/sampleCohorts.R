@@ -46,14 +46,19 @@ sampleCohorts <- function(cohort,
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_entry_")
     addIndex(
-        cohort = cdm[[name]],
-        cols = c("subject_id", "cohort_start_date")
-      )
+      cohort = cdm[[name]],
+      cols = c("subject_id", "cohort_start_date")
+    )
     return(cdm[[name]])
   }
 
-  if (all(cohort |>
-          dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
+  cohortToCheck <- cohort
+  if (isTRUE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
+    cohortToCheck <- cohortToCheck |>
+      dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
+  }
+
+  if (all(cohortToCheck |>
           dplyr::distinct(.data$cohort_definition_id, .data$subject_id) |>
           dplyr::group_by(.data$cohort_definition_id) |>
           dplyr::tally() |>
@@ -63,9 +68,9 @@ sampleCohorts <- function(cohort,
     cdm[[name]] <- cohort |> dplyr::compute(name = name, temporary = FALSE,
                                             logPrefix = "CohortConstructor_sampleCohorts_return_")
     addIndex(
-        cohort = cdm[[name]],
-        cols = c("subject_id", "cohort_start_date")
-      )
+      cohort = cdm[[name]],
+      cols = c("subject_id", "cohort_start_date")
+    )
     return(cdm[[name]])
   }
 
@@ -76,26 +81,26 @@ sampleCohorts <- function(cohort,
   cdm <- filterCohortInternal(cdm, cohort, cohortId, tmpNewCohort, tmpUnchanged)
   newCohort <- cdm[[tmpNewCohort]]
 
-  if(isTRUE(independent)){
-  newCohort <- newCohort |>
-    dplyr::group_by(.data$cohort_definition_id) |>
-    dplyr::select("subject_id", "cohort_definition_id") |>
-    dplyr::distinct() |>
-    dplyr::slice_sample(n = n) |>
-    dplyr::ungroup() |>
-    dplyr::left_join(cohort, by = c("subject_id", "cohort_definition_id")) |>
-    dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort")))  |>
-    dplyr::compute(
-      name = tmpNewCohort, temporary = FALSE,
-      logPrefix = "CohortConstructor_sampleCohorts_sample_"
-    )
+  if (isTRUE(independent)) {
+    newCohort <- newCohort |>
+      dplyr::group_by(.data$cohort_definition_id) |>
+      dplyr::select("subject_id", "cohort_definition_id") |>
+      dplyr::distinct() |>
+      dplyr::slice_sample(n = n) |>
+      dplyr::ungroup() |>
+      dplyr::left_join(cohort, by = c("subject_id", "cohort_definition_id")) |>
+      dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
+      dplyr::compute(
+        name = tmpNewCohort, temporary = FALSE,
+        logPrefix = "CohortConstructor_sampleCohorts_sample_"
+      )
   } else {
     newCohort <- newCohort |>
       dplyr::select("subject_id") |>
       dplyr::distinct() |>
       dplyr::slice_sample(n = n) |>
       dplyr::left_join(cohort, by = c("subject_id")) |>
-      dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort")))  |>
+      dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
       dplyr::compute(
         name = tmpNewCohort, temporary = FALSE,
         logPrefix = "CohortConstructor_sampleCohorts_sample_"
@@ -127,9 +132,9 @@ sampleCohorts <- function(cohort,
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
   addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }

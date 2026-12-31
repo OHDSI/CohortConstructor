@@ -88,8 +88,12 @@ requireCohortIntersect <- function(cohort,
   window_end <- window[[1]][2]
 
   # Check if the target cohort is empty for the specified targetCohortId
-  targetCohortCount <- cdm[[targetCohortTable]] |>
-    dplyr::filter(.data$cohort_definition_id %in% .env$targetCohortId) |>
+  targetCohortToCheck <- cdm[[targetCohortTable]]
+  if (isTRUE(needsIdFilter(cohort = cdm[[targetCohortTable]], cohortId = targetCohortId))) {
+    targetCohortToCheck <- targetCohortToCheck |>
+      dplyr::filter(.data$cohort_definition_id %in% .env$targetCohortId)
+  }
+  targetCohortCount <- targetCohortToCheck |>
     dplyr::tally() |>
     dplyr::pull("n")
   if (targetCohortCount == 0) {
@@ -144,8 +148,8 @@ requireCohortIntersect <- function(cohort,
     dplyr::filter(!!!glue::glue("is.na(.data${intersectCols[1]})") |> rlang::parse_exprs()) |>
     dplyr::tally() |>
     dplyr::pull("n")
-  if(missCount > 0){
-    if(window_end < 0) {
+  if (missCount > 0) {
+    if (window_end < 0) {
       cli::cli_inform("A total of {missCount} records do not have at least {abs(window_end)} days of prior observation and so will be dropped.")
       cli::cli_inform("Adding requirement of {abs(window_end)} days of prior observation")
       newCohort <- newCohort |>
@@ -154,7 +158,7 @@ requireCohortIntersect <- function(cohort,
                                 indexDate = indexDate,
                                 atFirst = atFirst,
                                 name = tableName(newCohort))
-    } else if (window_start > 0){
+    } else if (window_start > 0) {
       cli::cli_inform("A total of {missCount} records do not have at least {window_start} days of future observation and so will be dropped.")
       cli::cli_inform("Adding requirement of {window_start} days of future observation")
       newCohort <- newCohort |>
@@ -207,13 +211,12 @@ requireCohortIntersect <- function(cohort,
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
   addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }
-
 applyCohortRequirement <- function(cdm, newCohort, tmpNewCohort, atFirst, lower_limit, upper_limit, intersectCols, combinations_lower_limit, combinations_upper_limit) {
   mutateExpr <- getMutateFilterExpression(lower_limit, upper_limit, intersectCols)
   if (atFirst) {
