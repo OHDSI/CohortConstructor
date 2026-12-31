@@ -324,23 +324,16 @@ test_that("matching preserves individual target records and observation periods"
     copyCdm()
 
   matched <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = Inf)
-  expect_setequal(colnames(matched), c(omopgenerics::cohortColumns("cohort"), "cluster_id"))
+  expect_identical(colnames(matched), omopgenerics::cohortColumns("cohort"))
   records <- matched |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id")
   targets <- records |> dplyr::filter(.data$match_status == "sampled")
   controls <- records |> dplyr::filter(.data$match_status == "matched")
   expect_equal(nrow(targets), 3L)
-  expect_equal(dplyr::n_distinct(targets$cluster_id), 3L)
   expect_setequal(controls$subject_id, c(3:8L, 10:12L))
   expect_equal(nrow(controls), 9L)
-  pairs <- controls |>
-    dplyr::inner_join(
-      targets |> dplyr::select("cluster_id", "target_date" = "cohort_start_date"),
-      by = "cluster_id"
-    )
-  expect_equal(pairs$cohort_start_date, pairs$target_date)
-  expect_setequal(controls$cluster_id, targets$cluster_id)
+  expect_setequal(controls$cohort_start_date, targets$cohort_start_date)
   observed <- controls |>
     dplyr::inner_join(
       cdm$observation_period |> dplyr::collect(),
@@ -389,15 +382,15 @@ test_that("matchCohorts samples controls randomly and respects ratio per cluster
   ) |>
     copyCdm()
 
-  # Ratio capping per cluster_id
+  # Ratio capping per target record (distinct start dates)
   matched <- matchCohorts(cdm$cohort, name = "new_cohort", ratio = 2)
   controls <- matched |>
     dplyr::collect() |>
     dplyr::inner_join(settings(matched), by = "cohort_definition_id") |>
     dplyr::filter(.data$match_status == "matched")
-  perCluster <- controls |> dplyr::count(.data$cluster_id)
-  expect_equal(nrow(perCluster), 2L)
-  expect_true(all(perCluster$n == 2L))
+  perTarget <- controls |> dplyr::count(.data$cohort_start_date)
+  expect_equal(nrow(perTarget), 2L)
+  expect_true(all(perTarget$n == 2L))
   expect_false(any(controls$subject_id %in% c(1L, 2L)))
 
   # Repeated runs draw randomly rather than deterministically picking the same controls
