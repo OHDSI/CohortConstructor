@@ -26,7 +26,7 @@ observation period.}
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
+\code{keepOriginalCohorts = TRUE}.}
 
 \item{cohortName}{Single character string giving the name of the returned
 cohort. If \code{NULL}, the cohort name is created by

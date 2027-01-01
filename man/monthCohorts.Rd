@@ -25,7 +25,7 @@ bound to leave it unrestricted (inferred from the cohort's minimum
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
+\code{keepOriginalCohorts = TRUE}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 

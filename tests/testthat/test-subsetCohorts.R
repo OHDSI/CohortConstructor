@@ -47,8 +47,8 @@ test_that("subsetCohort works", {
   expect_identical(attrition(cdm$cohort1) |> dplyr::filter(.data$cohort_definition_id == 1), attrition(cdm$cohort2))
 
   # subset more than 1 cohort
-  cdm$cohort3 <- subsetCohorts(cdm$cohort1, c(3,4,5), name = "cohort3")
-  expect_true(all(unique(cdm$cohort3|> dplyr::pull("cohort_definition_id")) == 3:5))
+  cdm$cohort3 <- subsetCohorts(cdm$cohort1, c(3, 4, 5), name = "cohort3")
+  expect_true(all(unique(cdm$cohort3 |> dplyr::pull("cohort_definition_id")) == 3:5))
   expect_true(all(settings(cdm$cohort3) |> dplyr::pull("cohort_definition_id") == 3:5))
   expect_true(all(unique(attrition(cdm$cohort3) |> dplyr::pull("cohort_definition_id")) == 3:5))
   expect_true(all(
@@ -59,8 +59,8 @@ test_that("subsetCohort works", {
 
   # same name
   cohort <- cdm$cohort1
-  expect_warning(cdm$cohort1 <- subsetCohorts(cdm$cohort1, c(3,4,5)))
-  expect_true(all(unique(cdm$cohort1|> dplyr::pull("cohort_definition_id")) == 3:5))
+  expect_warning(cdm$cohort1 <- subsetCohorts(cdm$cohort1, c(3, 4, 5)))
+  expect_true(all(unique(cdm$cohort1 |> dplyr::pull("cohort_definition_id")) == 3:5))
   expect_true(all(settings(cdm$cohort1) |> dplyr::pull("cohort_definition_id") == 3:5))
   expect_true(all(unique(attrition(cdm$cohort1) |> dplyr::pull("cohort_definition_id")) == 3:5))
   expect_true(all(
@@ -69,21 +69,46 @@ test_that("subsetCohort works", {
   ))
   expect_identical(attrition(cohort) |> dplyr::filter(.data$cohort_definition_id %in% 3:5), attrition(cdm$cohort1))
 
+  # tidyselect negation
+  cdm$cohort4 <- subsetCohorts(
+    cdm$cohort1,
+    cohortId = !c("cohort_4", "cohort_5"),
+    name = "cohort4"
+  )
+  expect_identical(
+    unique(cdm$cohort4 |> dplyr::pull("cohort_definition_id")) |> sort(),
+    3L
+  )
 
-  cdm$cohort4 <- subsetCohorts(cdm$cohort1,
-                               cohortId = c(4,5),
-                               name = "cohort4",
-                               negate = TRUE)
-  expect_true(all(unique(cdm$cohort4 |> dplyr::pull("cohort_definition_id")) == 3))
+  cdm$cohort5 <- subsetCohorts(
+    cdm$cohort1,
+    cohortId = !"cohort_3",
+    name = "cohort5"
+  )
+  expect_identical(
+    unique(cdm$cohort5 |> dplyr::pull("cohort_definition_id")) |> sort(),
+    c(4L, 5L)
+  )
 
-  expect_error(subsetCohorts(cdm$cohort1,
-                             cohortId = 5,
-                             name = "cohort4",
-                             negate = "a"))
-  expect_error(subsetCohorts(cdm$cohort1,
-                             cohortId = 5,
-                             name = "cohort4",
-                             negate = c(TRUE, FALSE)))
+  cdm$cohort6 <- subsetCohorts(
+    cdm$cohort1,
+    cohortId = !dplyr::starts_with("cohort_3"),
+    name = "cohort6"
+  )
+  expect_identical(
+    unique(cdm$cohort6 |> dplyr::pull("cohort_definition_id")) |> sort(),
+    c(4L, 5L)
+  )
+
+  cdm$cohort7 <- subsetCohorts(
+    cdm$cohort1,
+    cohortId = !dplyr::ends_with(c("4", "5")),
+    name = "cohort7"
+  )
+  expect_identical(
+    unique(cdm$cohort7 |> dplyr::pull("cohort_definition_id")) |> sort(),
+    3L
+  )
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -123,11 +148,11 @@ test_that("codelist works", {
         "drug_exposure_start_date" = as.Date(.data$drug_exposure_start_date, origin = "2010-01-01"),
         "drug_exposure_end_date" = as.Date(.data$drug_exposure_end_date, origin = "2010-01-01")
       ))
-  cdm$observation_period <- cdm$observation_period|>
+  cdm$observation_period <- cdm$observation_period |>
     dplyr::mutate(observation_period_start_date = as.Date("1990-01-01"), observation_period_end_date = as.Date("2020-01-01"))
   cdm <- copyCdm(cdm = cdm)
 
-  cdm$cohort1 <- conceptCohort(cdm, conceptSet = list(c1 = c(1L,3L), c2 = c(2L)), name = "cohort1")
+  cdm$cohort1 <- conceptCohort(cdm, conceptSet = list(c1 = c(1L, 3L), c2 = c(2L)), name = "cohort1")
 
   # Subset 1 cohort
   cdm$cohort2 <- subsetCohorts(cdm$cohort1, 1, name = "cohort2")
@@ -147,7 +172,7 @@ test_that("Expected behaviour", {
   skip_on_cran()
 
   cdm <- omock::mockCdmReference() |>
-    omock::mockPerson(n = 4,seed = 1) |>
+    omock::mockPerson(n = 4, seed = 1) |>
     omock::mockObservationPeriod(seed = 1) |>
     omock::mockCohort(name = c("cohort1"), numberCohorts = 5, seed = 2) |>
     copyCdm()
@@ -196,5 +221,4 @@ test_that("test indexes - postgres", {
 
     dropCreatedTables(cdm = cdm)
   }
-
 })

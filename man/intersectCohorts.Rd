@@ -28,7 +28,7 @@ observation period.}
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
+\code{keepOriginalCohorts = TRUE}.}
 
 \item{returnNonOverlappingCohorts}{\code{TRUE} or \code{FALSE}. If \code{FALSE}, only the
 intersection cohort containing entries present in all selected cohorts is
