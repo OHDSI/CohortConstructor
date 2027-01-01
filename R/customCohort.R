@@ -2,10 +2,10 @@
 #'
 #' @description
 #' `customCohort()` creates a cohort table from patient records in an OMOP CDM
-#' `table` using user-specified values in a given `field`.
+#' `tableName` using user-specified values in a given `field`.
 #'
 #' @inheritParams cdmDoc
-#' @param table Character string giving the name of an OMOP CDM table to
+#' @param tableName Character string giving the name of an OMOP CDM table to
 #'   search for records matching `values` in `field`.
 #' @param field Field within which to search for the specified values
 #' @param values A named list of values to match against `field`. Each element
@@ -58,7 +58,7 @@
 #'   attrition()
 #' }
 customCohort <- function(cdm,
-                         table,
+                         tableName,
                          field,
                          values,
                          name,
@@ -106,10 +106,10 @@ customCohort <- function(cdm,
       }
     }
   }
-  table <- validateTable(table)
+  tableName <- validateTable(tableName)
   omopgenerics::assertCharacter(field, length = 1)
-  if (!field %in% colnames(cdm[[table]])) {
-    cli::cli_abort("{field} not found in table {table}")
+  if (!field %in% colnames(cdm[[tableName]])) {
+    cli::cli_abort("{field} not found in table {tableName}")
   }
   omopgenerics::assertList(values, named = TRUE)
 
@@ -135,7 +135,7 @@ customCohort <- function(cdm,
     reason = reason,
     len = nrow(cohortSet),
     cohort_name = cohortSet$cohort_name,
-    table = rep(paste(table, collapse = ", "), nrow(cohortSet)),
+    tableName = rep(paste(tableName, collapse = ", "), nrow(cohortSet)),
     field = rep(field, nrow(cohortSet))
   )
 
@@ -146,7 +146,7 @@ customCohort <- function(cdm,
     cdm = cdm,
     cohortCodelist = cohortCodelist,
     tableCohortCodelist = tableCohortCodelist,
-    table = table
+    tableName = tableName
   )
 
   # subsetCohort
@@ -295,10 +295,10 @@ valuesToCohortCodelist <- function(values) {
     )
 }
 
-uploadValuesCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, table) {
+uploadValuesCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, tableName) {
   cohortCodelist <- cohortCodelist |>
     dplyr::select("cohort_definition_id", "value") |>
-    dplyr::mutate(table = tolower(.env$table))
+    dplyr::mutate(table = tolower(.env$tableName))
 
   cdm <- omopgenerics::insertTable(
     cdm = cdm,

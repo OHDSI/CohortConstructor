@@ -2,7 +2,8 @@
 % Please edit documentation in R/documentationHelper.R
 \name{baseCohortDoc}
 \alias{baseCohortDoc}
-\title{Helper for consistent documentation of \code{conceptCohort} and \code{measurementCohort}.}
+\title{Helper for consistent documentation of \code{conceptCohort}, \code{measurementCohort},
+and \code{customCohort}.}
 \arguments{
 \item{typeConceptId}{Integerish numeric vector of type concept IDs used to
 subset tables. See:
@@ -24,16 +25,18 @@ used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
 \item{subsetCohort}{A single character string referring to a cohort table
-in \code{cdm} containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If \code{NULL} (default), no
+or a cdm table (containing a \code{person_id} or \code{subject_id} column) in \code{cdm}
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If \code{NULL} (default), no
 subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
-are included.}
+are included. Ignored with a warning when \code{subsetCohort} is a cdm table
+rather than a cohort table.}
 }
 \description{
-Helper for consistent documentation of \code{conceptCohort} and \code{measurementCohort}.
+Helper for consistent documentation of \code{conceptCohort}, \code{measurementCohort},
+and \code{customCohort}.
 }
 \keyword{internal}

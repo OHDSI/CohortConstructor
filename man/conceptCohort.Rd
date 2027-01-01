@@ -10,7 +10,7 @@ conceptCohort(
   name,
   exit = "event_end_date",
   overlap = "merge",
-  table = NULL,
+  tableName = NULL,
   typeConceptId = NULL,
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
@@ -42,7 +42,7 @@ records are dropped when \code{exit = "event_start_date"}). If
 \code{"extend"}, cohort end date is set by adding together the
 total days from each of the overlapping records.}
 
-\item{table}{Character vector with names of OMOP tables to search for
+\item{tableName}{Character vector with names of OMOP tables to search for
 records of the concepts provided. If \code{NULL} (default), each
 concept is searched in its assigned domain in the \code{concept}
 table.}
@@ -67,16 +67,17 @@ used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
 \item{subsetCohort}{A single character string referring to a cohort table
-in \code{cdm} containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If \code{NULL} (default), no
+or a cdm table (containing a \code{person_id} or \code{subject_id} column) in \code{cdm}
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If \code{NULL} (default), no
 subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
-are included.}
+are included. Ignored with a warning when \code{subsetCohort} is a cdm table
+rather than a cohort table.}
 
-\item{reason}{Glue expressions can contain: \code{{}}.}
+\item{reason}{Character vector of length 1 or with one reason per concept set, or a glue expression producing those reasons. Glue expressions can contain: \code{{concept_set}}.}
 }
 \value{
 A \code{cohort_table} object (\code{cdm[[name]]}) containing columns

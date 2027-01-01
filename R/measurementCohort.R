@@ -28,7 +28,7 @@
 #' specifying the allowed range(s) for the measurement value.
 #' If the numeric vector is named, the name should correspond to the
 #' `unit_concept_id` that will be used for that range.
-#' @param table Character vector specifying which OMOP tables to use. Accepts
+#' @param tableName Character vector specifying which OMOP tables to use. Accepts
 #'   "measurement", "observation", or both. Defaults to `NULL`.
 #' @param reason `r reasonDoc("measurement")`
 #'
@@ -109,7 +109,7 @@ measurementCohort <- function(cdm,
                               name,
                               valueAsConcept = NULL,
                               valueAsNumber = NULL,
-                              table = NULL,
+                              tableName = NULL,
                               typeConceptId = NULL,
                               useRecordsBeforeObservation = FALSE,
                               useSourceFields = FALSE,
@@ -160,8 +160,8 @@ measurementCohort <- function(cdm,
       }
     }
   }
-  omopgenerics::assertChoice(table, choices = c("measurement", "observation"), null = TRUE)
-  table <- validateTable(table)
+  omopgenerics::assertChoice(tableName, choices = c("measurement", "observation"), null = TRUE)
+  tableName <- validateTable(tableName)
 
   cohortSet <- measurementConceptSet(valueAsNumber, valueAsConcept, cdm)
   conceptSetName <- if (length(conceptSet) == 0) "" else names(conceptSet)
@@ -212,7 +212,7 @@ measurementCohort <- function(cdm,
     cdm = cdm,
     cohortCodelist = tempCodelist,
     tableCohortCodelist = tableCohortCodelist,
-    table = table
+    tableName = tableName
   )
   cdm <- omopgenerics::insertTable(
     cdm = cdm,
