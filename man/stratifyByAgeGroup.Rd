@@ -8,7 +8,7 @@ stratifyByAgeGroup(
   cohort,
   ageGroup,
   cohortId = NULL,
-  ageAtFirstEntry = FALSE,
+  atFirst = FALSE,
   name = tableName(cohort)
 )
 }
@@ -25,7 +25,7 @@ cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{ageAtFirstEntry}{\code{TRUE} or \code{FALSE}. If \code{FALSE}, age group is
+\item{atFirst}{\code{TRUE} or \code{FALSE}. If \code{FALSE}, age group is
 evaluated at each entry's \code{cohort_start_date}. If \code{TRUE}, age group is
 evaluated at each subject's first \code{cohort_start_date} within each cohort,
 keeping any subsequent entries associated with that initial age group.}
