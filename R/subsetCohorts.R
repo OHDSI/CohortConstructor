@@ -33,8 +33,11 @@ subsetCohorts <- function(cohort,
                           name = tableName(cohort),
                           negate = FALSE) {
   # checks
-  name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
+  if (rlang::quo_is_missing(rlang::enquo(cohortId))) {
+    cli::cli_abort(c(x = "{.arg cohortId} is absent but must be supplied."))
+  }
+  name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   omopgenerics::assertLogical(negate, length = 1)
