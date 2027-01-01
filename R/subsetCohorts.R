@@ -2,20 +2,14 @@
 #'
 #' @description
 #' `subsetCohorts()` filters an existing cohort table, keeping only the
-#' records from cohorts that are specified. If `negate` is `TRUE`, it instead
-#' excludes the specified cohorts and keeps all remaining ones.
+#' records from cohorts that are specified.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
-#' @param negate `TRUE` or `FALSE`. If `TRUE`, the  cohorts specified in
-#' `cohortId` are excluded and the remaining cohorts are kept. If `FALSE`, the
-#' cohorts specified in `cohortId` are retained and the remaining cohorts
-#' are dropped.
 #'
-#' @return A cohort table containing only the cohorts specified in `cohortId`,
-#'   or all other cohorts when `negate` is `TRUE`. If no valid
-#'   `cohortId` is supplied, a warning is issued and an empty cohort
+#' @return A cohort table containing only the cohorts specified in `cohortId`.
+#'   If no valid `cohortId` is supplied, a warning is issued and an empty cohort
 #'   table is returned.
 #'
 #' @export
@@ -30,14 +24,12 @@
 #' }
 subsetCohorts <- function(cohort,
                           cohortId,
-                          negate = FALSE,
                           name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
-  omopgenerics::assertLogical(negate, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -45,9 +37,7 @@ subsetCohorts <- function(cohort,
     return(cdm[[name]])
   }
 
-  keepAll <- isFALSE(negate) && isFALSE(needsIdFilter(cohort = cohort, cohortId = cohortId))
-
-  if (keepAll) {
+  if (isFALSE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
     if (isTRUE(name == tableName(cohort))) {
       return(cohort)
     }
@@ -63,7 +53,7 @@ subsetCohorts <- function(cohort,
         cohortCodelistRef = attr(cohort, "cohort_codelist"),
         .softValidation = TRUE
       )
-  } else if (isFALSE(negate)) {
+  } else {
     cdm[[name]] <- cohort |>
       dplyr::filter(.data$cohort_definition_id %in% .env$cohortId) |>
       dplyr::compute(
@@ -78,25 +68,6 @@ subsetCohorts <- function(cohort,
           dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
         cohortCodelistRef = attr(cohort, "cohort_codelist") |>
           dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
-        .softValidation = TRUE
-      )
-  } else {
-    cdm[[name]] <- cohort |>
-      dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId) |>
-      dplyr::compute(
-        name = name,
-        temporary = FALSE,
-        logPrefix = "CohortConstructor_subsetCohorts_filter_"
-      )
-
-    cdm[[name]] <- cdm[[name]] |>
-      omopgenerics::newCohortTable(
-        cohortSetRef = attr(cohort, "cohort_set") |>
-          dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId),
-        cohortAttritionRef = attr(cohort, "cohort_attrition") |>
-          dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId),
-        cohortCodelistRef = attr(cohort, "cohort_codelist") |>
-          dplyr::filter(!.data$cohort_definition_id %in% .env$cohortId),
         .softValidation = TRUE
       )
   }

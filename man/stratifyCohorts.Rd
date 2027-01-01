@@ -24,7 +24,7 @@ no stratification is applied.}
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
+\code{keepOriginalCohorts = TRUE}.}
 
 \item{removeStrata}{\code{TRUE} or \code{FALSE}. If \code{TRUE} strata
 columns will be removed from the final cohort table. If \code{FALSE} they

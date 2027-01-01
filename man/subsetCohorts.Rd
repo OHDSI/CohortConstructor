@@ -4,7 +4,7 @@
 \alias{subsetCohorts}
 \title{Generate a cohort table keeping a subset of cohorts}
 \usage{
-subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
+subsetCohorts(cohort, cohortId, name = tableName(cohort))
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
@@ -13,25 +13,18 @@ subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
-
-\item{negate}{\code{TRUE} or \code{FALSE}. If \code{TRUE}, the  cohorts specified in
-\code{cohortId} are excluded and the remaining cohorts are kept. If \code{FALSE}, the
-cohorts specified in \code{cohortId} are retained and the remaining cohorts
-are dropped.}
+\code{keepOriginalCohorts = TRUE}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
-A cohort table containing only the cohorts specified in \code{cohortId},
-or all other cohorts when \code{negate} is \code{TRUE}. If no valid
-\code{cohortId} is supplied, a warning is issued and an empty cohort
+A cohort table containing only the cohorts specified in \code{cohortId}.
+If no valid \code{cohortId} is supplied, a warning is issued and an empty cohort
 table is returned.
 }
 \description{
 \code{subsetCohorts()} filters an existing cohort table, keeping only the
-records from cohorts that are specified. If \code{negate} is \code{TRUE}, it instead
-excludes the specified cohorts and keeps all remaining ones.
+records from cohorts that are specified.
 }
 \examples{
 \donttest{
