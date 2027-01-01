@@ -66,7 +66,7 @@ excludes the specified cohorts and keeps all remaining ones.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">subsetCohorts</span><span class="op">(</span><span class="va">cohort</span>, <span class="va">cohortId</span>, name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span>, negate <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">subsetCohorts</span><span class="op">(</span><span class="va">cohort</span>, <span class="va">cohortId</span>, negate <span class="op">=</span> <span class="cn">FALSE</span>, name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -85,15 +85,15 @@ the cohort set, unless retained via arguments such as
 <code>keepOriginalCohorts = TRUE</code>, or excluded when <code>negate = TRUE</code>.</p></dd>
 
 
-<dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>Name of the new cohort table created in the cdm object.</p></dd>
-
-
 <dt id="arg-negate">negate<a class="anchor" aria-label="anchor" href="#arg-negate"></a></dt>
 <dd><p><code>TRUE</code> or <code>FALSE</code>. If <code>TRUE</code>, the  cohorts specified in
 <code>cohortId</code> are excluded and the remaining cohorts are kept. If <code>FALSE</code>, the
 cohorts specified in <code>cohortId</code> are retained and the remaining cohorts
 are dropped.</p></dd>
+
+
+<dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
+<dd><p>Name of the new cohort table created in the cdm object.</p></dd>
 
 </dl></div>
     <div class="section level2">

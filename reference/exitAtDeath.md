@@ -12,8 +12,8 @@ are dropped.
 ``` r
 exitAtDeath(
   cohort,
-  cohortId = NULL,
   requireDeath = FALSE,
+  cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -25,18 +25,18 @@ exitAtDeath(
 
   A cohort table in a cdm reference.
 
+- requireDeath:
+
+  A single logical value (default `FALSE`). If `TRUE`, cohort records
+  for subjects without a death record are dropped; if `FALSE`, their end
+  date is left as is.
+
 - cohortId:
 
   Vector identifying which cohorts to modify (cohort_definition_id or
   cohort_name). If NULL, all cohorts will be used; otherwise, only the
   specified cohorts will be modified, and the rest will remain
   unchanged.
-
-- requireDeath:
-
-  A single logical value (default `FALSE`). If `TRUE`, cohort records
-  for subjects without a death record are dropped; if `FALSE`, their end
-  date is left as is.
 
 - name:
 

@@ -11,8 +11,8 @@ exclusive cohorts for entries in only one cohort).
 ``` r
 intersectCohorts(
   cohort,
-  cohortId = NULL,
   gap = 0,
+  cohortId = NULL,
   returnNonOverlappingCohorts = FALSE,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
@@ -26,6 +26,13 @@ intersectCohorts(
 
   A cohort table in a cdm reference.
 
+- gap:
+
+  Number of days between two subsequent cohort entries to be merged in a
+  single cohort record. Must be a single non-negative integerish numeric
+  value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
+  `Inf` merges all entries within the same observation period.
+
 - cohortId:
 
   Vector identifying which cohorts to include (`cohort_definition_id` or
@@ -33,13 +40,6 @@ intersectCohorts(
   included are removed from the cohort set, unless retained via
   arguments such as `keepOriginalCohorts = TRUE`, or excluded when
   `negate = TRUE`.
-
-- gap:
-
-  Number of days between two subsequent cohort entries to be merged in a
-  single cohort record. Must be a single non-negative integerish numeric
-  value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
-  `Inf` merges all entries within the same observation period.
 
 - returnNonOverlappingCohorts:
 
@@ -79,7 +79,7 @@ to the CDM under `name`.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
+#> Warning: '/tmp/RtmpbO3zO8/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort3 <- intersectCohorts(cohort = cdm$cohort2, name = "cohort3")

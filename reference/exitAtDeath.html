@@ -74,8 +74,8 @@ entries are merged. Any extra columns in the cohort table are dropped.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">exitAtDeath</span><span class="op">(</span></span>
 <span>  <span class="va">cohort</span>,</span>
-<span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  requireDeath <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span>,</span>
 <span>  .softValidation <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -89,17 +89,17 @@ entries are merged. Any extra columns in the cohort table are dropped.</p>
 <dd><p>A cohort table in a cdm reference.</p></dd>
 
 
+<dt id="arg-requiredeath">requireDeath<a class="anchor" aria-label="anchor" href="#arg-requiredeath"></a></dt>
+<dd><p>A single logical value (default <code>FALSE</code>). If <code>TRUE</code>,
+cohort records for subjects without a death record are
+dropped; if <code>FALSE</code>, their end date is left as is.</p></dd>
+
+
 <dt id="arg-cohortid">cohortId<a class="anchor" aria-label="anchor" href="#arg-cohortid"></a></dt>
 <dd><p>Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.</p></dd>
-
-
-<dt id="arg-requiredeath">requireDeath<a class="anchor" aria-label="anchor" href="#arg-requiredeath"></a></dt>
-<dd><p>A single logical value (default <code>FALSE</code>). If <code>TRUE</code>,
-cohort records for subjects without a death record are
-dropped; if <code>FALSE</code>, their end date is left as is.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>

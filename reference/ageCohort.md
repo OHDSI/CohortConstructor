@@ -2,10 +2,10 @@
 
 `ageCohort()` creates a cohort table based on patient age ranges. Each
 range `c(min_age, max_age)` starts on the date the individual reaches
-`min_age` (or `observation_period_start_date` when `ageAtEntry = FALSE`
-and they enter observation partway through the range) and ends the day
-before reaching `max_age + 1` or at `observation_period_end_date`,
-whichever comes first.
+`min_age` (or `observation_period_start_date` when
+`inObservationAtMinAge = FALSE` and they enter observation partway
+through the range) and ends the day before reaching `max_age + 1` or at
+`observation_period_end_date`, whichever comes first.
 
 ## Usage
 
@@ -15,7 +15,7 @@ ageCohort(
   name,
   ageRange = list(c(0, 150)),
   ageUnit = "years",
-  ageAtEntry = FALSE,
+  inObservationAtMinAge = FALSE,
   cohortName = "age_{min_age}_{max_age}_{age_unit}",
   reason = "Age requirement: {minAge} to {maxAge} {ageUnit}"
 )
@@ -41,7 +41,7 @@ ageCohort(
 
   Unit for `ageRange`: either `"years"` (default) or `"days"`.
 
-- ageAtEntry:
+- inObservationAtMinAge:
 
   Logical. If `FALSE`, individuals entering observation partway through
   an age range join when they enter the data source and may re-enter

@@ -16,10 +16,10 @@ relaxed validation controlled by `.softValidation`.
 padCohortDate(
   cohort,
   days,
-  cohortDate = "cohort_start_date",
-  indexDate = "cohort_start_date",
   collapse = TRUE,
   requireFullContribution = FALSE,
+  cohortDate = "cohort_start_date",
+  indexDate = "cohort_start_date",
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -37,16 +37,6 @@ padCohortDate(
   Integer with the number of days to add or name of a column (that must
   be numeric) to add.
 
-- cohortDate:
-
-  A character string specifying the column to update:
-  `"cohort_start_date"` (default) or `"cohort_end_date"`.
-
-- indexDate:
-
-  A character string specifying the column in `cohort` that contains the
-  index date to add `days` to. Defaults to `"cohort_start_date"`.
-
 - collapse:
 
   Whether to collapse the overlapping records (`TRUE`, default) or drop
@@ -58,6 +48,16 @@ padCohortDate(
   TRUE, those individuals for which adding days would take them out of
   observation will be dropped. If FALSE, days will only be added up to
   the day when the individual leaves observation.
+
+- cohortDate:
+
+  A character string specifying the column to update:
+  `"cohort_start_date"` (default) or `"cohort_end_date"`.
+
+- indexDate:
+
+  A character string specifying the column in `cohort` that contains the
+  index date to add `days` to. Defaults to `"cohort_start_date"`.
 
 - cohortId:
 
@@ -89,7 +89,7 @@ Cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
+#> Warning: '/tmp/RtmpbO3zO8/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   padCohortDate(

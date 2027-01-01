@@ -18,8 +18,8 @@ will be merged.
 ``` r
 exitAtObservationEnd(
   cohort,
-  cohortId = NULL,
   persistAcrossObservationPeriods = FALSE,
+  cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -31,13 +31,6 @@ exitAtObservationEnd(
 
   A cohort table in a cdm reference.
 
-- cohortId:
-
-  Vector identifying which cohorts to modify (cohort_definition_id or
-  cohort_name). If NULL, all cohorts will be used; otherwise, only the
-  specified cohorts will be modified, and the rest will remain
-  unchanged.
-
 - persistAcrossObservationPeriods:
 
   A logical value of length 1 (default `FALSE`). If `FALSE`, each entry
@@ -46,6 +39,13 @@ exitAtObservationEnd(
   subsequent observation periods also create new cohort entries starting
   at `observation_period_start_date` and ending at
   `observation_period_end_date`.
+
+- cohortId:
+
+  Vector identifying which cohorts to modify (cohort_definition_id or
+  cohort_name). If NULL, all cohorts will be used; otherwise, only the
+  specified cohorts will be modified, and the rest will remain
+  unchanged.
 
 - name:
 
@@ -73,7 +73,7 @@ invalid, the entry cohort is returned unchanged with a warning.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmptwuGCX/id_diu' already exists
+#> Warning: '/tmp/RtmpbO3zO8/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |> exitAtObservationEnd()
 #> Warning: The `name` argument was not provided.

@@ -206,9 +206,9 @@ cdm$celecoxib |>
 #> Rows: ??
 #> Columns: 4
 #> $ cohort_definition_id <int> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
-#> $ subject_id           <int> 335, 580, 653, 1123, 1128, 1149, 1321, 1322, 1432…
-#> $ cohort_start_date    <date> 2003-04-29, 1962-07-16, 1990-05-11, 2007-02-01, …
-#> $ cohort_end_date      <date> 2003-04-29, 1962-07-16, 1990-05-11, 2007-02-01, …
+#> $ subject_id           <int> 227, 431, 787, 919, 946, 1051, 1054, 1077, 1273, …
+#> $ cohort_start_date    <date> 2009-11-01, 1985-01-06, 2017-01-07, 2009-06-05, …
+#> $ cohort_end_date      <date> 2009-11-01, 1985-01-06, 2017-01-07, 2009-06-05, …
 ```
 
 ## Demographic based cohort creation
@@ -400,7 +400,7 @@ settings(cdm$cohort)
 #> #   measurement_value_as_concept <chr>
 cdm$cohort
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1021-aws:R 4.6.2/:memory:]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2/:memory:]
 #> # ℹ 4 variables: cohort_definition_id <int>, subject_id <int>,
 #> #   cohort_start_date <date>, cohort_end_date <date>
 ```
@@ -441,7 +441,7 @@ settings(cdm$cohort)
 #> #   measurement_value_as_concept <chr>
 cdm$cohort
 #> # A query:  ?? x 4
-#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1021-aws:R 4.6.2/:memory:]
+#> # Database: DuckDB 2.0.1 [unknown@Linux 7.0.0-1024-azure:R 4.6.2/:memory:]
 #> # ℹ 4 variables: cohort_definition_id <int>, subject_id <int>,
 #> #   cohort_start_date <date>, cohort_end_date <date>
 ```

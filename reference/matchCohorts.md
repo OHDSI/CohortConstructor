@@ -18,10 +18,10 @@ cohort, named `<index_cohort_name>_<target_cohort_name>_sampled` and
 ``` r
 matchCohorts(
   cohort,
+  ratio = 1,
   cohortId = NULL,
   targetCohortTable = NULL,
   targetCohortId = NULL,
-  ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -33,6 +33,12 @@ matchCohorts(
 - cohort:
 
   A cohort table in a cdm reference.
+
+- ratio:
+
+  Single non-negative numeric value specifying the number of allowed
+  matches per record in the input cohort. Set to `Inf` to use all
+  available matches.
 
 - cohortId:
 
@@ -51,12 +57,6 @@ matchCohorts(
 
   Cohort IDs or names in `targetCohortTable` to match against. If
   `NULL`, all cohorts in `targetCohortTable` are used.
-
-- ratio:
-
-  Single non-negative numeric value specifying the number of allowed
-  matches per record in the input cohort. Set to `Inf` to use all
-  available matches.
 
 - keepOriginalCohorts:
 

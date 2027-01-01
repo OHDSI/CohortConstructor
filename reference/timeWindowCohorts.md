@@ -19,7 +19,7 @@ timeWindowCohorts(
   cohort,
   window,
   cohortId = NULL,
-  keepOriginalCohorts = TRUE,
+  keepOriginalCohorts = FALSE,
   name = tableName(cohort)
 )
 ```
@@ -74,7 +74,7 @@ empty or the input cohort has no records, the subset specified by
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
+#> Warning: '/tmp/RtmpbO3zO8/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # if "cohort1" contained pregnancy episodes, we can generate trimester-specific
 # cohorts with this function

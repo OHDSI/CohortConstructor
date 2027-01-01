@@ -10,8 +10,8 @@ only collapsed within the same `cohort_definition_id`, `subject_id`, and
 ``` r
 collapseCohorts(
   cohort,
-  cohortId = NULL,
   gap = 0,
+  cohortId = NULL,
   reason = "Collapse cohort with a gap of {gap} days.",
   name = tableName(cohort),
   .softValidation = FALSE
@@ -24,19 +24,19 @@ collapseCohorts(
 
   A cohort table in a cdm reference.
 
-- cohortId:
-
-  Vector identifying which cohorts to modify (cohort_definition_id or
-  cohort_name). If NULL, all cohorts will be used; otherwise, only the
-  specified cohorts will be modified, and the rest will remain
-  unchanged.
-
 - gap:
 
   Number of days between two subsequent cohort entries to be merged in a
   single cohort record. Must be a single non-negative integerish numeric
   value (defaults to `0`). In `collapseCohorts` and `unionCohorts`,
   `Inf` merges all entries within the same observation period.
+
+- cohortId:
+
+  Vector identifying which cohorts to modify (cohort_definition_id or
+  cohort_name). If NULL, all cohorts will be used; otherwise, only the
+  specified cohorts will be modified, and the rest will remain
+  unchanged.
 
 - reason:
 
@@ -71,7 +71,7 @@ warning is issued and the entry cohort is returned unchanged.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
+#> Warning: '/tmp/RtmpbO3zO8/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # collapse just cohort 1, with a gap of 7 days
 cdm$cohort1 <- cdm$cohort1 |>

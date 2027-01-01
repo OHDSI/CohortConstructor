@@ -7,7 +7,7 @@ instead excludes the specified cohorts and keeps all remaining ones.
 ## Usage
 
 ``` r
-subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
+subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
 ```
 
 ## Arguments
@@ -24,16 +24,16 @@ subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
   arguments such as `keepOriginalCohorts = TRUE`, or excluded when
   `negate = TRUE`.
 
-- name:
-
-  Name of the new cohort table created in the cdm object.
-
 - negate:
 
   `TRUE` or `FALSE`. If `TRUE`, the cohorts specified in `cohortId` are
   excluded and the remaining cohorts are kept. If `FALSE`, the cohorts
   specified in `cohortId` are retained and the remaining cohorts are
   dropped.
+
+- name:
+
+  Name of the new cohort table created in the cdm object.
 
 ## Value
 
