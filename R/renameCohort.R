@@ -1,4 +1,3 @@
-
 #' Utility function to change the name of a cohort
 #'
 #' @description
@@ -12,6 +11,7 @@
 #' names with the same length as `cohortId`, or a single string containing
 #' `{cohort_name}` to replace.
 #' @inheritParams cohortIdModifyDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A cohort_table object.
 #' @export
@@ -30,7 +30,8 @@
 #' }
 renameCohort <- function(cohort,
                          newCohortName,
-                         cohortId = NULL) {
+                         cohortId = NULL,
+                         .softValidation = FALSE) {
   # check input
   cohort <- omopgenerics::validateCohortArgument(cohort = cohort)
   cohortId <- omopgenerics::validateCohortIdArgument(
@@ -39,10 +40,11 @@ renameCohort <- function(cohort,
   omopgenerics::assertCharacter(
     newCohortName, unique = TRUE, minNumCharacter = 1
   )
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
-  if(length(newCohortName) == 1 &&
-     stringr::str_detect(string = newCohortName,
-                         pattern = "\\{cohort_name\\}")){
+  if (length(newCohortName) == 1 &&
+      stringr::str_detect(string = newCohortName,
+                          pattern = "\\{cohort_name\\}")) {
     originalNames <- omopgenerics::settings(cohort) |>
       dplyr::pull("cohort_name")
     newCohortName <- stringr::str_replace_all(
@@ -71,5 +73,8 @@ renameCohort <- function(cohort,
 
   # update cohort attributes
   cohort |>
-    omopgenerics::newCohortTable(cohortSetRef = set, .softValidation = TRUE)
+    omopgenerics::newCohortTable(
+      cohortSetRef = set,
+      .softValidation = .softValidation
+    )
 }

@@ -8,6 +8,7 @@
 #' @param ageUnit Unit for `ageRange`: either `"years"` (default) or `"days"`.
 #'   Only a single unit is allowed.
 #' @param reason `r reasonDoc("age")`
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` with trimmed `cohort_start_date` and
 #'   `cohort_end_date` containing only records satisfying the age
@@ -30,7 +31,8 @@ trimAge <- function(cohort,
                     ageUnit = "years",
                     cohortId = NULL,
                     reason = "Age requirement: {minAge} to {maxAge} {ageUnit}",
-                    name = tableName(cohort)) {
+                    name = tableName(cohort),
+                    .softValidation = FALSE) {
   if (is.null(ageRange)) {
     cli::cli_abort("`ageRange` cannot be `NULL`.")
   }
@@ -44,7 +46,8 @@ trimAge <- function(cohort,
     minFutureObservation = NULL,
     missingName = missing(name),
     name = name,
-    reason = reason
+    reason = reason,
+    .softValidation = .softValidation
   )
 }
 
@@ -56,6 +59,7 @@ trimAge <- function(cohort,
 #'
 #' @inheritParams trimDemographics
 #' @param reason `r reasonDoc("prior_observation")`
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` with trimmed `cohort_start_date` containing only
 #'   records satisfying the prior observation requirement, along with updated
@@ -76,7 +80,8 @@ trimPriorObservation <- function(cohort,
                                  minPriorObservation,
                                  cohortId = NULL,
                                  reason = "Prior observation requirement: {minPriorObservation} days",
-                                 name = tableName(cohort)) {
+                                 name = tableName(cohort),
+                                 .softValidation = FALSE) {
   if (is.null(minPriorObservation)) {
     cli::cli_abort("`minPriorObservation` cannot be `NULL`.")
   }
@@ -90,7 +95,8 @@ trimPriorObservation <- function(cohort,
     minFutureObservation = NULL,
     missingName = missing(name),
     name = name,
-    reason = reason
+    reason = reason,
+    .softValidation = .softValidation
   )
 }
 
@@ -102,6 +108,7 @@ trimPriorObservation <- function(cohort,
 #'
 #' @inheritParams trimDemographics
 #' @param reason `r reasonDoc("future_observation")`
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` containing only records satisfying the future
 #'   observation requirement, along with updated cohort settings and attrition.
@@ -122,7 +129,8 @@ trimFutureObservation <- function(cohort,
                                   minFutureObservation,
                                   cohortId = NULL,
                                   reason = "Future observation requirement: {minFutureObservation} days",
-                                  name = tableName(cohort)) {
+                                  name = tableName(cohort),
+                                  .softValidation = FALSE) {
   if (is.null(minFutureObservation)) {
     cli::cli_abort("`minFutureObservation` cannot be `NULL`.")
   }
@@ -136,7 +144,8 @@ trimFutureObservation <- function(cohort,
     minFutureObservation = minFutureObservation,
     missingName = missing(name),
     name = name,
-    reason = reason
+    reason = reason,
+    .softValidation = .softValidation
   )
 }
 
@@ -149,7 +158,8 @@ trimDemographicsInternal <- function(cohort,
                                      missingName,
                                      name,
                                      reason,
-                                     ageUnit = "years") {
+                                     ageUnit = "years",
+                                     .softValidation = FALSE) {
   # checks
   name <- validateNameArgumentInternal(missingName, name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -169,6 +179,7 @@ trimDemographicsInternal <- function(cohort,
     length = NULL
   )
   omopgenerics::assertChoice(ageUnit, c("days", "years"), length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -533,7 +544,7 @@ trimDemographicsInternal <- function(cohort,
       cohortSetRef = newSet,
       cohortAttritionRef = attrition(newCohort),
       cohortCodelistRef = newCod,
-      .softValidation = FALSE
+      .softValidation = .softValidation
     )
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
@@ -546,6 +557,7 @@ trimDemographicsInternal <- function(cohort,
   cli::cli_inform(c("v" = "Cohort trimmed"))
   return(newCohort)
 }
+
 datesAgeRange <- function(ageRange, ageUnit = "years", cohort) {
   if (ageUnit == "years") {
     values <- lapply(ageRange, function(x) {

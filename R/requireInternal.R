@@ -4,7 +4,8 @@ requireInternal <- function(cohort,
                             atFirst,
                             params,
                             reason,
-                            name) {
+                            name,
+                            .softValidation = FALSE) {
   cdm <- omopgenerics::cdmReference(cohort)
 
   prefix <- omopgenerics::tmpPrefix()
@@ -66,14 +67,14 @@ requireInternal <- function(cohort,
 
   # record attrition
   newCohort <- newCohort |>
-    omopgenerics::newCohortTable(.softValidation = TRUE) |>
+    omopgenerics::newCohortTable(.softValidation = .softValidation) |>
     omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
   # add indexes
-    addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+  addIndex(
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }

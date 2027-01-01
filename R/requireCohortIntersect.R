@@ -11,6 +11,7 @@
 #' @inheritParams windowDoc
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object with only those entries satisfying the
 #'   criteria for the specified `cohortId` (cohorts not in `cohortId`
@@ -42,7 +43,8 @@ requireCohortIntersect <- function(cohort,
                                    targetEndDate = "cohort_end_date",
                                    censorDate = NULL,
                                    atFirst = FALSE,
-                                   name = tableName(cohort)) {
+                                   name = tableName(cohort),
+                                   .softValidation = FALSE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -66,6 +68,7 @@ requireCohortIntersect <- function(cohort,
       length()
   )
   omopgenerics::assertLogical(atFirst, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -204,7 +207,7 @@ requireCohortIntersect <- function(cohort,
     dplyr::compute(name = name, temporary = FALSE,
                    logPrefix = "CohortConstructor_requireCohortIntersect_name_") |>
     omopgenerics::newCohortTable(
-      .softValidation = TRUE, cohortCodelistRef = newCodelist
+      .softValidation = .softValidation, cohortCodelistRef = newCodelist
     ) |>
     omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
@@ -217,6 +220,7 @@ requireCohortIntersect <- function(cohort,
 
   return(newCohort)
 }
+
 applyCohortRequirement <- function(cdm, newCohort, tmpNewCohort, atFirst, lower_limit, upper_limit, intersectCols, combinations_lower_limit, combinations_upper_limit) {
   mutateExpr <- getMutateFilterExpression(lower_limit, upper_limit, intersectCols)
   if (atFirst) {

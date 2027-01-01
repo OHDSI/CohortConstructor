@@ -7,6 +7,7 @@
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A cohort table containing only the cohorts specified in `cohortId`.
 #'   If no valid `cohortId` is supplied, a warning is issued and an empty cohort
@@ -24,12 +25,14 @@
 #' }
 subsetCohorts <- function(cohort,
                           cohortId,
-                          name = tableName(cohort)) {
+                          name = tableName(cohort),
+                          .softValidation = FALSE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -51,7 +54,7 @@ subsetCohorts <- function(cohort,
         cohortSetRef = attr(cohort, "cohort_set"),
         cohortAttritionRef = attr(cohort, "cohort_attrition"),
         cohortCodelistRef = attr(cohort, "cohort_codelist"),
-        .softValidation = TRUE
+        .softValidation = .softValidation
       )
   } else {
     cdm[[name]] <- cohort |>
@@ -68,7 +71,7 @@ subsetCohorts <- function(cohort,
           dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
         cohortCodelistRef = attr(cohort, "cohort_codelist") |>
           dplyr::filter(.data$cohort_definition_id %in% .env$cohortId),
-        .softValidation = TRUE
+        .softValidation = .softValidation
       )
   }
 

@@ -17,6 +17,7 @@
 #'   collapsing the individual cohort names, separated by `_`.
 #'   When `keepOriginalCohorts` is `TRUE`, it must not match
 #'   an existing cohort name in `cohort`.
+#' @inheritParams softValidationDoc
 #'
 #' @export
 #'
@@ -40,7 +41,8 @@ unionCohorts <- function(cohort,
                          cohortId = NULL,
                          cohortName = NULL,
                          keepOriginalCohorts = FALSE,
-                         name = tableName(cohort)) {
+                         name = tableName(cohort),
+                         .softValidation = FALSE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -49,6 +51,7 @@ unionCohorts <- function(cohort,
   omopgenerics::assertNumeric(gap, integerish = TRUE, min = 0, length = 1)
   omopgenerics::assertCharacter(cohortName, length = 1, null = TRUE)
   omopgenerics::assertLogical(keepOriginalCohorts, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) < 2) {
     cli::cli_abort("Settings of cohort table must contain at least two cohorts.")
@@ -106,7 +109,7 @@ unionCohorts <- function(cohort,
       cohortSetRef = cohSet,
       cohortAttritionRef = NULL,
       cohortCodelistRef = cohCodelist,
-      .softValidation = TRUE
+      .softValidation = .softValidation
     )
 
   if (isTRUE(keepOriginalCohorts)) {
@@ -123,9 +126,9 @@ unionCohorts <- function(cohort,
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tmpTable))
 
   addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(cdm[[name]])
 }
