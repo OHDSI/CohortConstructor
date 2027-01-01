@@ -6,8 +6,8 @@
 \usage{
 unionCohorts(
   cohort,
-  cohortId = NULL,
   gap = 0,
+  cohortId = NULL,
   cohortName = NULL,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort)
@@ -16,17 +16,17 @@ unionCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{cohortId}{Vector identifying which cohorts to include
-(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
-cohorts are included. Cohorts not included are removed from
-the cohort set, unless retained via arguments such as
-\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
-
 \item{gap}{Number of days between two subsequent cohort entries to be
 merged in a single cohort record. Must be a single non-negative
 integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
 and \code{unionCohorts}, \code{Inf} merges all entries within the same
 observation period.}
+
+\item{cohortId}{Vector identifying which cohorts to include
+(\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
+cohorts are included. Cohorts not included are removed from
+the cohort set, unless retained via arguments such as
+\code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
 \item{cohortName}{Single character string giving the name of the returned
 cohort. If \code{NULL}, the cohort name is created by

@@ -74,13 +74,13 @@ test_that("ageCohort - simple duckdb checks", {
     expect_true(compareCohort(cdm$obs3, id1, cdm$age_coh, id2))
   }
 
-  # check ageCohort() with ageAtEntry = TRUE ----
+  # check ageCohort() with inObservationAtMinAge = TRUE ----
   expect_no_error(
     cdm$age_entry <- ageCohort(
       cdm = cdm,
       name = "age_entry",
       ageRange = list(c(0, 19), c(20, 39)),
-      ageAtEntry = TRUE
+      inObservationAtMinAge = TRUE
     )
   )
   expect_identical(
@@ -388,7 +388,7 @@ test_that("ageCohort: expected input errors", {
   expect_error(ageCohort(cdm = cdm, name = "c", ageRange = c(NA_real_, 10)))
   expect_error(ageCohort(cdm = cdm, name = "c", ageRange = c(10)))
   expect_error(ageCohort(cdm = cdm, name = "c", ageUnit = c("years", "days")))
-  expect_error(ageCohort(cdm = cdm, name = "c", ageAtEntry = "yes"))
+  expect_error(ageCohort(cdm = cdm, name = "c", inObservationAtMinAge = "yes"))
   expect_error(ageCohort(cdm = cdm, name = "c", cohortName = c("a", "b"), ageRange = c(0, 10)))
 
   # missing required CDM tables

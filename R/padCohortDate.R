@@ -39,10 +39,10 @@
 #' }
 padCohortDate <- function(cohort,
                           days,
-                          cohortDate = "cohort_start_date",
-                          indexDate = "cohort_start_date",
                           collapse = TRUE,
                           requireFullContribution = FALSE,
+                          cohortDate = "cohort_start_date",
+                          indexDate = "cohort_start_date",
                           cohortId = NULL,
                           name = tableName(cohort),
                           .softValidation = FALSE) {

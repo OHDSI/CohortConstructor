@@ -4,7 +4,7 @@
 \alias{subsetCohorts}
 \title{Generate a cohort table keeping a subset of cohorts}
 \usage{
-subsetCohorts(cohort, cohortId, name = tableName(cohort), negate = FALSE)
+subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
@@ -15,12 +15,12 @@ cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}, or excluded when \code{negate = TRUE}.}
 
-\item{name}{Name of the new cohort table created in the cdm object.}
-
 \item{negate}{\code{TRUE} or \code{FALSE}. If \code{TRUE}, the  cohorts specified in
 \code{cohortId} are excluded and the remaining cohorts are kept. If \code{FALSE}, the
 cohorts specified in \code{cohortId} are retained and the remaining cohorts
 are dropped.}
+
+\item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
 A cohort table containing only the cohorts specified in \code{cohortId},

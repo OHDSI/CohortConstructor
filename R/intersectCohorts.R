@@ -36,8 +36,8 @@
 #' settings(cdm$cohort3)
 #' }
 intersectCohorts <- function(cohort,
-                             cohortId = NULL,
                              gap = 0,
+                             cohortId = NULL,
                              returnNonOverlappingCohorts = FALSE,
                              keepOriginalCohorts = FALSE,
                              name = tableName(cohort),

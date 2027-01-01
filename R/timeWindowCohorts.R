@@ -54,7 +54,7 @@
 timeWindowCohorts <- function (cohort,
                              window,
                              cohortId = NULL,
-                             keepOriginalCohorts = TRUE,
+                             keepOriginalCohorts = FALSE,
                              name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))

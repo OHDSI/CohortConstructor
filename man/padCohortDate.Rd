@@ -7,10 +7,10 @@
 padCohortDate(
   cohort,
   days,
-  cohortDate = "cohort_start_date",
-  indexDate = "cohort_start_date",
   collapse = TRUE,
   requireFullContribution = FALSE,
+  cohortDate = "cohort_start_date",
+  indexDate = "cohort_start_date",
   cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -22,13 +22,6 @@ padCohortDate(
 \item{days}{Integer with the number of days to add or name of a column (that
 must be numeric) to add.}
 
-\item{cohortDate}{A character string specifying the column to update:
-\code{"cohort_start_date"} (default) or \code{"cohort_end_date"}.}
-
-\item{indexDate}{A character string specifying the column in \code{cohort} that
-contains the index date to add \code{days} to. Defaults to
-\code{"cohort_start_date"}.}
-
 \item{collapse}{Whether to collapse the overlapping records (\code{TRUE},
 default) or drop the records that have an ongoing prior
 record (\code{FALSE}).}
@@ -37,6 +30,13 @@ record (\code{FALSE}).}
 required days. If TRUE, those individuals for which adding days would take
 them out of observation will be dropped. If FALSE, days will only be added
 up to the day when the individual leaves observation.}
+
+\item{cohortDate}{A character string specifying the column to update:
+\code{"cohort_start_date"} (default) or \code{"cohort_end_date"}.}
+
+\item{indexDate}{A character string specifying the column in \code{cohort} that
+contains the index date to add \code{days} to. Defaults to
+\code{"cohort_start_date"}.}
 
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be

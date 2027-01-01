@@ -6,8 +6,8 @@
 \usage{
 collapseCohorts(
   cohort,
-  cohortId = NULL,
   gap = 0,
+  cohortId = NULL,
   reason = "Collapse cohort with a gap of {gap} days.",
   name = tableName(cohort),
   .softValidation = FALSE
@@ -16,16 +16,16 @@ collapseCohorts(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{cohortId}{Vector identifying which cohorts to modify
-(cohort_definition_id or cohort_name). If NULL, all cohorts will be
-used; otherwise, only the specified cohorts will be modified, and the
-rest will remain unchanged.}
-
 \item{gap}{Number of days between two subsequent cohort entries to be
 merged in a single cohort record. Must be a single non-negative
 integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
 and \code{unionCohorts}, \code{Inf} merges all entries within the same
 observation period.}
+
+\item{cohortId}{Vector identifying which cohorts to modify
+(cohort_definition_id or cohort_name). If NULL, all cohorts will be
+used; otherwise, only the specified cohorts will be modified, and the
+rest will remain unchanged.}
 
 \item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{gap}}. After gluing it must produce a length 1 character.}
 

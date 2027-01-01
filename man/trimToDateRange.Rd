@@ -10,10 +10,10 @@ trimToDateRange(
   cohortId = NULL,
   startDate = "cohort_start_date",
   endDate = "cohort_end_date",
-  .softValidation = FALSE,
   reason = c("{startDate} trimmed >= {dateRange[1]}",
     "{endDate} trimmed <= {dateRange[2]}"),
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = FALSE
 )
 }
 \arguments{
@@ -34,17 +34,17 @@ the earliest date.}
 \item{endDate}{Character string naming the date column in \code{cohort} with the
 latest date.}
 
+\item{reason}{Character string or glue expression for the attrition reason.
+Glue expressions can contain \code{{startDate}}, \code{{endDate}}, and \code{{dateRange}}.}
+
+\item{name}{Name of the new cohort table created in the cdm object.}
+
 \item{.softValidation}{Whether to perform a soft validation of consistency.
 If set to FALSE four additional checks will be performed: 1) a check that
 cohort end date is not before cohort start date,  2) a check that there
 are no missing values in required columns, 3) a check that cohort duration is
 all within observation period, and 4) that there are no overlapping
 cohort entries}
-
-\item{reason}{Character string or glue expression for the attrition reason.
-Glue expressions can contain \code{{startDate}}, \code{{endDate}}, and \code{{dateRange}}.}
-
-\item{name}{Name of the new cohort table created in the cdm object.}
 }
 \value{
 A \code{cohort_table} object with record timings updated to only be
