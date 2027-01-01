@@ -66,7 +66,7 @@ A cohort table (a `cohort_table` object) stored in `cdm` under `name`.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpxlHVOn/id_mds' already exists
+#> Warning: '/tmp/Rtmpwvz2dc/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$obs_cohort <- observationPeriodCohort(

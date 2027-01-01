@@ -12,7 +12,7 @@ stratifyByAgeGroup(
   cohort,
   ageGroup,
   cohortId = NULL,
-  ageAtFirstEntry = FALSE,
+  atFirst = FALSE,
   name = tableName(cohort)
 )
 ```
@@ -37,7 +37,7 @@ stratifyByAgeGroup(
   arguments such as `keepOriginalCohorts = TRUE`, or excluded when
   `negate = TRUE`.
 
-- ageAtFirstEntry:
+- atFirst:
 
   `TRUE` or `FALSE`. If `FALSE`, age group is evaluated at each entry's
   `cohort_start_date`. If `TRUE`, age group is evaluated at each

@@ -73,7 +73,7 @@ spaces replaced by underscores (e.g. <code>&lt;target_cohort_name&gt;_0_to_17</c
 <span>  <span class="va">cohort</span>,</span>
 <span>  <span class="va">ageGroup</span>,</span>
 <span>  cohortId <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ageAtFirstEntry <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  atFirst <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  name <span class="op">=</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/tableName.html" class="external-link">tableName</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -100,7 +100,7 @@ the cohort set, unless retained via arguments such as
 <code>keepOriginalCohorts = TRUE</code>, or excluded when <code>negate = TRUE</code>.</p></dd>
 
 
-<dt id="arg-ageatfirstentry">ageAtFirstEntry<a class="anchor" aria-label="anchor" href="#arg-ageatfirstentry"></a></dt>
+<dt id="arg-atfirst">atFirst<a class="anchor" aria-label="anchor" href="#arg-atfirst"></a></dt>
 <dd><p><code>TRUE</code> or <code>FALSE</code>. If <code>FALSE</code>, age group is
 evaluated at each entry's <code>cohort_start_date</code>. If <code>TRUE</code>, age group is
 evaluated at each subject's first <code>cohort_start_date</code> within each cohort,
