@@ -41,8 +41,8 @@
 #' cdm$cohort1 |> exitAtObservationEnd()
 #'}
 exitAtObservationEnd <- function(cohort,
-                                 cohortId = NULL,
                                  persistAcrossObservationPeriods = FALSE,
+                                 cohortId = NULL,
                                  name = tableName(cohort),
                                  .softValidation = FALSE) {
   # checks
@@ -176,8 +176,8 @@ exitAtObservationEnd <- function(cohort,
 #' cdm$cohort1 |> exitAtDeath()
 #' }
 exitAtDeath <- function(cohort,
-                        cohortId = NULL,
                         requireDeath = FALSE,
+                        cohortId = NULL,
                         name = tableName(cohort),
                         .softValidation = FALSE) {
   # checks

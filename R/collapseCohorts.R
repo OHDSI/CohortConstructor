@@ -35,8 +35,8 @@
 #'   collapseCohorts(gap = 365, name = "collapsed_cohort")
 #'}
 collapseCohorts <- function(cohort,
-                            cohortId = NULL,
                             gap = 0,
+                            cohortId = NULL,
                             reason = "Collapse cohort with a gap of {gap} days.",
                             name = tableName(cohort),
                             .softValidation = FALSE) {

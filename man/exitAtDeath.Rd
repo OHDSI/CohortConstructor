@@ -6,8 +6,8 @@
 \usage{
 exitAtDeath(
   cohort,
-  cohortId = NULL,
   requireDeath = FALSE,
+  cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -15,14 +15,14 @@ exitAtDeath(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
+\item{requireDeath}{A single logical value (default \code{FALSE}). If \code{TRUE},
+cohort records for subjects without a death record are
+dropped; if \code{FALSE}, their end date is left as is.}
+
 \item{cohortId}{Vector identifying which cohorts to modify
 (cohort_definition_id or cohort_name). If NULL, all cohorts will be
 used; otherwise, only the specified cohorts will be modified, and the
 rest will remain unchanged.}
-
-\item{requireDeath}{A single logical value (default \code{FALSE}). If \code{TRUE},
-cohort records for subjects without a death record are
-dropped; if \code{FALSE}, their end date is left as is.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 

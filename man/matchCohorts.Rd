@@ -6,10 +6,10 @@
 \usage{
 matchCohorts(
   cohort,
+  ratio = 1,
   cohortId = NULL,
   targetCohortTable = NULL,
   targetCohortId = NULL,
-  ratio = 1,
   keepOriginalCohorts = FALSE,
   name = tableName(cohort),
   .softValidation = FALSE
@@ -17,6 +17,10 @@ matchCohorts(
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
+
+\item{ratio}{Single non-negative numeric value specifying the number of
+allowed matches per record in the input cohort. Set to \code{Inf} to use all
+available matches.}
 
 \item{cohortId}{Vector identifying which cohorts to include
 (\code{cohort_definition_id} or \code{cohort_name}). If \code{NULL}, all
@@ -29,10 +33,6 @@ from. If \code{NULL}, controls are drawn from the database population.}
 
 \item{targetCohortId}{Cohort IDs or names in \code{targetCohortTable} to match
 against. If \code{NULL}, all cohorts in \code{targetCohortTable} are used.}
-
-\item{ratio}{Single non-negative numeric value specifying the number of
-allowed matches per record in the input cohort. Set to \code{Inf} to use all
-available matches.}
 
 \item{keepOriginalCohorts}{A logical of length 1. If \code{TRUE}, the original
 cohorts will be returned together with the new

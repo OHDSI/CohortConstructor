@@ -3,7 +3,7 @@
 #' @description
 #' `ageCohort()` creates a cohort table based on patient age ranges. Each range
 #' `c(min_age, max_age)` starts on the date the individual reaches
-#' `min_age` (or `observation_period_start_date` when `ageAtEntry = FALSE` and
+#' `min_age` (or `observation_period_start_date` when `inObservationAtMinAge = FALSE` and
 #' they enter observation partway through the range) and ends the day before
 #' reaching `max_age + 1` or at `observation_period_end_date`, whichever comes
 #' first.
@@ -14,7 +14,7 @@
 #'   vectors defining inclusive age ranges (e.g., `list(c(0, 17), c(18, 30))`).
 #'   `Inf` is supported as the upper bound.
 #' @param ageUnit Unit for `ageRange`: either `"years"` (default) or `"days"`.
-#' @param ageAtEntry Logical. If `FALSE`, individuals entering observation
+#' @param inObservationAtMinAge Logical. If `FALSE`, individuals entering observation
 #' partway through an age range join when they enter the data source and may
 #' re-enter across multiple observation periods. If `TRUE`, individuals must be
 #' in observation on the date they reach `min_age`.
@@ -53,7 +53,7 @@ ageCohort <- function(
     name,
     ageRange = list(c(0, 150)),
     ageUnit = "years",
-    ageAtEntry = FALSE,
+    inObservationAtMinAge = FALSE,
     cohortName = "age_{min_age}_{max_age}_{age_unit}",
     reason = "Age requirement: {minAge} to {maxAge} {ageUnit}"
 ) {
@@ -77,7 +77,7 @@ ageCohort <- function(
     length = NULL
   )
   omopgenerics::assertChoice(ageUnit, c("days", "years"), length = 1)
-  omopgenerics::assertLogical(ageAtEntry, length = 1)
+  omopgenerics::assertLogical(inObservationAtMinAge, length = 1)
   omopgenerics::assertCharacter(cohortName)
 
   if (length(ageRange) == 0) {
@@ -161,7 +161,7 @@ ageCohort <- function(
       min_age = as.character(minAge),
       max_age = as.character(maxAge),
       age_unit = ageUnit,
-      age_at_entry = ageAtEntry
+      age_at_entry = inObservationAtMinAge
     )
 
     ageDateExprs <- list(
@@ -182,7 +182,7 @@ ageCohort <- function(
       )
     }
 
-    startExpr <- if (isTRUE(ageAtEntry)) {
+    startExpr <- if (isTRUE(inObservationAtMinAge)) {
       rlang::expr(.data$min_age_date)
     } else {
       rlang::expr(dplyr::if_else(
@@ -210,7 +210,7 @@ ageCohort <- function(
         "cohort_end_date" = !!endExpr
       )
 
-    if (isTRUE(ageAtEntry)) {
+    if (isTRUE(inObservationAtMinAge)) {
       x <- x |>
         dplyr::filter(.data$observation_period_start_date <= .data$cohort_start_date)
     }

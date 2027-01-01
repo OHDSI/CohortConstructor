@@ -67,10 +67,10 @@
 #' cdm$new_matched_cohort
 #' }
 matchCohorts <- function(cohort,
+                         ratio = 1,
                          cohortId = NULL,
                          targetCohortTable = NULL,
                          targetCohortId = NULL,
-                         ratio = 1,
                          keepOriginalCohorts = FALSE,
                          name = tableName(cohort),
                          .softValidation = FALSE) {

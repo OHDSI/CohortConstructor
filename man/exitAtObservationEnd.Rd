@@ -6,8 +6,8 @@
 \usage{
 exitAtObservationEnd(
   cohort,
-  cohortId = NULL,
   persistAcrossObservationPeriods = FALSE,
+  cohortId = NULL,
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -15,17 +15,17 @@ exitAtObservationEnd(
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}
 
-\item{cohortId}{Vector identifying which cohorts to modify
-(cohort_definition_id or cohort_name). If NULL, all cohorts will be
-used; otherwise, only the specified cohorts will be modified, and the
-rest will remain unchanged.}
-
 \item{persistAcrossObservationPeriods}{A logical value of length 1 (default
 \code{FALSE}). If \code{FALSE}, each entry  ends at the end of its current
 observation period, and overlapping entries within the same observation
 period are merged. If \code{TRUE}, subsequent observation periods also
 create new cohort entries starting at \code{observation_period_start_date}
 and ending at \code{observation_period_end_date}.}
+
+\item{cohortId}{Vector identifying which cohorts to modify
+(cohort_definition_id or cohort_name). If NULL, all cohorts will be
+used; otherwise, only the specified cohorts will be modified, and the
+rest will remain unchanged.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 

@@ -9,7 +9,7 @@ ageCohort(
   name,
   ageRange = list(c(0, 150)),
   ageUnit = "years",
-  ageAtEntry = FALSE,
+  inObservationAtMinAge = FALSE,
   cohortName = "age_{min_age}_{max_age}_{age_unit}",
   reason = "Age requirement: {minAge} to {maxAge} {ageUnit}"
 )
@@ -25,7 +25,7 @@ vectors defining inclusive age ranges (e.g., \code{list(c(0, 17), c(18, 30))}).
 
 \item{ageUnit}{Unit for \code{ageRange}: either \code{"years"} (default) or \code{"days"}.}
 
-\item{ageAtEntry}{Logical. If \code{FALSE}, individuals entering observation
+\item{inObservationAtMinAge}{Logical. If \code{FALSE}, individuals entering observation
 partway through an age range join when they enter the data source and may
 re-enter across multiple observation periods. If \code{TRUE}, individuals must be
 in observation on the date they reach \code{min_age}.}
@@ -42,7 +42,7 @@ A cohort table (a \code{cohort_table} object) stored in \code{cdm} under \code{n
 \description{
 \code{ageCohort()} creates a cohort table based on patient age ranges. Each range
 \code{c(min_age, max_age)} starts on the date the individual reaches
-\code{min_age} (or \code{observation_period_start_date} when \code{ageAtEntry = FALSE} and
+\code{min_age} (or \code{observation_period_start_date} when \code{inObservationAtMinAge = FALSE} and
 they enter observation partway through the range) and ends the day before
 reaching \code{max_age + 1} or at \code{observation_period_end_date}, whichever comes
 first.

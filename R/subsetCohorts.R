@@ -30,8 +30,8 @@
 #' }
 subsetCohorts <- function(cohort,
                           cohortId,
-                          name = tableName(cohort),
-                          negate = FALSE) {
+                          negate = FALSE,
+                          name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

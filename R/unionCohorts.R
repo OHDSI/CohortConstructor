@@ -36,8 +36,8 @@
 #'
 #' }
 unionCohorts <- function(cohort,
-                         cohortId = NULL,
                          gap = 0,
+                         cohortId = NULL,
                          cohortName = NULL,
                          keepOriginalCohorts = FALSE,
                          name = tableName(cohort)) {

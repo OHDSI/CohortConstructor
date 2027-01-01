@@ -8,7 +8,7 @@ timeWindowCohorts(
   cohort,
   window,
   cohortId = NULL,
-  keepOriginalCohorts = TRUE,
+  keepOriginalCohorts = FALSE,
   name = tableName(cohort)
 )
 }
