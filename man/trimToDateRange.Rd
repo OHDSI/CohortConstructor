@@ -41,8 +41,7 @@ are no missing values in required columns, 3) a check that cohort duration is
 all within observation period, and 4) that there are no overlapping
 cohort entries}
 
-\item{reason}{Character vector with one reason per supplied date bound, in
-lower-then-upper order, or a glue expression producing one reason per bound.
+\item{reason}{Character string or glue expression for the attrition reason.
 Glue expressions can contain \code{{startDate}}, \code{{endDate}}, and \code{{dateRange}}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
@@ -50,15 +49,14 @@ Glue expressions can contain \code{{startDate}}, \code{{endDate}}, and \code{{da
 \value{
 A \code{cohort_table} object with record timings updated to only be
 within the date range. Any records with all time outside of the
-range are dropped, and cohort attrition is recorded for each
-supplied bound. If no valid \code{cohortId} is supplied, the entry
-cohort is returned with a warning.
+range are dropped, and a single cohort attrition row is recorded. If no
+valid \code{cohortId} is supplied, the entry cohort is returned with a warning.
 }
 \description{
 \code{trimToDateRange()} resets the cohort start and end date based on the
 specified date range. Records that fall entirely outside the range are
-dropped, and cohort attrition is recorded separately for each supplied
-bound. Cohorts not listed in \code{cohortId} remain unchanged.
+dropped, and a single cohort attrition row is recorded. Cohorts not listed
+in \code{cohortId} remain unchanged.
 }
 \examples{
 \donttest{

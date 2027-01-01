@@ -354,7 +354,7 @@ test_that("test it works", {
       conceptSet = list("a" = 4L, "b" = 5L, "c" = 6L),
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = c(1, Inf),
+      combinationCriteria = c(1, Inf),
       name = "cohort5"
     )
   expect_equal(
@@ -375,7 +375,7 @@ test_that("test it works", {
       conceptSet = list("a" = 4L, "b" = 5L, "c" = 6L),
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = "any",
+      combinationCriteria = "any",
       name = "cohort5b"
     )
   expect_identical(cdm$cohort5 |> dplyr::collect(),
@@ -388,7 +388,7 @@ test_that("test it works", {
       conceptSet = list("a" = 4L, "b" = 5L, "c" = 6L),
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = 3,
+      combinationCriteria = 3,
       censorDate = "new_date",
       name = "cohort5"
     )
@@ -411,7 +411,7 @@ test_that("test it works", {
       conceptSet = list("a" = 4L, "b" = 5L, "c" = 6L),
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = "all",
+      combinationCriteria = "all",
       censorDate = "new_date",
       name = "cohort5b"
     )
@@ -424,7 +424,7 @@ test_that("test it works", {
       conceptSet = list("a" = 4L, "b" = 5L, "c" = 6L),
       window = c(0, Inf),
       intersections = 0,
-      cohortCombinationCriteria = 3,
+      combinationCriteria = 3,
       atFirst = TRUE,
       name = "cohort5"
     )
