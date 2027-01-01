@@ -20,6 +20,7 @@
 #' @param removeStrata `TRUE` or `FALSE`. If `TRUE` strata
 #'  columns will be removed from the final cohort table. If `FALSE` they
 #'  will be kept.
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object in the CDM containing the stratified
 #'   cohorts under `name`, with updated settings, attrition, and
@@ -51,7 +52,8 @@ stratifyCohorts <- function(cohort,
                             strata,
                             cohortId = NULL,
                             removeStrata = TRUE,
-                            name = tableName(cohort)) {
+                            name = tableName(cohort),
+                            .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -61,6 +63,7 @@ stratifyCohorts <- function(cohort,
   )
   strata <- omopgenerics::validateStrataArgument(strata, table = cohort)
   omopgenerics::assertLogical(removeStrata, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     return(emptyStratifyCohort(cdm = cdm, name = name))
@@ -87,7 +90,8 @@ stratifyCohorts <- function(cohort,
     strata = strata,
     cohortId = cohortId,
     removeStrata = removeStrata,
-    name = name
+    name = name,
+    .softValidation = .softValidation
   )
 }
 
@@ -101,6 +105,7 @@ stratifyCohorts <- function(cohort,
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdSubsetDoc
 #' @inheritParams nameDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object in the CDM containing sex stratified cohorts.
 #'
@@ -119,7 +124,8 @@ stratifyCohorts <- function(cohort,
 #' }
 stratifyBySex <- function(cohort,
                           cohortId = NULL,
-                          name = tableName(cohort)) {
+                          name = tableName(cohort),
+                          .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -127,6 +133,7 @@ stratifyBySex <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument(
     {{ cohortId }}, cohort, validation = "warning"
   )
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     return(emptyStratifyCohort(cdm = cdm, name = name))
@@ -186,9 +193,11 @@ stratifyBySex <- function(cohort,
     origSettings = origSettings,
     origAttrition = origAttrition,
     origCodelist = origCodelist,
-    relabelAttrition = relabelSexAttrition
+    relabelAttrition = relabelSexAttrition,
+    .softValidation = .softValidation
   )
 }
+
 #' Create a new cohort table stratified by age group
 #'
 #' @description
@@ -207,6 +216,7 @@ stratifyBySex <- function(cohort,
 #'   evaluated at each entry's `cohort_start_date`. If `TRUE`, age group is
 #'   evaluated at each subject's first `cohort_start_date` within each cohort,
 #'   keeping any subsequent entries associated with that initial age group.
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object in the CDM containing age-group stratified
 #'   cohorts.
@@ -216,7 +226,8 @@ stratifyByAgeGroup <- function(cohort,
                                ageGroup,
                                cohortId = NULL,
                                atFirst = FALSE,
-                               name = tableName(cohort)) {
+                               name = tableName(cohort),
+                               .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -249,6 +260,7 @@ stratifyByAgeGroup <- function(cohort,
     null = FALSE
   )
   omopgenerics::assertLogical(atFirst, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
   ageGroupLabels <- names(ageGroup[[1]])
 
   if (length(cohortId) == 0) {
@@ -336,9 +348,11 @@ stratifyByAgeGroup <- function(cohort,
     origAttrition = origAttrition,
     origCodelist = origCodelist,
     formatCohortName = function(x) tolower(gsub("\\s+", "_", trimws(x))),
-    relabelAttrition = relabelAgeGroupAttrition
+    relabelAttrition = relabelAgeGroupAttrition,
+    .softValidation = .softValidation
   )
 }
+
 # Internal helpers ----
 
 emptyStratifyCohort <- function(cdm, name) {
@@ -394,7 +408,8 @@ stratifyCohortsInternal <- function(cohort,
                                     origAttrition = attrition(cohort),
                                     origCodelist = attr(cohort, "cohort_codelist"),
                                     formatCohortName = tolower,
-                                    relabelAttrition = NULL) {
+                                    relabelAttrition = NULL,
+                                    .softValidation = FALSE) {
   dbStrataCols <- unique(unlist(strata))
   colMap <- stats::setNames(dbStrataCols, dbStrataCols)
   if (!is.null(strataNames)) {
@@ -488,7 +503,7 @@ stratifyCohortsInternal <- function(cohort,
       cohortSetRef = newSettings,
       cohortAttritionRef = newAttrition,
       cohortCodelistRef = newCodelist,
-      .softValidation = TRUE
+      .softValidation = .softValidation
     )
 
   addIndex(

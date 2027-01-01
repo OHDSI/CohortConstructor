@@ -1,4 +1,3 @@
-
 #' Filter cohorts to keep only records for those with a minimum amount of subjects
 #'
 #' @description
@@ -21,6 +20,7 @@
 #' `FALSE`, these attributes are retained and attrition is recorded with
 #' `reason` for the evaluated cohorts.
 #' @param reason `r reasonDoc("min_cohort_count")`
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object in the CDM reference (stored under `name`)
 #'   containing the retained cohort records, with attributes updated
@@ -34,14 +34,15 @@
 #' cdm <- mockCohortConstructor()
 #'
 #' cdm$cohort1 |>
-#' requireMinCohortCount(5)
+#'   requireMinCohortCount(5)
 #' }
 requireMinCohortCount <- function(cohort,
                                   minCohortCount,
                                   cohortId = NULL,
                                   updateSettings = FALSE,
                                   reason = "Fewer than minimum cohort count of {minCohortCount}",
-                                  name = tableName(cohort)){
+                                  name = tableName(cohort),
+                                  .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -49,6 +50,7 @@ requireMinCohortCount <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   minCohortCount <- validateN(minCohortCount)
   reason <- validateReason(reason = reason, len = 1, minCohortCount = minCohortCount)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -63,8 +65,7 @@ requireMinCohortCount <- function(cohort,
                   .data$number_subjects < minCohortCount) |>
     dplyr::pull("cohort_definition_id")
 
-
-  if(length(cohortsToDrop) > 0){
+  if (length(cohortsToDrop) > 0) {
     cohort <- cohort |>
       dplyr::filter(!.data$cohort_definition_id %in% {{cohortsToDrop}})
   }
@@ -73,6 +74,7 @@ requireMinCohortCount <- function(cohort,
     cdm[[name]] <- cohort |>
       dplyr::compute(temporary = FALSE, name = name,
                      logPrefix = "CohortConstructor_requireMinCohortCount_fewer_") |>
+      omopgenerics::newCohortTable(.softValidation = .softValidation) |>
       omopgenerics::recordCohortAttrition(
         reason = reason,
         cohortId = cohortId
@@ -85,15 +87,14 @@ requireMinCohortCount <- function(cohort,
         cohortSetRef = settings(cohort) |> dplyr::filter(!.data$cohort_definition_id %in% .env$cohortsToDrop),
         cohortAttritionRef = attrition(cohort) |> dplyr::filter(!.data$cohort_definition_id %in% .env$cohortsToDrop),
         cohortCodelistRef = attr(cohort, "cohort_codelist") |> dplyr::filter(!.data$cohort_definition_id %in% .env$cohortsToDrop),
-        .softValidation = TRUE
+        .softValidation = .softValidation
       )
   }
 
-
   addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   cdm[[name]]
 }

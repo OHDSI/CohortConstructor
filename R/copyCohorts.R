@@ -11,6 +11,7 @@
 #' @inheritParams cohortIdSubsetDoc
 #' @param n A single finite integer greater than or equal to `1` specifying
 #'   the number of copies of each selected cohort in the new table.
+#' @inheritParams softValidationDoc
 #'
 #' @return A new cohort table containing cohorts from the original cohort table.
 #' @export
@@ -21,21 +22,29 @@
 #' cdm <- mockCohortConstructor()
 #' cdm$cohort3 <- copyCohorts(cdm$cohort1, n = 2, cohortId = 1, name = "cohort3")
 #' }
-copyCohorts <- function(cohort, name, n = 1, cohortId = NULL) {
+copyCohorts <- function(cohort,
+                        name,
+                        n = 1,
+                        cohortId = NULL,
+                        .softValidation = TRUE) {
 
   omopgenerics::validateCohortArgument(cohort)
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort = cohort)
   cdm <- omopgenerics::cdmReference(cohort)
   omopgenerics::validateNameArgument(name, cdm = cdm, validation = "warning")
   omopgenerics::assertNumeric(x = n, integerish = TRUE, min = 1, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
-  if (is.infinite(n)){
+  if (is.infinite(n)) {
     cli::cli_abort("`n` cannot be infinite.")
   }
 
-  newCohort <- duplicateCohort(cohort = cohort,
-                               name = name,
-                               cohortId = cohortId)
+  newCohort <- duplicateCohort(
+    cohort = cohort,
+    name = name,
+    cohortId = cohortId,
+    .softValidation = if (n == 1) .softValidation else TRUE
+  )
 
   if (n == 1) {
     return(newCohort)
@@ -74,7 +83,7 @@ copyCohorts <- function(cohort, name, n = 1, cohortId = NULL) {
     ))
 
   # create new attrition
-  newAttrition <-  omopgenerics::attrition(newCohort) |>
+  newAttrition <- omopgenerics::attrition(newCohort) |>
     dplyr::inner_join(joinSet, by = "cohort_definition_id", relationship = "many-to-many") |>
     dplyr::select(!"cohort_definition_id") |>
     dplyr::rename("cohort_definition_id" = "new_cohort_definition_id")
@@ -101,7 +110,7 @@ copyCohorts <- function(cohort, name, n = 1, cohortId = NULL) {
       cohortSetRef = newSet,
       cohortAttritionRef = newAttrition,
       cohortCodelistRef = newCodelist,
-      .softValidation = TRUE
+      .softValidation = .softValidation
     )
 
   omopgenerics::dropSourceTable(cdm = cdm, name = nm)
@@ -110,30 +119,35 @@ copyCohorts <- function(cohort, name, n = 1, cohortId = NULL) {
 }
 
 # create single copy
-duplicateCohort  <- function(cohort, name, cohortId = NULL) {
+duplicateCohort <- function(cohort, name, cohortId = NULL, .softValidation = FALSE) {
 
-  if (isFALSE(needsIdFilter(cohort = cohort, cohortId = cohortId))){
+  if (isFALSE(needsIdFilter(cohort = cohort, cohortId = cohortId))) {
 
-    if(name == omopgenerics::tableName(cohort)){
-    # same as input so return as is
-    return(cohort)
+    if (name == omopgenerics::tableName(cohort)) {
+      # same as input so return as is
+      return(cohort)
     } else {
       newCohort <- cohort |>
-        dplyr::compute(name = name, temporary = FALSE, overwrite = TRUE,
-                       logPrefix = "CohortConstructor_copyCohors_subset_")
+        dplyr::compute(
+          name = name, temporary = FALSE, overwrite = TRUE,
+          logPrefix = "CohortConstructor_copyCohors_subset_"
+        )
       newCohort <- newCohort |>
         omopgenerics::newCohortTable(
           cohortSetRef = attr(cohort, "cohort_set"),
           cohortAttritionRef = attr(cohort, "cohort_attrition"),
           cohortCodelistRef = attr(cohort, "cohort_codelist"),
-          .softValidation = TRUE
+          .softValidation = .softValidation
         )
     }
   } else {
     newCohort <- cohort |>
-      CohortConstructor::subsetCohorts(cohortId = cohortId, name = name)
+      CohortConstructor::subsetCohorts(
+        cohortId = cohortId,
+        name = name,
+        .softValidation = .softValidation
+      )
   }
 
   return(newCohort)
-
 }

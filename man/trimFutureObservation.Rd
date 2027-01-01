@@ -9,7 +9,8 @@ trimFutureObservation(
   minFutureObservation,
   cohortId = NULL,
   reason = "Future observation requirement: {minFutureObservation} days",
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = FALSE
 )
 }
 \arguments{
@@ -26,6 +27,13 @@ rest will remain unchanged.}
 \item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statement can contain: \code{{minFutureObservation}}, \code{{atFirst}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
+
+\item{.softValidation}{Whether to perform a soft validation of consistency.
+If set to FALSE four additional checks will be performed: 1) a check that
+cohort end date is not before cohort start date,  2) a check that there
+are no missing values in required columns, 3) a check that cohort duration is
+all within observation period, and 4) that there are no overlapping
+cohort entries}
 }
 \value{
 A \code{cohort_table} containing only records satisfying the future

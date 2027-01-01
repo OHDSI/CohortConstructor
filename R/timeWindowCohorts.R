@@ -21,6 +21,7 @@
 #' Use `Inf` as the end value to indicate a window that extends until the
 #' subject's `cohort_end_date`. If the list is named, window names will be used
 #' to identify the output cohorts
+#' @inheritParams softValidationDoc
 #'
 #' @export
 #'
@@ -51,11 +52,12 @@
 #'   name = "pregnancy_trimesters"
 #' )
 #' }
-timeWindowCohorts <- function (cohort,
-                             window,
-                             cohortId = NULL,
-                             keepOriginalCohorts = FALSE,
-                             name = tableName(cohort)) {
+timeWindowCohorts <- function(cohort,
+                              window,
+                              cohortId = NULL,
+                              keepOriginalCohorts = FALSE,
+                              name = tableName(cohort),
+                              .softValidation = FALSE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -63,6 +65,7 @@ timeWindowCohorts <- function (cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   window <- omopgenerics::validateWindowArgument(window)
   omopgenerics::assertLogical(keepOriginalCohorts, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning empty cohort as `cohortId` is not valid.")
@@ -76,7 +79,8 @@ timeWindowCohorts <- function (cohort,
       subsetCohorts(
         cohort = cohort,
         cohortId = cohortId,
-        name = name
+        name = name,
+        .softValidation = .softValidation
       )
     )
   }
@@ -117,9 +121,9 @@ timeWindowCohorts <- function (cohort,
     cdm = cdm, name = newSetName, table = newSet
   )
   addIndex(
-      cohort = cdm[[newSetName]],
-      cols = c("cohort_name")
-    )
+    cohort = cdm[[newSetName]],
+    cols = c("cohort_name")
+  )
 
   # New cohort attrition
   newAttrition <- attrition(cohort) |>
@@ -151,9 +155,9 @@ timeWindowCohorts <- function (cohort,
     dplyr::compute(name = newCohortName, temporary = FALSE)
 
   addIndex(
-      cohort = newCohort,
-      cols = c("cohort_name")
-    )
+    cohort = newCohort,
+    cols = c("cohort_name")
+  )
 
   newCohort <- newCohort |>
     dplyr::inner_join(cdm[[newSetName]], by = "target_cohort_id") |>
@@ -165,7 +169,8 @@ timeWindowCohorts <- function (cohort,
           colnames(settings(cohort))
         ))),
       cohortAttritionRef = newAttrition,
-      cohortCodelistRef = newCodelist
+      cohortCodelistRef = newCodelist,
+      .softValidation = TRUE
     ) |>
     dplyr::mutate(
       date_1 = as.Date(clock::add_days(.data$cohort_start_date, .data$window_1)),
@@ -203,17 +208,19 @@ timeWindowCohorts <- function (cohort,
   }
 
   if (keepOriginalCohorts) {
+    newCohort <- newCohort |>
+      omopgenerics::newCohortTable(.softValidation = .softValidation)
     cdm <- omopgenerics::bind(newCohort, cohort, name = name)
   } else {
     cdm[[name]] <- newCohort |>
       dplyr::compute(name = name, temporary = FALSE) |>
-      omopgenerics::newCohortTable()
+      omopgenerics::newCohortTable(.softValidation = .softValidation)
   }
 
   addIndex(
-      cohort = cdm[[name]],
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = cdm[[name]],
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(prefix))
 

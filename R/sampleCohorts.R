@@ -12,6 +12,7 @@
 #' cohorts are sampled independently with each cohort randomly sampled for `n`
 #' individuals. If `FALSE`, cohorts are jointly sampled for `n` individuals
 #' across the selected cohorts.
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object with the specified cohorts sampled and
 #'   cohort attrition recorded, or the entry cohort unchanged if
@@ -31,7 +32,8 @@ sampleCohorts <- function(cohort,
                           n,
                           independent = TRUE,
                           cohortId = NULL,
-                          name = tableName(cohort)) {
+                          name = tableName(cohort),
+                          .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -39,6 +41,7 @@ sampleCohorts <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   n <- validateN(n)
   omopgenerics::assertLogical(independent, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -106,7 +109,7 @@ sampleCohorts <- function(cohort,
         logPrefix = "CohortConstructor_sampleCohorts_sample_"
       )
     newCohort <- newCohort |>
-      omopgenerics::newCohortTable()
+      omopgenerics::newCohortTable(.softValidation = TRUE)
   }
 
   if (isTRUE(needsIdFilter(cohort, cohortId))) {
@@ -124,6 +127,7 @@ sampleCohorts <- function(cohort,
       name = name, temporary = FALSE,
       logPrefix = "CohortConstructor_sampleCohorts_name_"
     ) |>
+    omopgenerics::newCohortTable(.softValidation = .softValidation) |>
     omopgenerics::recordCohortAttrition(
       reason = paste0("Sample ", n, " individuals"),
       cohortId = cohortId

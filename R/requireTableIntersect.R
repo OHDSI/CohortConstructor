@@ -11,6 +11,7 @@
 #' @inheritParams windowDoc
 #' @inheritParams nameDoc
 #' @inheritParams atFirstDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object written to the CDM under `name`, with
 #'   cohort attrition updated for the cohorts specified in `cohortId`
@@ -26,8 +27,8 @@
 #'
 #' cdm$cohort1 |>
 #'   requireTableIntersect(tableName = "drug_exposure",
-#'                             indexDate = "cohort_start_date",
-#'                             window = c(-Inf, 0))
+#'                         indexDate = "cohort_start_date",
+#'                         window = c(-Inf, 0))
 #' }
 requireTableIntersect <- function(cohort,
                                   tableName,
@@ -40,7 +41,8 @@ requireTableIntersect <- function(cohort,
                                   inObservation = TRUE,
                                   censorDate = NULL,
                                   atFirst = FALSE,
-                                  name = tableName(cohort)) {
+                                  name = tableName(cohort),
+                                  .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -51,6 +53,7 @@ requireTableIntersect <- function(cohort,
   intersections <- validateIntersections(intersections)
   omopgenerics::assertCharacter(tableName)
   omopgenerics::assertLogical(atFirst, length = 1)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -97,8 +100,8 @@ requireTableIntersect <- function(cohort,
     dplyr::filter(!!!glue::glue("is.na(.data${intersectCol})") |> rlang::parse_exprs()) |>
     dplyr::tally() |>
     dplyr::pull("n")
-  if(missCount > 0){
-    if(window_end < 0) {
+  if (missCount > 0) {
+    if (window_end < 0) {
       cli::cli_inform("A total of {missCount} records do not have at least {abs(window_end)} days of prior observation and so will be dropped.")
       cli::cli_inform("Adding requirement of {abs(window_end)} days of prior observation")
       newCohort <- newCohort |>
@@ -107,7 +110,7 @@ requireTableIntersect <- function(cohort,
                                 indexDate = indexDate,
                                 atFirst = atFirst,
                                 name = tableName(newCohort))
-    } else if (window_start > 0){
+    } else if (window_start > 0) {
       cli::cli_inform("A total of {missCount} records do not have at least {window_start} days of future observation and so will be dropped.")
       cli::cli_inform("Adding requirement of {window_start} days of future observation")
       newCohort <- newCohort |>
@@ -159,15 +162,15 @@ requireTableIntersect <- function(cohort,
       name = name, temporary = FALSE,
       logPrefix = "CohortConstructor_requireTableIntersect_name_"
     ) |>
-    omopgenerics::newCohortTable(.softValidation = TRUE) |>
+    omopgenerics::newCohortTable(.softValidation = .softValidation) |>
     omopgenerics::recordCohortAttrition(reason = reason, cohortId = cohortId)
 
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
   addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }

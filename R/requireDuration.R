@@ -1,4 +1,3 @@
-
 #' Require cohort entries last for a certain number of days
 #'
 #' @description
@@ -18,6 +17,7 @@
 #' @inheritParams cohortIdModifyDoc
 #' @param reason `r reasonDoc("duration")`
 #' @inheritParams nameDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return The cohort table with any cohort entries that last less or more than
 #' the required duration dropped
@@ -34,13 +34,15 @@ requireDuration <- function(cohort,
                             daysInCohort,
                             cohortId = NULL,
                             reason = "Keep records with duration {daysInCohort[1]} to {daysInCohort[2]} days",
-                            name = tableName(cohort)) {
+                            name = tableName(cohort),
+                            .softValidation = TRUE) {
   # input check
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
   cdm <- omopgenerics::validateCdmArgument(omopgenerics::cdmReference(cohort))
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   daysInCohort <- validateDaysInCohort(daysInCohort)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   # prepare reason
   reason <- validateReason(
@@ -63,7 +65,8 @@ requireDuration <- function(cohort,
       range_max = daysInCohort[2] - 1L
     ),
     reason = reason,
-    name = name
+    name = name,
+    .softValidation = .softValidation
   )
 }
 
@@ -85,6 +88,7 @@ requireDuration <- function(cohort,
 #' @inheritParams cohortIdModifyDoc
 #' @param reason `r reasonDoc("duration")`
 #' @inheritParams nameDoc
+#' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object with cohort dates trimmed to the specified
 #' day range and any entries with `cohort_start_date > cohort_end_date` dropped.
@@ -103,7 +107,8 @@ trimDuration <- function(cohort,
                          daysInCohort,
                          cohortId = NULL,
                          reason = "Trim records to {daysInCohort[1]} to {daysInCohort[2]} days following entry",
-                         name = tableName(cohort)) {
+                         name = tableName(cohort),
+                         .softValidation = FALSE) {
 
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -111,6 +116,7 @@ trimDuration <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   daysInCohort <- validateDaysInCohort(daysInCohort)
   reason <- validateReason(reason = reason, len = 1, daysInCohort = daysInCohort)
+  omopgenerics::assertLogical(.softValidation, length = 1)
 
   newCol <- omopgenerics::uniqueTableName()
 
@@ -149,7 +155,8 @@ trimDuration <- function(cohort,
     omopgenerics::recordCohortAttrition(
       reason = reason,
       cohortId = cohortId
-    )
+    ) |>
+    omopgenerics::newCohortTable(.softValidation = .softValidation)
 
   addIndex(cohort = cohort, cols = c("subject_id", "cohort_start_date"))
 
