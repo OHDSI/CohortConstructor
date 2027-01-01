@@ -69,7 +69,7 @@ bounds.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpB9VInb/id_mds' already exists
+#> Warning: '/tmp/RtmpfHLeHw/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 <- cdm$cohort1 |>
