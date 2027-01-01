@@ -89,7 +89,7 @@ Cohort table
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpfHLeHw/id_mds' already exists
+#> Warning: '/tmp/RtmpxlHVOn/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   padCohortDate(

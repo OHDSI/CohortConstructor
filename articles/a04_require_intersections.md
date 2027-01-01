@@ -114,7 +114,7 @@ cdm$injuries <- conceptCohort(
 
 cdm$warfarin_any_injury <- cdm$warfarin |>
   requireCohortIntersect(intersections = c(1, Inf),
-                         cohortCombinationCriteria = "any",
+                         combinationCriteria = "any",
                          targetCohortTable = "injuries", 
                          indexDate = "cohort_start_date", 
                          window = c(-Inf, 0), 
@@ -130,7 +130,7 @@ We could instead require them to be in all of our injury cohorts
 
 cdm$warfarin_any_injury <- cdm$warfarin |>
   requireCohortIntersect(intersections = c(1, Inf),
-                         cohortCombinationCriteria = "all",
+                         combinationCriteria = "all",
                          targetCohortTable = "injuries", 
                          indexDate = "cohort_start_date", 
                          window = c(-Inf, 0), 
@@ -146,7 +146,7 @@ Or, we could require them to be in at least 2 of our injury cohorts
 
 cdm$warfarin_any_injury <- cdm$warfarin |>
   requireCohortIntersect(intersections = c(1, Inf),
-                         cohortCombinationCriteria = c(2, Inf),
+                         combinationCriteria = c(2, Inf),
                          targetCohortTable = "injuries", 
                          indexDate = "cohort_start_date", 
                          window = c(-Inf, 0), 
