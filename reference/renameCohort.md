@@ -10,7 +10,7 @@ matching the length of `cohortId`.
 ## Usage
 
 ``` r
-renameCohort(cohort, newCohortName, cohortId = NULL)
+renameCohort(cohort, newCohortName, cohortId = NULL, .softValidation = TRUE)
 ```
 
 ## Arguments
@@ -32,6 +32,15 @@ renameCohort(cohort, newCohortName, cohortId = NULL)
   specified cohorts will be modified, and the rest will remain
   unchanged.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 A cohort_table object.
@@ -42,7 +51,7 @@ A cohort_table object.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_mds' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 settings(cdm$cohort1)

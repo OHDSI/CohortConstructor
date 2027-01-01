@@ -69,7 +69,7 @@ observation requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_xab' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireFutureObservation(indexDate = "cohort_start_date",

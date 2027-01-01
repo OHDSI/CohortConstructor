@@ -20,7 +20,8 @@ requireConceptIntersect(
   inObservation = TRUE,
   censorDate = NULL,
   atFirst = FALSE,
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = TRUE
 )
 ```
 
@@ -109,6 +110,15 @@ requireConceptIntersect(
 
   Name of the new cohort table created in the cdm object.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 The filtered `cohort_table` object stored as a non-temporary table under
@@ -123,10 +133,10 @@ returned unchanged after emitting a warning or message.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_boq' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
-cdm$cohort2 <-  requireConceptIntersect(
+cdm$cohort2 <- requireConceptIntersect(
   cohort = cdm$cohort1,
   conceptSet = list(a = 194152),
   window = c(-Inf, 0),

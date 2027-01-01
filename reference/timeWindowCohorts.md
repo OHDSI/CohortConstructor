@@ -20,7 +20,8 @@ timeWindowCohorts(
   window,
   cohortId = NULL,
   keepOriginalCohorts = FALSE,
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = FALSE
 )
 ```
 
@@ -56,6 +57,15 @@ timeWindowCohorts(
 
   Name of the new cohort table created in the cdm object.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 A `cohort_table` object stored in `cdm` under `name`, containing the
@@ -73,7 +83,7 @@ empty or the input cohort has no records, the subset specified by
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_mds' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # if "cohort1" contained pregnancy episodes, we can generate trimester-specific
 # cohorts with this function

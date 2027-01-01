@@ -19,7 +19,8 @@ requireTableIntersect(
   inObservation = TRUE,
   censorDate = NULL,
   atFirst = FALSE,
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = TRUE
 )
 ```
 
@@ -88,6 +89,15 @@ requireTableIntersect(
 
   Name of the new cohort table created in the cdm object.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 A `cohort_table` object written to the CDM under `name`, with cohort
@@ -101,13 +111,13 @@ the entry cohort is returned unchanged.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_boq' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
   requireTableIntersect(tableName = "drug_exposure",
-                            indexDate = "cohort_start_date",
-                            window = c(-Inf, 0))
+                        indexDate = "cohort_start_date",
+                        window = c(-Inf, 0))
 #> Warning: The `name` argument was not provided.
 #> ℹ The original "cohort1" table will be overwritten.
 #> ℹ To avoid this, set `name = '<new_table_name>'` in your function call.

@@ -19,7 +19,8 @@ stratifyCohorts(
   strata,
   cohortId = NULL,
   removeStrata = TRUE,
-  name = tableName(cohort)
+  name = tableName(cohort),
+  .softValidation = TRUE
 )
 ```
 
@@ -52,6 +53,15 @@ stratifyCohorts(
 
   Name of the new cohort table created in the cdm object.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 A `cohort_table` object in the CDM containing the stratified cohorts
@@ -66,7 +76,7 @@ with a warning.
 library(CohortConstructor)
 library(PatientProfiles)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_diu' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$my_cohort <- cdm$cohort1 |>

@@ -9,7 +9,7 @@ times within the new table with suffixed cohort names and new
 ## Usage
 
 ``` r
-copyCohorts(cohort, name, n = 1, cohortId = NULL)
+copyCohorts(cohort, name, n = 1, cohortId = NULL, .softValidation = TRUE)
 ```
 
 ## Arguments
@@ -34,6 +34,15 @@ copyCohorts(cohort, name, n = 1, cohortId = NULL)
   included are removed from the cohort set, unless retained via
   arguments such as `keepOriginalCohorts = TRUE`.
 
+- .softValidation:
+
+  Whether to perform a soft validation of consistency. If set to FALSE
+  four additional checks will be performed: 1) a check that cohort end
+  date is not before cohort start date, 2) a check that there are no
+  missing values in required columns, 3) a check that cohort duration is
+  all within observation period, and 4) that there are no overlapping
+  cohort entries
+
 ## Value
 
 A new cohort table containing cohorts from the original cohort table.
@@ -44,7 +53,7 @@ A new cohort table containing cohorts from the original cohort table.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpUQ9bqX/id_mds' already exists
+#> Warning: '/tmp/RtmpfHpCbv/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort3 <- copyCohorts(cdm$cohort1, n = 2, cohortId = 1, name = "cohort3")
 # }
