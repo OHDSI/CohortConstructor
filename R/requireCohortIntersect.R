@@ -36,7 +36,7 @@ requireCohortIntersect <- function(cohort,
                                    intersections = c(1, Inf),
                                    cohortId = NULL,
                                    targetCohortId = NULL,
-                                   cohortCombinationCriteria = "all",
+                                   combinationCriteria = "all",
                                    indexDate = "cohort_start_date",
                                    targetStartDate = "cohort_start_date",
                                    targetEndDate = "cohort_end_date",
@@ -57,9 +57,9 @@ requireCohortIntersect <- function(cohort,
     {{targetCohortId}}, cdm[[targetCohortTable]], validation = "error"
   )
   intersections <- validateIntersections(intersections)
-  cohortCombinationCriteria <- validateIntersections(
-    cohortCombinationCriteria,
-    name = "cohortCombinationCriteria",
+  combinationCriteria <- validateIntersections(
+    combinationCriteria,
+    name = "combinationCriteria",
     maxCombinations = omopgenerics::settings(cdm[[targetCohortTable]]) |>
       dplyr::filter(.data$cohort_definition_id %in% .env$targetCohortId) |>
       dplyr::pull("cohort_definition_id") |>
@@ -80,8 +80,8 @@ requireCohortIntersect <- function(cohort,
   upper_limit <- intersections[[2]]
   upper_limit[is.infinite(upper_limit)] <- 999999L
 
-  combinations_lower_limit <- as.integer(cohortCombinationCriteria[[1]])
-  combinations_upper_limit <- cohortCombinationCriteria[[2]]
+  combinations_lower_limit <- as.integer(combinationCriteria[[1]])
+  combinations_upper_limit <- combinationCriteria[[2]]
   combinations_upper_limit[is.infinite(combinations_upper_limit)] <- 999999L
 
   window_start <- window[[1]][1]
@@ -177,7 +177,7 @@ requireCohortIntersect <- function(cohort,
 
   # attrition reason
   reason <- intersectCohortAttritionReason(
-    intersections, cohortCombinationCriteria, target_name, window_start, window_end,
+    intersections, combinationCriteria, target_name, window_start, window_end,
     indexDate, censorDate, atFirst
   )
 
@@ -282,7 +282,7 @@ formatCombo <- function(x, n) {
 }
 
 intersectCohortAttritionReason <- function(intersections,
-                                           cohortCombinationCriteria,
+                                           combinationCriteria,
                                            targetName,
                                            windowStart,
                                            windowEnd,
@@ -292,7 +292,7 @@ intersectCohortAttritionReason <- function(intersections,
   if (length(targetName) > 1) {
     reason <- paste0(
       "Require ", formatRange(intersections),
-      " for ", formatCombo(cohortCombinationCriteria, length(targetName)),
+      " for ", formatCombo(combinationCriteria, length(targetName)),
       "cohorts: ", glue::glue_collapse(targetName, sep = ", ", last = " and "),
       ". Intersection window: ", windowStart, " to ",
       windowEnd, " days relative to ", indexDate

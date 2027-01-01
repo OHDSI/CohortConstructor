@@ -396,7 +396,7 @@ test_that("requiring presence in another cohort", {
       targetCohortTable = "cohort_intersect",
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = c(1, Inf),
+      combinationCriteria = c(1, Inf),
       name = "cohort5"
     )
   expect_equal(
@@ -417,7 +417,7 @@ test_that("requiring presence in another cohort", {
       targetCohortTable = "cohort_intersect",
       window = c(-Inf, -5),
       intersections = c(1, Inf),
-      cohortCombinationCriteria = "any",
+      combinationCriteria = "any",
       name = "cohort5b"
     )
   expect_identical(cdm$cohort5 |> dplyr::collect(),
@@ -431,7 +431,7 @@ test_that("requiring presence in another cohort", {
       window = c(-Inf, -5),
       intersections = c(1, Inf),
       targetCohortId = NULL,
-      cohortCombinationCriteria = 3,
+      combinationCriteria = 3,
       censorDate = "new_date",
       name = "cohort5"
     )
@@ -455,7 +455,7 @@ test_that("requiring presence in another cohort", {
       window = c(-Inf, -5),
       intersections = c(1, Inf),
       targetCohortId = NULL,
-      cohortCombinationCriteria = "all",
+      combinationCriteria = "all",
       censorDate = "new_date",
       name = "cohort5b"
     )
@@ -471,7 +471,7 @@ test_that("requiring presence in another cohort", {
       window = c(0, Inf),
       intersections = 0,
       targetCohortId = NULL,
-      cohortCombinationCriteria = 3,
+      combinationCriteria = 3,
       atFirst = TRUE,
       name = "cohort5"
     )

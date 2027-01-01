@@ -150,7 +150,7 @@ validateN <- function(n) {
 
 validateIntersections <- function(intersections, name = "intersections", maxCombinations = NULL) {
 
-  if(name == "cohortCombinationCriteria" & is.character(intersections)){
+  if(name == "combinationCriteria" & is.character(intersections)){
     omopgenerics::assertChoice(intersections, choices = c("any", "all"), length = 1)
     if(intersections == "any"){
       intersections <- c(1, Inf)

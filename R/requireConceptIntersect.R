@@ -38,7 +38,7 @@ requireConceptIntersect <- function(cohort,
                                     window,
                                     intersections = c(1, Inf),
                                     cohortId = NULL,
-                                    cohortCombinationCriteria = "all",
+                                    combinationCriteria = "all",
                                     indexDate = "cohort_start_date",
                                     targetStartDate = "event_start_date",
                                     targetEndDate = "event_end_date",
@@ -58,9 +58,9 @@ requireConceptIntersect <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   conceptSet <- omopgenerics::validateConceptSetArgument(conceptSet, cdm)
   intersections <- validateIntersections(intersections)
-  cohortCombinationCriteria <- validateIntersections(
-    cohortCombinationCriteria,
-    name = "cohortCombinationCriteria",
+  combinationCriteria <- validateIntersections(
+    combinationCriteria,
+    name = "combinationCriteria",
     maxCombinations = length(conceptSet)
   )
   omopgenerics::assertLogical(atFirst, length = 1)
@@ -86,8 +86,8 @@ requireConceptIntersect <- function(cohort,
   upper_limit[is.infinite(upper_limit)] <- 999999L
   upper_limit <- as.integer(upper_limit)
 
-  combinations_lower_limit <- as.integer(cohortCombinationCriteria[[1]])
-  combinations_upper_limit <- cohortCombinationCriteria[[2]]
+  combinations_lower_limit <- as.integer(combinationCriteria[[1]])
+  combinations_upper_limit <- combinationCriteria[[2]]
   combinations_upper_limit[is.infinite(combinations_upper_limit)] <- 999999L
 
   window_start <- window[[1]][1]
@@ -161,7 +161,7 @@ requireConceptIntersect <- function(cohort,
 
   # attrition
   reason <- intersectConceptAttritionReason(
-    intersections, cohortCombinationCriteria, names(conceptSet), window_start, window_end,
+    intersections, combinationCriteria, names(conceptSet), window_start, window_end,
     indexDate, censorDate, atFirst
   )
 
@@ -232,7 +232,7 @@ completeAttritionReason <- function(reason, censorDate, atFirst) {
 }
 
 intersectConceptAttritionReason <- function(intersections,
-                                            cohortCombinationCriteria,
+                                            combinationCriteria,
                                             targetName,
                                             windowStart,
                                             windowEnd,
@@ -242,7 +242,7 @@ intersectConceptAttritionReason <- function(intersections,
   if (length(targetName) > 1) {
     reason <- paste0(
       "Require ", formatRange(intersections),
-      " for ", formatCombo(cohortCombinationCriteria, length(targetName)),
+      " for ", formatCombo(combinationCriteria, length(targetName)),
       "concept sets: ", glue::glue_collapse(targetName, sep = ", ", last = " and "),
       ". Intersection window: ", windowStart, " to ",
       windowEnd, " days relative to ", indexDate
