@@ -1,14 +1,14 @@
 # Create cohorts based on an arbitrary field in the OMOP CDM
 
 `customCohort()` creates a cohort table from patient records in an OMOP
-CDM `table` using user-specified values in a given `field`.
+CDM `tableName` using user-specified values in a given `field`.
 
 ## Usage
 
 ``` r
 customCohort(
   cdm,
-  table,
+  tableName,
   field,
   values,
   name,
@@ -27,7 +27,7 @@ customCohort(
 
   A cdm reference.
 
-- table:
+- tableName:
 
   Character string giving the name of an OMOP CDM table to search for
   records matching `values` in `field`.
@@ -70,21 +70,24 @@ customCohort(
 
 - subsetCohort:
 
-  A single character string referring to a cohort table in `cdm`
-  containing individuals for whom cohorts will be generated. Only
-  individuals in this table will appear in the generated cohort. If
-  `NULL` (default), no subsetting is applied.
+  A single character string referring to a cohort table or a cdm table
+  (containing a `person_id` or `subject_id` column) in `cdm` containing
+  individuals for whom cohorts will be generated. Only individuals in
+  this table will appear in the generated cohort. If `NULL` (default),
+  no subsetting is applied.
 
 - subsetCohortId:
 
   Optional. Specifies cohort IDs from the `subsetCohort` table to
   include. If none are provided, all cohorts from the `subsetCohort` are
-  included.
+  included. Ignored with a warning when `subsetCohort` is a cdm table
+  rather than a cohort table.
 
 - reason:
 
-  Glue expressions can contain:
-  [`{}`](https://rdrr.io/r/base/Paren.html).
+  Character vector of length 1 or with one reason per cohort, or a glue
+  expression producing those reasons. Glue expressions can contain:
+  `{cohort_name}`, `{tableName}`, `{field}`.
 
 ## Value
 
@@ -98,7 +101,7 @@ individuals, or if no matching records are found.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_mds' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")

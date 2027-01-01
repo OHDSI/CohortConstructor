@@ -25,7 +25,7 @@ measurementCohort(
   name,
   valueAsConcept = NULL,
   valueAsNumber = NULL,
-  table = NULL,
+  tableName = NULL,
   typeConceptId = NULL,
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
@@ -72,7 +72,7 @@ measurementCohort(
   numeric vector is named, the name should correspond to the
   `unit_concept_id` that will be used for that range.
 
-- table:
+- tableName:
 
   Character vector specifying which OMOP tables to use. Accepts
   "measurement", "observation", or both. Defaults to `NULL`.
@@ -103,21 +103,24 @@ measurementCohort(
 
 - subsetCohort:
 
-  A single character string referring to a cohort table in `cdm`
-  containing individuals for whom cohorts will be generated. Only
-  individuals in this table will appear in the generated cohort. If
-  `NULL` (default), no subsetting is applied.
+  A single character string referring to a cohort table or a cdm table
+  (containing a `person_id` or `subject_id` column) in `cdm` containing
+  individuals for whom cohorts will be generated. Only individuals in
+  this table will appear in the generated cohort. If `NULL` (default),
+  no subsetting is applied.
 
 - subsetCohortId:
 
   Optional. Specifies cohort IDs from the `subsetCohort` table to
   include. If none are provided, all cohorts from the `subsetCohort` are
-  included.
+  included. Ignored with a warning when `subsetCohort` is a cdm table
+  rather than a cohort table.
 
 - reason:
 
-  Glue expressions can contain:
-  [`{}`](https://rdrr.io/r/base/Paren.html).
+  Character vector of length 1 or with one reason per cohort, or a glue
+  expression producing those reasons. Glue expressions can contain:
+  `{cohort_name}`, `{concept_set}`.
 
 ## Value
 

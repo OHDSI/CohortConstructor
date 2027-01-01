@@ -57,7 +57,7 @@ ageCohort(
 - reason:
 
   Character string of length 1 or glue expression that is used to append
-  one line in the attrition table. Glue statment can contain:
+  one line in the attrition table. Glue statement can contain:
   `{ageRange}`, `{atFirst}`. After gluing it must produce a length 1
   character.
 

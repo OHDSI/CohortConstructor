@@ -50,7 +50,7 @@ requireFutureObservation(
 - reason:
 
   Character string of length 1 or glue expression that is used to append
-  one line in the attrition table. Glue statment can contain:
+  one line in the attrition table. Glue statement can contain:
   `{minFutureObservation}`, `{atFirst}`. After gluing it must produce a
   length 1 character.
 
@@ -69,7 +69,7 @@ observation requirement
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_xab' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_xab' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |>
   requireFutureObservation(indexDate = "cohort_start_date",

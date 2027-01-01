@@ -41,7 +41,7 @@ collapseCohorts(
 - reason:
 
   Character string of length 1 or glue expression that is used to append
-  one line in the attrition table. Glue statment can contain: `{gap}`.
+  one line in the attrition table. Glue statement can contain: `{gap}`.
   After gluing it must produce a length 1 character.
 
 - name:
@@ -71,7 +71,7 @@ warning is issued and the entry cohort is returned unchanged.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_mds' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 # collapse just cohort 1, with a gap of 7 days
 cdm$cohort1 <- cdm$cohort1 |>

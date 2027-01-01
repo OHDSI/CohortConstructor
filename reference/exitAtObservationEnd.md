@@ -73,7 +73,7 @@ invalid, the entry cohort is returned unchanged with a warning.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_diu' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 cdm$cohort1 |> exitAtObservationEnd()
 #> Warning: The `name` argument was not provided.

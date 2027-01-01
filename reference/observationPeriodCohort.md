@@ -51,7 +51,7 @@ observationPeriodCohort(
 - reason:
 
   Character string of length 1 or glue expression that is used to append
-  one line in the attrition table. Glue statment can contain:
+  one line in the attrition table. Glue statement can contain:
   `{startDate}`, `{endDate}`, `{minPriorObservation}`. After gluing it
   must produce a length 1 character.
 
@@ -66,7 +66,7 @@ A cohort table (a `cohort_table` object) stored in `cdm` under `name`.
 library(CohortConstructor)
 
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_mds' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$obs_cohort <- observationPeriodCohort(

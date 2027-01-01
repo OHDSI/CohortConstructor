@@ -43,7 +43,7 @@ conceptCohort(
   name,
   exit = "event_end_date",
   overlap = "merge",
-  table = NULL,
+  tableName = NULL,
   typeConceptId = NULL,
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
@@ -89,7 +89,7 @@ conceptCohort(
   `exit = "event_start_date"`). If `"extend"`, cohort end date is set by
   adding together the total days from each of the overlapping records.
 
-- table:
+- tableName:
 
   Character vector with names of OMOP tables to search for records of
   the concepts provided. If `NULL` (default), each concept is searched
@@ -121,21 +121,24 @@ conceptCohort(
 
 - subsetCohort:
 
-  A single character string referring to a cohort table in `cdm`
-  containing individuals for whom cohorts will be generated. Only
-  individuals in this table will appear in the generated cohort. If
-  `NULL` (default), no subsetting is applied.
+  A single character string referring to a cohort table or a cdm table
+  (containing a `person_id` or `subject_id` column) in `cdm` containing
+  individuals for whom cohorts will be generated. Only individuals in
+  this table will appear in the generated cohort. If `NULL` (default),
+  no subsetting is applied.
 
 - subsetCohortId:
 
   Optional. Specifies cohort IDs from the `subsetCohort` table to
   include. If none are provided, all cohorts from the `subsetCohort` are
-  included.
+  included. Ignored with a warning when `subsetCohort` is a cdm table
+  rather than a cohort table.
 
 - reason:
 
-  Glue expressions can contain:
-  [`{}`](https://rdrr.io/r/base/Paren.html).
+  Character vector of length 1 or with one reason per concept set, or a
+  glue expression producing those reasons. Glue expressions can contain:
+  `{concept_set}`.
 
 ## Value
 
@@ -152,7 +155,7 @@ found or if `conceptSet`, `typeConceptId`, or the filtered
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_mds' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort <- conceptCohort(cdm = cdm, conceptSet = list(a = 444074), name = "cohort")

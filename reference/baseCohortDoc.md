@@ -1,7 +1,7 @@
-# Helper for consistent documentation of `conceptCohort` and `measurementCohort`.
+# Helper for consistent documentation of `conceptCohort`, `measurementCohort`, and `customCohort`.
 
-Helper for consistent documentation of `conceptCohort` and
-`measurementCohort`.
+Helper for consistent documentation of `conceptCohort`,
+`measurementCohort`, and `customCohort`.
 
 ## Arguments
 
@@ -31,13 +31,15 @@ Helper for consistent documentation of `conceptCohort` and
 
 - subsetCohort:
 
-  A single character string referring to a cohort table in `cdm`
-  containing individuals for whom cohorts will be generated. Only
-  individuals in this table will appear in the generated cohort. If
-  `NULL` (default), no subsetting is applied.
+  A single character string referring to a cohort table or a cdm table
+  (containing a `person_id` or `subject_id` column) in `cdm` containing
+  individuals for whom cohorts will be generated. Only individuals in
+  this table will appear in the generated cohort. If `NULL` (default),
+  no subsetting is applied.
 
 - subsetCohortId:
 
   Optional. Specifies cohort IDs from the `subsetCohort` table to
   include. If none are provided, all cohorts from the `subsetCohort` are
-  included.
+  included. Ignored with a warning when `subsetCohort` is a cdm table
+  rather than a cohort table.

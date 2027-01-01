@@ -135,7 +135,7 @@ preceding observation period end date.</p></li>
 <span>  <span class="va">name</span>,</span>
 <span>  exit <span class="op">=</span> <span class="st">"event_end_date"</span>,</span>
 <span>  overlap <span class="op">=</span> <span class="st">"merge"</span>,</span>
-<span>  table <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tableName <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  typeConceptId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  useRecordsBeforeObservation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  useSourceFields <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -181,7 +181,7 @@ records are dropped when <code>exit = "event_start_date"</code>). If
 total days from each of the overlapping records.</p></dd>
 
 
-<dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
+<dt id="arg-tablename">tableName<a class="anchor" aria-label="anchor" href="#arg-tablename"></a></dt>
 <dd><p>Character vector with names of OMOP tables to search for
 records of the concepts provided. If <code>NULL</code> (default), each
 concept is searched in its assigned domain in the <code>concept</code>
@@ -215,20 +215,21 @@ concept_id fields will be used.</p></dd>
 
 <dt id="arg-subsetcohort">subsetCohort<a class="anchor" aria-label="anchor" href="#arg-subsetcohort"></a></dt>
 <dd><p>A single character string referring to a cohort table
-in <code>cdm</code> containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If <code>NULL</code> (default), no
+or a cdm table (containing a <code>person_id</code> or <code>subject_id</code> column) in <code>cdm</code>
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If <code>NULL</code> (default), no
 subsetting is applied.</p></dd>
 
 
 <dt id="arg-subsetcohortid">subsetCohortId<a class="anchor" aria-label="anchor" href="#arg-subsetcohortid"></a></dt>
 <dd><p>Optional. Specifies cohort IDs from the <code>subsetCohort</code>
 table to include. If none are provided, all cohorts from the <code>subsetCohort</code>
-are included.</p></dd>
+are included. Ignored with a warning when <code>subsetCohort</code> is a cdm table
+rather than a cohort table.</p></dd>
 
 
 <dt id="arg-reason">reason<a class="anchor" aria-label="anchor" href="#arg-reason"></a></dt>
-<dd><p>Glue expressions can contain: <code><a href="https://rdrr.io/r/base/Paren.html" class="external-link">{}</a></code>.</p></dd>
+<dd><p>Character vector of length 1 or with one reason per concept set, or a glue expression producing those reasons. Glue expressions can contain: <code>{concept_set}</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -246,7 +247,7 @@ filtered <code>subsetCohort</code> is empty.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ohdsi.github.io/CohortConstructor/">CohortConstructor</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="mockCohortConstructor.html">mockCohortConstructor</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'/tmp/Rtmpwvz2dc/id_mds' already exists</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>'/tmp/RtmptwuGCX/id_mds' already exists</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">GiBleed</span> tables.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">cdm</span><span class="op">$</span><span class="va">cohort</span> <span class="op">&lt;-</span> <span class="fu">conceptCohort</span><span class="op">(</span>cdm <span class="op">=</span> <span class="va">cdm</span>, conceptSet <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">444074</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"cohort"</span><span class="op">)</span></span></span>

@@ -42,7 +42,7 @@ trimDuration(
 - reason:
 
   Character string of length 1 or glue expression that is used to append
-  one line in the attrition table. Glue statment can contain:
+  one line in the attrition table. Glue statement can contain:
   `{daysInCohort}`. After gluing it must produce a length 1 character.
 
 - name:
@@ -61,7 +61,7 @@ dropped. Cohort attrition is updated.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/Rtmpwvz2dc/id_boq' already exists
+#> Warning: '/tmp/RtmptwuGCX/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>

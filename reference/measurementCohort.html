@@ -93,7 +93,7 @@ filter will be included.</p></li>
 <span>  <span class="va">name</span>,</span>
 <span>  valueAsConcept <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  valueAsNumber <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  table <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tableName <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  typeConceptId <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  useRecordsBeforeObservation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  useSourceFields <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -142,7 +142,7 @@ If the numeric vector is named, the name should correspond to the
 <code>unit_concept_id</code> that will be used for that range.</p></dd>
 
 
-<dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
+<dt id="arg-tablename">tableName<a class="anchor" aria-label="anchor" href="#arg-tablename"></a></dt>
 <dd><p>Character vector specifying which OMOP tables to use. Accepts
 "measurement", "observation", or both. Defaults to <code>NULL</code>.</p></dd>
 
@@ -174,20 +174,21 @@ concept_id fields will be used.</p></dd>
 
 <dt id="arg-subsetcohort">subsetCohort<a class="anchor" aria-label="anchor" href="#arg-subsetcohort"></a></dt>
 <dd><p>A single character string referring to a cohort table
-in <code>cdm</code> containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If <code>NULL</code> (default), no
+or a cdm table (containing a <code>person_id</code> or <code>subject_id</code> column) in <code>cdm</code>
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If <code>NULL</code> (default), no
 subsetting is applied.</p></dd>
 
 
 <dt id="arg-subsetcohortid">subsetCohortId<a class="anchor" aria-label="anchor" href="#arg-subsetcohortid"></a></dt>
 <dd><p>Optional. Specifies cohort IDs from the <code>subsetCohort</code>
 table to include. If none are provided, all cohorts from the <code>subsetCohort</code>
-are included.</p></dd>
+are included. Ignored with a warning when <code>subsetCohort</code> is a cdm table
+rather than a cohort table.</p></dd>
 
 
 <dt id="arg-reason">reason<a class="anchor" aria-label="anchor" href="#arg-reason"></a></dt>
-<dd><p>Glue expressions can contain: <code><a href="https://rdrr.io/r/base/Paren.html" class="external-link">{}</a></code>.</p></dd>
+<dd><p>Character vector of length 1 or with one reason per cohort, or a glue expression producing those reasons. Glue expressions can contain: <code>{cohort_name}</code>, <code>{concept_set}</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
