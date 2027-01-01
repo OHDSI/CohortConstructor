@@ -34,7 +34,7 @@ in observation on the date they reach \code{min_age}.}
 \code{{min_age}}, \code{{max_age}}, and \code{{age_unit}}, or a character vector with one
 name per age range.}
 
-\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{ageRange}}, \code{{atFirst}}. After gluing it must produce a length 1 character.}
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statement can contain: \code{{ageRange}}, \code{{atFirst}}. After gluing it must produce a length 1 character.}
 }
 \value{
 A cohort table (a \code{cohort_table} object) stored in \code{cdm} under \code{name}.

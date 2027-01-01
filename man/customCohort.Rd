@@ -6,7 +6,7 @@
 \usage{
 customCohort(
   cdm,
-  table,
+  tableName,
   field,
   values,
   name,
@@ -21,7 +21,7 @@ customCohort(
 \arguments{
 \item{cdm}{A cdm reference.}
 
-\item{table}{Character string giving the name of an OMOP CDM table to
+\item{tableName}{Character string giving the name of an OMOP CDM table to
 search for records matching \code{values} in \code{field}.}
 
 \item{field}{Field within which to search for the specified values}
@@ -50,16 +50,17 @@ period are trimmed so that cohort records fall entirely within the
 corresponding observation period.}
 
 \item{subsetCohort}{A single character string referring to a cohort table
-in \code{cdm} containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If \code{NULL} (default), no
+or a cdm table (containing a \code{person_id} or \code{subject_id} column) in \code{cdm}
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If \code{NULL} (default), no
 subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
-are included.}
+are included. Ignored with a warning when \code{subsetCohort} is a cdm table
+rather than a cohort table.}
 
-\item{reason}{Glue expressions can contain: \code{{}}.}
+\item{reason}{Character vector of length 1 or with one reason per cohort, or a glue expression producing those reasons. Glue expressions can contain: \code{{cohort_name}}, \code{{tableName}}, \code{{field}}.}
 }
 \value{
 A \code{cohort_table} object stored in \code{cdm} under \code{name}. Returns an
@@ -68,7 +69,7 @@ no individuals, or if no matching records are found.
 }
 \description{
 \code{customCohort()} creates a cohort table from patient records in an OMOP CDM
-\code{table} using user-specified values in a given \code{field}.
+\code{tableName} using user-specified values in a given \code{field}.
 }
 \examples{
 \donttest{

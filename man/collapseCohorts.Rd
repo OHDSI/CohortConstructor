@@ -27,7 +27,7 @@ integerish numeric value (defaults to \code{0}). In \code{collapseCohorts}
 and \code{unionCohorts}, \code{Inf} merges all entries within the same
 observation period.}
 
-\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{gap}}. After gluing it must produce a length 1 character.}
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statement can contain: \code{{gap}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 

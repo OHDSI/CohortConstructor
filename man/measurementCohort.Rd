@@ -10,7 +10,7 @@ measurementCohort(
   name,
   valueAsConcept = NULL,
   valueAsNumber = NULL,
-  table = NULL,
+  tableName = NULL,
   typeConceptId = NULL,
   useRecordsBeforeObservation = FALSE,
   useSourceFields = FALSE,
@@ -45,7 +45,7 @@ specifying the allowed range(s) for the measurement value.
 If the numeric vector is named, the name should correspond to the
 \code{unit_concept_id} that will be used for that range.}
 
-\item{table}{Character vector specifying which OMOP tables to use. Accepts
+\item{tableName}{Character vector specifying which OMOP tables to use. Accepts
 "measurement", "observation", or both. Defaults to \code{NULL}.}
 
 \item{typeConceptId}{Integerish numeric vector of type concept IDs used to
@@ -68,16 +68,17 @@ used when identifying relevant clinical records. If FALSE, only the standard
 concept_id fields will be used.}
 
 \item{subsetCohort}{A single character string referring to a cohort table
-in \code{cdm} containing individuals for whom cohorts will
-be generated. Only individuals in this table will
-appear in the generated cohort. If \code{NULL} (default), no
+or a cdm table (containing a \code{person_id} or \code{subject_id} column) in \code{cdm}
+containing individuals for whom cohorts will be generated. Only individuals
+in this table will appear in the generated cohort. If \code{NULL} (default), no
 subsetting is applied.}
 
 \item{subsetCohortId}{Optional. Specifies cohort IDs from the \code{subsetCohort}
 table to include. If none are provided, all cohorts from the \code{subsetCohort}
-are included.}
+are included. Ignored with a warning when \code{subsetCohort} is a cdm table
+rather than a cohort table.}
 
-\item{reason}{Glue expressions can contain: \code{{}}.}
+\item{reason}{Character vector of length 1 or with one reason per cohort, or a glue expression producing those reasons. Glue expressions can contain: \code{{cohort_name}}, \code{{concept_set}}.}
 }
 \value{
 A \code{cohort_table} object stored in \code{cdm} under \code{name}, containing

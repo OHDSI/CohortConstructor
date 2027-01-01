@@ -296,15 +296,18 @@ test_that("initial tests", {
     )
   }
 
-  # Test table argument ----
+  # Test tableName argument ----
   cohort <- conceptCohort(
     cdm = cdm, conceptSet = list("a" = 5L), name = "cohort"
   )
   expect_true(nrow(cohort |> dplyr::collect()) == 3)
   cohort <- conceptCohort(
-    cdm = cdm, conceptSet = list("a" = 5L), name = "cohort", table = "drug_exposure"
+    cdm = cdm, conceptSet = list("a" = 5L), name = "cohort", tableName = "drug_exposure"
   )
   expect_true(nrow(cohort |> dplyr::collect()) == 1)
+  expect_error(conceptCohort(
+    cdm = cdm, conceptSet = list("a" = 5L), name = "cohort", tableName = "not_a_table"
+  ))
 
   # merge and expand when exit = start ----
   cdm$cohort1 <- conceptCohort(
@@ -350,11 +353,11 @@ test_that("initial tests", {
     dplyr::select(!"drug_source_concept_id")
   expect_no_error(conceptCohort(cdm, conceptSet = list("a" = 5L),
                                 name = "cohort",
-                                table = "drug_exposure"))
+                                tableName = "drug_exposure"))
   expect_error(conceptCohort(cdm, conceptSet = list("a" = 5L),
                              useSourceFields = TRUE,
                              name = "cohort",
-                             table = "drug_exposure"))
+                             tableName = "drug_exposure"))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
   dropCreatedTables(cdm = cdm)

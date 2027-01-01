@@ -31,7 +31,7 @@ cohorts are removed from settings, attrition, counts, and codelist. If
 \code{FALSE}, these attributes are retained and attrition is recorded with
 \code{reason} for the evaluated cohorts.}
 
-\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{minCohortCount}}. After gluing it must produce a length 1 character.}
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statement can contain: \code{{minCohortCount}}. After gluing it must produce a length 1 character.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 }

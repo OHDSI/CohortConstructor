@@ -94,7 +94,7 @@ test_that("mearurementCohorts works", {
     conceptSet = list("normal_blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsConcept = list("normal_blood_pressure" = c(4124457)),
     valueAsNumber = list("normal_blood_pressure" = list("8876" = c(70L, 120L))),
-    table = "measurement"
+    tableName = "measurement"
   )
 
   expect_true(
@@ -147,7 +147,7 @@ test_that("mearurementCohorts works", {
     name = "cohort_inf",
     conceptSet = list("normal_blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsNumber = list("normal_blood_pressure" = list("8876" = c(70L, Inf))),
-    table = "measurement"
+    tableName = "measurement"
   )
 
   # non valid concept ----
@@ -157,7 +157,7 @@ test_that("mearurementCohorts works", {
     conceptSet = list("normal_blood_pressure" = c(4326744L, 4298393L, 45770407L, 12345L)),
     valueAsConcept = list("normal_blood_pressure" = c(4124457)),
     valueAsNumber = list("normal_blood_pressure" = list("8876" = c(70, 120))),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_identical(collectCohort(cdm$cohort3, 1), dplyr::tibble(
     subject_id = c(1L, 3L),
@@ -174,7 +174,7 @@ test_that("mearurementCohorts works", {
     name = "cohort4",
     conceptSet = list("normal_blood_pressure" = c(4L)),
     valueAsConcept = list("normal_blood_pressure" = c(4124457)),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_true(settings(cdm$cohort4)$cohort_name == "normal_blood_pressure")
   expect_true(cdm$cohort4 |> dplyr::tally() |> dplyr::pull() == 0)
@@ -185,7 +185,7 @@ test_that("mearurementCohorts works", {
     name = "cohort5",
     conceptSet = list("blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsNumber = list("high_blood_pressure" = list("8876" = c(70, 120), "908" = c(800, 900))),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_identical(collectCohort(cdm$cohort5, 1), dplyr::tibble(
     subject_id = 1L,
@@ -202,7 +202,7 @@ test_that("mearurementCohorts works", {
     name = "cohort6",
     conceptSet = list("blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsConcept = list("normal_blood_pressure" = c(4124457, 999999, 12345)),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_identical(collectCohort(cdm$cohort6, 1), dplyr::tibble(
     subject_id = c(3L, 3L),
@@ -220,7 +220,7 @@ test_that("mearurementCohorts works", {
     conceptSet = list("blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsConcept = list("c1" = c(4124457, 999999, 12345)),
     valueAsNumber = list("c2" = list("8876" = c(70, 120), "908" = c(800, 900))),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_identical(collectCohort(cdm$cohort7, 2), dplyr::tibble(
     subject_id = c(1L),
@@ -255,7 +255,7 @@ test_that("mearurementCohorts works", {
     conceptSet = list("blood_pressure" = c(4326744L, 4298393L, 45770407L)),
     valueAsConcept = list("c1" = c(4124457, 999999, 12345), "c2" = c(4124457, 999999, 12345)),
     valueAsNumber = list("c2" = list("8876" = c(70, 120), "908" = c(800, 900)), "c3" = list(c(0, 100))),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_equal(settings(cdm$cohort7)$cohort_name, paste0("c", 1:3))
   expect_equal(
@@ -288,7 +288,7 @@ test_that("mearurementCohorts works", {
     name = "cohort8",
     conceptSet = list("c1" = c(123456L)),
     valueAsConcept = list("c1" = c(0)),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_true(all(colnames(cdm$cohort8) ==
                     c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")))
@@ -311,7 +311,7 @@ test_that("mearurementCohorts works", {
     name = "cohort9",
     conceptSet = list("c1" = c(1234567L)),
     valueAsConcept = list("c1" = c(1111)),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_true(cdm$cohort9 |> dplyr::tally() |> dplyr::pull("n") == 0)
   expect_true(settings(cdm$cohort9)$cohort_name == "c1")
@@ -326,7 +326,7 @@ test_that("mearurementCohorts works", {
     name = "cohort10",
     conceptSet = list(),
     valueAsConcept = list("c1" = c(1111)),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_true(cdm$cohort10 |> dplyr::tally() |> dplyr::pull("n") == 0)
   expect_true(cdm$cohort10 |> settings() |> nrow() == 1)
@@ -338,7 +338,7 @@ test_that("mearurementCohorts works", {
     name = "cohort11",
     conceptSet = list("source" = 99L),
     valueAsConcept = list("c1" = 0),
-    table = "measurement"
+    tableName = "measurement"
   )
   expect_true(nrow(collectCohort(cdm$cohort11, 1)) == 0)
   cdm$cohort12 <- measurementCohort(
@@ -346,7 +346,7 @@ test_that("mearurementCohorts works", {
     name = "cohort12",
     conceptSet = list("source" = 99L),
     valueAsConcept = list("c1" = 0),
-    table = "measurement",
+    tableName = "measurement",
     useSourceFields = TRUE
   )
   expect_true(nrow(collectCohort(cdm$cohort12, 1)) == 2)
@@ -358,7 +358,7 @@ test_that("mearurementCohorts works", {
     name = "cohort13",
     conceptSet = list("source" = 99L),
     valueAsConcept = list("c1" = 0),
-    table = "measurement",
+    tableName = "measurement",
     useSourceFields = TRUE,
     subsetCohort = "cohort7",
     subsetCohortId = dplyr::ends_with(cohort_name_end)
@@ -374,7 +374,7 @@ test_that("mearurementCohorts works", {
       conceptSet = list(c(4326744L, 4298393L, 45770407L)),
       valueAsConcept = c(4124457L),
       valueAsNumber = list("8876" = c(70L, 120L)),
-      table = "measurement"
+      tableName = "measurement"
     )
   )
   expect_error(
@@ -384,7 +384,16 @@ test_that("mearurementCohorts works", {
       conceptSet = list("name " = c(4326744L, 4298393L, 45770407L)),
       valueAsConcept = c(4124457),
       valueAsNumber = list("8876" = c(700, 120)),
-      table = "measurement"
+      tableName = "measurement"
+    )
+  )
+  expect_error(
+    measurementCohort(
+      cdm = cdm,
+      name = "cohort",
+      conceptSet = list("normal_blood_pressure" = c(4326744L)),
+      valueAsConcept = list("normal_blood_pressure" = c(4124457)),
+      tableName = "drug_exposure"
     )
   )
 

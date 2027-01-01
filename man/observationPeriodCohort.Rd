@@ -31,7 +31,7 @@ cohort is created for each.}
 \code{{min_prior_observation}} (or \code{{minPriorObservation}}), or a character
 vector with one name per value in \code{minPriorObservation}.}
 
-\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statment can contain: \code{{startDate}}, \code{{endDate}}, \code{{minPriorObservation}}. After gluing it must produce a length 1 character.}
+\item{reason}{Character string of length 1 or glue expression that is used to append one line in the attrition table. Glue statement can contain: \code{{startDate}}, \code{{endDate}}, \code{{minPriorObservation}}. After gluing it must produce a length 1 character.}
 }
 \value{
 A cohort table (a \code{cohort_table} object) stored in \code{cdm} under \code{name}.
