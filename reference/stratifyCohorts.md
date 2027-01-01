@@ -41,8 +41,7 @@ stratifyCohorts(
   Vector identifying which cohorts to include (`cohort_definition_id` or
   `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
   included are removed from the cohort set, unless retained via
-  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
-  `negate = TRUE`.
+  arguments such as `keepOriginalCohorts = TRUE`.
 
 - removeStrata:
 
@@ -67,7 +66,7 @@ with a warning.
 library(CohortConstructor)
 library(PatientProfiles)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpbO3zO8/id_diu' already exists
+#> Warning: '/tmp/RtmpUQ9bqX/id_diu' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$my_cohort <- cdm$cohort1 |>

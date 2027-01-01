@@ -37,8 +37,7 @@ unionCohorts(
   Vector identifying which cohorts to include (`cohort_definition_id` or
   `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
   included are removed from the cohort set, unless retained via
-  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
-  `negate = TRUE`.
+  arguments such as `keepOriginalCohorts = TRUE`.
 
 - cohortName:
 
@@ -69,7 +68,7 @@ cohorts.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpbO3zO8/id_mds' already exists
+#> Warning: '/tmp/RtmpUQ9bqX/id_mds' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort2 <- cdm$cohort2 |>

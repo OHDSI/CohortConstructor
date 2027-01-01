@@ -1,13 +1,12 @@
 # Generate a cohort table keeping a subset of cohorts
 
 `subsetCohorts()` filters an existing cohort table, keeping only the
-records from cohorts that are specified. If `negate` is `TRUE`, it
-instead excludes the specified cohorts and keeps all remaining ones.
+records from cohorts that are specified.
 
 ## Usage
 
 ``` r
-subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
+subsetCohorts(cohort, cohortId, name = tableName(cohort))
 ```
 
 ## Arguments
@@ -21,15 +20,7 @@ subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
   Vector identifying which cohorts to include (`cohort_definition_id` or
   `cohort_name`). If `NULL`, all cohorts are included. Cohorts not
   included are removed from the cohort set, unless retained via
-  arguments such as `keepOriginalCohorts = TRUE`, or excluded when
-  `negate = TRUE`.
-
-- negate:
-
-  `TRUE` or `FALSE`. If `TRUE`, the cohorts specified in `cohortId` are
-  excluded and the remaining cohorts are kept. If `FALSE`, the cohorts
-  specified in `cohortId` are retained and the remaining cohorts are
-  dropped.
+  arguments such as `keepOriginalCohorts = TRUE`.
 
 - name:
 
@@ -37,9 +28,9 @@ subsetCohorts(cohort, cohortId, negate = FALSE, name = tableName(cohort))
 
 ## Value
 
-A cohort table containing only the cohorts specified in `cohortId`, or
-all other cohorts when `negate` is `TRUE`. If no valid `cohortId` is
-supplied, a warning is issued and an empty cohort table is returned.
+A cohort table containing only the cohorts specified in `cohortId`. If
+no valid `cohortId` is supplied, a warning is issued and an empty cohort
+table is returned.
 
 ## Examples
 

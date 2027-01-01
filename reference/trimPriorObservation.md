@@ -57,7 +57,7 @@ warning is issued and an empty `cohort_table` is returned.
 # \donttest{
 library(CohortConstructor)
 cdm <- mockCohortConstructor()
-#> Warning: '/tmp/RtmpbO3zO8/id_boq' already exists
+#> Warning: '/tmp/RtmpUQ9bqX/id_boq' already exists
 #> ℹ Reading GiBleed tables.
 
 cdm$cohort1 |>
