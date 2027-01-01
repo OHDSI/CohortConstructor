@@ -38,7 +38,7 @@
 #'   records are dropped when `exit = "event_start_date"`). If
 #'   `"extend"`, cohort end date is set by adding together the
 #'   total days from each of the overlapping records.
-#' @param table Character vector with names of OMOP tables to search for
+#' @param tableName Character vector with names of OMOP tables to search for
 #'   records of the concepts provided. If `NULL` (default), each
 #'   concept is searched in its assigned domain in the `concept`
 #'   table.
@@ -87,7 +87,7 @@ conceptCohort <- function(cdm,
                           name,
                           exit = "event_end_date",
                           overlap = "merge",
-                          table = NULL,
+                          tableName = NULL,
                           typeConceptId = NULL,
                           useRecordsBeforeObservation = FALSE,
                           useSourceFields = FALSE,
@@ -135,7 +135,7 @@ conceptCohort <- function(cdm,
       }
     }
   }
-  table <- validateTable(table)
+  tableName <- validateTable(tableName)
 
   # prefix for names
   tmpPref <- omopgenerics::tmpPrefix()
@@ -181,7 +181,7 @@ conceptCohort <- function(cdm,
     cdm = cdm,
     cohortCodelist = cohortCodelist,
     tableCohortCodelist = tableCohortCodelist,
-    table = table
+    tableName = tableName
   )
 
   addIndex(
@@ -593,8 +593,8 @@ conceptSetToCohortCodelist <- function(conceptSet) {
 }
 
 # upload codes to cdm and add domain
-uploadCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, table) {
-  if (is.null(table)) {
+uploadCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, tableName) {
+  if (is.null(tableName)) {
     cdm <- omopgenerics::insertTable(
       cdm = cdm,
       name = tableCohortCodelist,
@@ -617,7 +617,7 @@ uploadCohortCodelistToCdm <- function(cdm, cohortCodelist, tableCohortCodelist, 
       )
   } else {
     domains <- domainsData |>
-      dplyr::filter(.data$table %in% .env$table) |>
+      dplyr::filter(.data$table %in% .env$tableName) |>
       dplyr::select("domain_id")
     cohortCodelist <- cohortCodelist |>
       dplyr::select("cohort_definition_id", "concept_id") |>

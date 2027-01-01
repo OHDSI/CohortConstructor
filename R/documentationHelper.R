@@ -236,7 +236,8 @@ NULL
 #' @keywords internal
 NULL
 
-#' Helper for consistent documentation of `conceptCohort` and `measurementCohort`.
+#' Helper for consistent documentation of `conceptCohort`, `measurementCohort`,
+#' and `customCohort`.
 #'
 #' @param typeConceptId Integerish numeric vector of type concept IDs used to
 #'   subset tables. See:
@@ -255,13 +256,14 @@ NULL
 #' used when identifying relevant clinical records. If FALSE, only the standard
 #' concept_id fields will be used.
 #' @param subsetCohort A single character string referring to a cohort table
-#'   in `cdm` containing individuals for whom cohorts will
-#'   be generated. Only individuals in this table will
-#'   appear in the generated cohort. If `NULL` (default), no
+#'   or a cdm table (containing a `person_id` or `subject_id` column) in `cdm`
+#'   containing individuals for whom cohorts will be generated. Only individuals
+#'   in this table will appear in the generated cohort. If `NULL` (default), no
 #'   subsetting is applied.
 #' @param subsetCohortId Optional. Specifies cohort IDs from the `subsetCohort`
-#' table to include. If none are provided, all cohorts from the `subsetCohort`
-#' are included.
+#'   table to include. If none are provided, all cohorts from the `subsetCohort`
+#'   are included. Ignored with a warning when `subsetCohort` is a cdm table
+#'   rather than a cohort table.
 #'
 #' @name baseCohortDoc
 #' @keywords internal
@@ -278,6 +280,30 @@ NULL
 
 reasonParams <- function(nm) {
   list(
+    concept = list(
+      opt = c("concept_set"),
+      len = NULL,
+      description = paste0(
+        "Character vector of length 1 or with one reason per concept set, or ",
+        "a glue expression producing those reasons."
+      )
+    ),
+    measurement = list(
+      opt = c("cohort_name", "concept_set"),
+      len = NULL,
+      description = paste0(
+        "Character vector of length 1 or with one reason per cohort, or ",
+        "a glue expression producing those reasons."
+      )
+    ),
+    custom = list(
+      opt = c("cohort_name", "tableName", "field"),
+      len = NULL,
+      description = paste0(
+        "Character vector of length 1 or with one reason per cohort, or ",
+        "a glue expression producing those reasons."
+      )
+    ),
     in_date_range = list(
       opt = c("indexDate", "temporality", "date", "atFirst"),
       len = NULL,
@@ -321,6 +347,7 @@ reasonParams <- function(nm) {
     )
   )[[nm]]
 }
+
 reasonDoc <- function(nm) {
   params <- reasonParams(nm)
   if (is.null(params$len)) {
@@ -332,7 +359,7 @@ reasonDoc <- function(nm) {
   paste0(
     "Character string of length ", params$len, " or glue expression that is ",
     "used to append one line in the attrition table. ",
-    "Glue statment can contain: ",
+    "Glue statement can contain: ",
     paste0("`{", params$opt, "}`", collapse = ", "), ". After gluing it must ",
     "produce a length ", params$len, " character."
   )

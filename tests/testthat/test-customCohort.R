@@ -80,22 +80,22 @@ test_that("initial tests", {
 
   # expected error
   expect_error(customCohort(cdm = cdm,
-                            table = "drug_exposure",
+                            tableName = "drug_exposure",
                             field = "sig",
                             values = "a",
                             name = "cohort_a"))
   expect_error(customCohort(cdm = cdm,
-                            table = "x",
+                            tableName = "x",
                             field = "sig",
                             values = list(a = "a"),
                             name = "cohort_a"))
   expect_error(customCohort(cdm = cdm,
-                            table = "drug_exposure",
+                            tableName = "drug_exposure",
                             field = "not_a_column",
                             values = list(a = "a"),
                             name = "cohort_a"))
   expect_error(customCohort(cdm = cdm,
-                            table = "drug_exposure",
+                            tableName = "drug_exposure",
                             field = c("sig", "drug_concept_id"),
                             values = list(a = "a"),
                             name = "cohort_a"))
@@ -104,7 +104,7 @@ test_that("initial tests", {
                                 conceptSet = list(a = 1177480L),
                                 name = "cohort_a")
   cdm$cohort_b <- customCohort(cdm = cdm,
-                               table = "drug_exposure",
+                               tableName = "drug_exposure",
                                field = "drug_concept_id",
                                values = list(b = 1177480L),
                                name = "cohort_b")
@@ -125,7 +125,7 @@ test_that("initial tests", {
 
   # simple examples
   expect_no_error(cdm$custom_cohort <- customCohort(cdm = cdm,
-                                                    table = "drug_exposure",
+                                                    tableName = "drug_exposure",
                                                     field = "sig",
                                                     values = list(a = "a",
                                                                   b = c("c", "d")),
@@ -143,7 +143,7 @@ test_that("initial tests", {
     )
   )
   expect_no_error(customCohort(cdm = cdm,
-                               table = "drug_exposure",
+                               tableName = "drug_exposure",
                                field = "sig",
                                values = list(a = "a",
                                              b = c("c", "d")),
@@ -155,7 +155,7 @@ test_that("initial tests", {
                                   name = "cohort_sub") |>
     dplyr::filter(subject_id == "2")
   expect_no_error(cdm$custom_cohort_sub <- customCohort(cdm = cdm,
-                                                        table = "drug_exposure",
+                                                        tableName = "drug_exposure",
                                                         field = "sig",
                                                         values = list(a = "a",
                                                                       b = c("c", "d")),
@@ -180,7 +180,7 @@ test_that("initial tests", {
 
   # empty values returns empty cohort with 0 attrition rows
   expect_no_error(cdm$custom_empty <- customCohort(cdm = cdm,
-                                                   table = "drug_exposure",
+                                                   tableName = "drug_exposure",
                                                    field = "sig",
                                                    values = stats::setNames(list(), character()),
                                                    name = "custom_empty"))
@@ -221,14 +221,14 @@ test_that("reason argument", {
   )
   cdm <- cdm |> copyCdm()
 
-  # custom glue reason with {cohort_name}, {table}, and {field}
+  # custom glue reason with {cohort_name}, {tableName}, and {field}
   cdm$cohort_glue <- customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_a = "a", sig_b = "b"),
     name = "cohort_glue",
-    reason = "{cohort_name} from {table}.{field}"
+    reason = "{cohort_name} from {tableName}.{field}"
   )
   expect_identical(
     omopgenerics::attrition(cdm$cohort_glue)$reason,
@@ -238,7 +238,7 @@ test_that("reason argument", {
   # custom character vector reason (one per cohort)
   cdm$cohort_vec <- customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_a = "a", sig_b = "b"),
     name = "cohort_vec",
@@ -252,7 +252,7 @@ test_that("reason argument", {
   # custom reason preserved when no matching records found
   cdm$cohort_no_match <- customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_z = "z"),
     name = "cohort_no_match",
@@ -275,12 +275,12 @@ test_that("reason argument", {
   expect_warning(
     cdm$cohort_empty_sub <- customCohort(
       cdm = cdm,
-      table = "drug_exposure",
+      tableName = "drug_exposure",
       field = "sig",
       values = list(sig_a = "a", sig_b = "b"),
       name = "cohort_empty_sub",
       subsetCohort = "empty_subset",
-      reason = "{cohort_name} in {table}"
+      reason = "{cohort_name} in {tableName}"
     )
   )
   expect_identical(
@@ -299,7 +299,7 @@ test_that("reason argument", {
   # invalid reason inputs
   expect_error(customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_a = "a", sig_b = "b"),
     name = "cohort_err",
@@ -307,7 +307,7 @@ test_that("reason argument", {
   ))
   expect_error(customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_a = "a"),
     name = "cohort_err",
@@ -315,7 +315,7 @@ test_that("reason argument", {
   ))
   expect_error(customCohort(
     cdm = cdm,
-    table = "drug_exposure",
+    tableName = "drug_exposure",
     field = "sig",
     values = list(sig_a = "a"),
     name = "cohort_err",

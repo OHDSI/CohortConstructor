@@ -183,15 +183,17 @@ validateIntersections <- function(intersections, name = "intersections", maxComb
 }
 
 
-validateTable <- function(table) {
-  if (length(table) != 0) {
-    notId <- !table %in% domainsData$table
+validateTable <- function(tableName) {
+  if (length(tableName) != 0) {
+    notId <- !tableName %in% domainsData$table
     if (any(notId)) {
-      cli::cli_abort("{.strong {table[notId]}} table{?s} do not correspond to any of the supported OMOP tables and will be ignored. Supported tables are: {domainsData$table}")
+      cli::cli_abort(
+        "{.strong {tableName[notId]}} {?does/do} not correspond to any of the supported OMOP tables. Supported tables are: {.val {domainsData$table}}."
+      )
     }
   }
 
-  return(invisible(table))
+  return(invisible(tableName))
 }
 
 validateReason <- function(reason, len, ..., call = parent.frame()) {
