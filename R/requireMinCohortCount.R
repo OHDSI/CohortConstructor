@@ -42,7 +42,7 @@ requireMinCohortCount <- function(cohort,
                                   updateSettings = FALSE,
                                   reason = "Fewer than minimum cohort count of {minCohortCount}",
                                   name = tableName(cohort),
-                                  .softValidation = FALSE) {
+                                  .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

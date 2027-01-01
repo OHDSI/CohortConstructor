@@ -10,7 +10,7 @@ stratifyCohorts(
   cohortId = NULL,
   removeStrata = TRUE,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

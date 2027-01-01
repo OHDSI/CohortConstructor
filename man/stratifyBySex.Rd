@@ -8,7 +8,7 @@ stratifyBySex(
   cohort,
   cohortId = NULL,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

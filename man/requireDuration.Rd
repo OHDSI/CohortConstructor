@@ -10,7 +10,7 @@ requireDuration(
   cohortId = NULL,
   reason = "Keep records with duration {daysInCohort[1]} to {daysInCohort[2]} days",
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

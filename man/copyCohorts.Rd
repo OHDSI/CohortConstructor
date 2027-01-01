@@ -4,7 +4,7 @@
 \alias{copyCohorts}
 \title{Copy a cohort table}
 \usage{
-copyCohorts(cohort, name, n = 1, cohortId = NULL, .softValidation = FALSE)
+copyCohorts(cohort, name, n = 1, cohortId = NULL, .softValidation = TRUE)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}

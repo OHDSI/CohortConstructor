@@ -11,7 +11,7 @@ requireMinCohortCount(
   updateSettings = FALSE,
   reason = "Fewer than minimum cohort count of {minCohortCount}",
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

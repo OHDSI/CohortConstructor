@@ -53,7 +53,7 @@ stratifyCohorts <- function(cohort,
                             cohortId = NULL,
                             removeStrata = TRUE,
                             name = tableName(cohort),
-                            .softValidation = FALSE) {
+                            .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -125,7 +125,7 @@ stratifyCohorts <- function(cohort,
 stratifyBySex <- function(cohort,
                           cohortId = NULL,
                           name = tableName(cohort),
-                          .softValidation = FALSE) {
+                          .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -227,7 +227,7 @@ stratifyByAgeGroup <- function(cohort,
                                cohortId = NULL,
                                atFirst = FALSE,
                                name = tableName(cohort),
-                               .softValidation = FALSE) {
+                               .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

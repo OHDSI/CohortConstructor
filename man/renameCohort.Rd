@@ -4,7 +4,7 @@
 \alias{renameCohort}
 \title{Utility function to change the name of a cohort}
 \usage{
-renameCohort(cohort, newCohortName, cohortId = NULL, .softValidation = FALSE)
+renameCohort(cohort, newCohortName, cohortId = NULL, .softValidation = TRUE)
 }
 \arguments{
 \item{cohort}{A cohort table in a cdm reference.}

@@ -31,7 +31,7 @@
 renameCohort <- function(cohort,
                          newCohortName,
                          cohortId = NULL,
-                         .softValidation = FALSE) {
+                         .softValidation = TRUE) {
   # check input
   cohort <- omopgenerics::validateCohortArgument(cohort = cohort)
   cohortId <- omopgenerics::validateCohortIdArgument(

@@ -10,7 +10,7 @@ stratifyByAgeGroup(
   cohortId = NULL,
   atFirst = FALSE,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

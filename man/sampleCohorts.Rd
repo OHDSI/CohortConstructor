@@ -10,7 +10,7 @@ sampleCohorts(
   independent = TRUE,
   cohortId = NULL,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

@@ -10,7 +10,7 @@ requireIsEntry(
   cohortId = NULL,
   reason = "Restricted to entries between {minEntry} and {maxEntry}",
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

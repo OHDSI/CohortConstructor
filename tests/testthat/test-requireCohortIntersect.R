@@ -390,7 +390,7 @@ test_that("requiring presence in another cohort", {
   cdm <- omopgenerics::insertTable(cdm = cdm, name = "cohort_intersect", table = cohort_intersect)
   cdm$cohort_intersect <- cdm$cohort_intersect |> omopgenerics::newCohortTable()
 
-  # any - >=1 intersecction
+  # any - >=1 intersection
   cdm$cohort5 <- cdm$cohort4 |>
     requireCohortIntersect(
       targetCohortTable = "cohort_intersect",

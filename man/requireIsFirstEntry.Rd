@@ -9,7 +9,7 @@ requireIsFirstEntry(
   cohortId = NULL,
   reason = "Restricted to first entry",
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

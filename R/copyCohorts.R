@@ -26,7 +26,7 @@ copyCohorts <- function(cohort,
                         name,
                         n = 1,
                         cohortId = NULL,
-                        .softValidation = FALSE) {
+                        .softValidation = TRUE) {
 
   omopgenerics::validateCohortArgument(cohort)
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort = cohort)

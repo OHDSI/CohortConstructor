@@ -18,7 +18,7 @@ requireCohortIntersect(
   censorDate = NULL,
   atFirst = FALSE,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

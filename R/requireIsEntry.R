@@ -31,7 +31,7 @@ requireIsEntry <- function(cohort,
                            cohortId = NULL,
                            reason = "Restricted to entries between {minEntry} and {maxEntry}",
                            name = tableName(cohort),
-                           .softValidation = FALSE) {
+                           .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -155,7 +155,7 @@ requireIsFirstEntry <- function(cohort,
                                 cohortId = NULL,
                                 reason = "Restricted to first entry",
                                 name = tableName(cohort),
-                                .softValidation = FALSE) {
+                                .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)
@@ -231,7 +231,7 @@ requireIsLastEntry <- function(cohort,
                                cohortId = NULL,
                                reason = "Restricted to last entry",
                                name = tableName(cohort),
-                               .softValidation = FALSE) {
+                               .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

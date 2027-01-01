@@ -42,7 +42,7 @@ requireTableIntersect <- function(cohort,
                                   censorDate = NULL,
                                   atFirst = FALSE,
                                   name = tableName(cohort),
-                                  .softValidation = FALSE) {
+                                  .softValidation = TRUE) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
   cohort <- omopgenerics::validateCohortArgument(cohort)

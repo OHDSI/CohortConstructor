@@ -8,7 +8,7 @@ subsetCohorts(
   cohort,
   cohortId,
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{

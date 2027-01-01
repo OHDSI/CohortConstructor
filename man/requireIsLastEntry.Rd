@@ -9,7 +9,7 @@ requireIsLastEntry(
   cohortId = NULL,
   reason = "Restricted to last entry",
   name = tableName(cohort),
-  .softValidation = FALSE
+  .softValidation = TRUE
 )
 }
 \arguments{
