@@ -203,7 +203,7 @@ stratifyBySex <- function(cohort,
 #' @param ageGroup A single list of age groups (unnamed or named in snake_case),
 #'   e.g. `list(c(0, 17), c(18, 64), c(65, Inf))` or
 #'   `list("child" = c(0, 17), "young_adult" = c(18, 64))`.
-#' @param ageAtFirstEntry `TRUE` or `FALSE`. If `FALSE`, age group is
+#' @param atFirst `TRUE` or `FALSE`. If `FALSE`, age group is
 #'   evaluated at each entry's `cohort_start_date`. If `TRUE`, age group is
 #'   evaluated at each subject's first `cohort_start_date` within each cohort,
 #'   keeping any subsequent entries associated with that initial age group.
@@ -215,7 +215,7 @@ stratifyBySex <- function(cohort,
 stratifyByAgeGroup <- function(cohort,
                                ageGroup,
                                cohortId = NULL,
-                               ageAtFirstEntry = FALSE,
+                               atFirst = FALSE,
                                name = tableName(cohort)) {
   # checks
   name <- validateNameArgumentInternal(missing(name), name, tableName(cohort))
@@ -248,7 +248,7 @@ stratifyByAgeGroup <- function(cohort,
     overlap = FALSE,
     null = FALSE
   )
-  omopgenerics::assertLogical(ageAtFirstEntry, length = 1)
+  omopgenerics::assertLogical(atFirst, length = 1)
   ageGroupLabels <- names(ageGroup[[1]])
 
   if (length(cohortId) == 0) {
@@ -277,7 +277,7 @@ stratifyByAgeGroup <- function(cohort,
       dplyr::filter(.data$cohort_definition_id %in% .env$cohortId)
   }
 
-  if (ageAtFirstEntry) {
+  if (atFirst) {
     cohortAge <- cohortAge |>
       dplyr::group_by(.data$cohort_definition_id, .data$subject_id) |>
       dplyr::mutate(

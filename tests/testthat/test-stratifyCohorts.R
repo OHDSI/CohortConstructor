@@ -757,12 +757,12 @@ test_that("stratifyByAgeGroup", {
     c("0 to 17", "18 to 64")
   )
 
-  # subject ageing across bands: ageAtFirstEntry = FALSE (default) vs TRUE
+  # subject ageing across bands: atFirst = FALSE vs TRUE
   expect_no_error(
     cdm$multi_each <- stratifyByAgeGroup(
       cdm$cohort_multi_entry,
       ageGroup = ageGroups,
-      ageAtFirstEntry = FALSE,
+      atFirst = FALSE,
       name = "multi_each"
     )
   )
@@ -807,7 +807,7 @@ test_that("stratifyByAgeGroup", {
     cdm$multi_first <- stratifyByAgeGroup(
       cdm$cohort_multi_entry,
       ageGroup = ageGroups,
-      ageAtFirstEntry = TRUE,
+      atFirst = TRUE,
       name = "multi_first"
     )
   )
@@ -865,12 +865,12 @@ test_that("stratifyByAgeGroup", {
     201
   )
 
-  # invalid ageAtFirstEntry
+  # invalid atFirst
   expect_error(
     stratifyByAgeGroup(
       cdm$cohort_multi_entry,
       ageGroup = ageGroups,
-      ageAtFirstEntry = "yes",
+      atFirst = "yes",
       name = "invalid_flag"
     )
   )
