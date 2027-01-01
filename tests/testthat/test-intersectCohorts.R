@@ -443,12 +443,10 @@ test_that("attrition and cohortId", {
     omopgenerics::insertTable(name = "person", table = person) |>
     copyCdm()
 
-
-    cdm$cohort1 <- cdm$cohort1 |>
-      requireInDateRange(dateRange = as.Date(c("1990-01-01", "2025-01-01")), name = "cohort1") |>
-      requireSex(sex = "Female", name = "cohort1") |>
-      requireAge(ageRange = list(c(0,40)), name = "cohort1")
-
+  cdm$cohort1 <- cdm$cohort1 |>
+    requireInDateRange(dateRange = as.Date(c("1990-01-01", "2025-01-01")), name = "cohort1") |>
+    requireSex(sex = "Female", name = "cohort1") |>
+    requireAge(ageRange = list(c(0, 40)), name = "cohort1")
 
   cdm$cohort1 <- intersectCohorts(
     cohort = cdm$cohort1, cohortId = dplyr::ends_with(c("_1", "_2")),
@@ -460,22 +458,22 @@ test_that("attrition and cohortId", {
   expect_true(all(
     omopgenerics::attrition(cdm$cohort1)$reason %in%
       c('Initial qualifying events', 'Initial qualifying events',
-        'cohort_start_date after 1990-01-01', 'cohort_start_date before 2025-01-01',
+        'cohort_start_date after 1990-01-01; cohort_start_date before 2025-01-01',
         'Sex requirement: Female', 'Age requirement: 0 to 40 years',
         'Trim to non overlapping entries', 'Initial qualifying events',
-        'cohort_start_date after 1990-01-01', 'cohort_start_date before 2025-01-01',
+        'cohort_start_date after 1990-01-01; cohort_start_date before 2025-01-01',
         'Sex requirement: Female', 'Age requirement: 0 to 40 years',
         'Trim to non overlapping entries')
   ))
-  expect_true(all(omopgenerics::attrition(cdm$cohort1)$reason_id ==  c(1, 1:6, 1:6)))
+  expect_true(all(omopgenerics::attrition(cdm$cohort1)$reason_id == c(1, 1:5, 1:5)))
   expect_true(all(omopgenerics::attrition(cdm$cohort1)$number_records |> sort() ==
-                    c(0, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4)))
+                    c(0, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4)))
   expect_true(all(omopgenerics::attrition(cdm$cohort1)$number_subjects |> sort() ==
-                    c(0, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3)))
+                    c(0, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3)))
   expect_true(all(omopgenerics::attrition(cdm$cohort1)$excluded_records |> sort() ==
-                    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3)))
+                    c(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3)))
   expect_true(all(omopgenerics::attrition(cdm$cohort1)$excluded_subjects |> sort() ==
-                    c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2)))
+                    c(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2)))
   expect_true(all(omopgenerics::settings(cdm$cohort1)$cohort_name |> sort() ==
                     c("cohort_1_cohort_2", "only_in_cohort_1", "only_in_cohort_2")))
 
@@ -530,7 +528,7 @@ test_that("codelist", {
     omock::mockCohort() |>
     copyCdm()
 
-  cdm$cohort1 <- conceptCohort(cdm, conceptSet = list(c1 = c(1L,3L), c2 = c(2L)), name = "cohort1")
+  cdm$cohort1 <- conceptCohort(cdm, conceptSet = list(c1 = c(1L, 3L), c2 = c(2L)), name = "cohort1")
 
   # intersect concept generated cohort
   cdm$cohort2 <- intersectCohorts(cdm$cohort1, name = "cohort2")
@@ -568,7 +566,7 @@ test_that("codelist", {
   codes <- attr(cdm$cohort3, "cohort_codelist")
   expect_true(all(codes |> dplyr::pull("codelist_name") |> sort() == c(rep("c1", 4), rep("c2", 2))))
   expect_true(all(codes |> dplyr::pull("concept_id") |> sort() == c(1, 1, 2, 2, 3, 3)))
-  expect_true(all(codes |> dplyr::pull("codelist_type") |> sort()== rep("index event", 6)))
+  expect_true(all(codes |> dplyr::pull("codelist_type") |> sort() == rep("index event", 6)))
   expect_true(all(codes |> dplyr::pull("cohort_definition_id") |> sort() == c(1, 1, 1, 2, 2, 3)))
 
   # only comb
@@ -686,7 +684,7 @@ test_that("multiple observation periods", {
           "2000-01-01", "2001-01-01", "2003-01-01", "2001-01-01", "2002-01-01",
           "2000-01-01", "2000-01-01"
         )),
-        "observation_period_end_date" =as.Date(c(
+        "observation_period_end_date" = as.Date(c(
           "2000-12-20", "2002-01-01", "2005-01-01", "2001-12-31", "2004-01-01",
           "2004-01-01", "2003-01-01"
         )),
@@ -701,7 +699,7 @@ test_that("multiple observation periods", {
         "cohort_start_date" = as.Date(c(
           "2000-01-01", "2000-12-01", "2001-01-01", "2001-01-01"
         )),
-        "cohort_end_date" =as.Date(c(
+        "cohort_end_date" = as.Date(c(
           "2000-12-20", "2000-12-20", "2001-04-01", "2001-12-30"
         ))
       )

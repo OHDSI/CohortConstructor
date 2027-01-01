@@ -32,7 +32,7 @@ test_that("requireDateRange", {
     ))
   )
 
-  cohort_2 <- dplyr:: tibble(
+  cohort_2 <- dplyr::tibble(
     cohort_definition_id = c(1L, 1L, 1L, 1L, 2L, 2L, 2L, 2L),
     subject_id = c(1L, 2L, 2L, 3L, 1L, 1L, 2L, 3L),
     cohort_start_date = as.Date(c(
@@ -86,11 +86,10 @@ test_that("requireDateRange", {
                        name = "cohort4")
   expect_true(all(attrition(cdm$cohort4)$reason ==
                     c("Initial qualifying events",
-                      "cohort_start_date after 2000-01-01",
-                      "cohort_start_date before 2001-01-01",
+                      "cohort_start_date after 2000-01-01; cohort_start_date before 2001-01-01",
                       "Initial qualifying events")))
-  expect_true(all(cohortCount(cdm$cohort4)$number_records == c(2,4)))
-  expect_true(all(cohortCount(cdm$cohort4)$number_subjects == c(1,3)))
+  expect_true(all(cohortCount(cdm$cohort4)$number_records == c(2, 4)))
+  expect_true(all(cohortCount(cdm$cohort4)$number_subjects == c(1, 3)))
   expect_true(all(cdm$cohort4 |> dplyr::pull("cohort_start_date") |> sort() ==
                     c("1999-07-11", "2000-01-11", "2000-05-28", "2000-06-17", "2004-12-12", "2015-02-02")))
   # NA
@@ -175,8 +174,7 @@ test_that("date requirements at first entry preserve later entries and columns",
   expect_equal(attrition(result) |> dplyr::filter(.data$cohort_definition_id == 1L) |>
                  dplyr::pull("reason"),
                c("Initial qualifying events",
-                 "other_date after 2000-01-01. Requirement applied to the first entry",
-                 "other_date before 2002-01-01. Requirement applied to the first entry"))
+                 "other_date after 2000-01-01. Requirement applied to the first entry; other_date before 2002-01-01. Requirement applied to the first entry"))
 
   unchanged <- requireInDateRange(cdm$cohort, as.Date(c(NA, NA)), name = "unchanged")
   expect_equal(tableName(unchanged), "unchanged")
@@ -200,21 +198,22 @@ test_that("date range reasons correspond only to supplied bounds", {
     as.Date(c("2000-01-01", "2002-01-01"))
   )
   reasons <- list("Lower bound", "Upper bound", c("Lower bound", "Upper bound"))
+  expected_reasons <- list("Lower bound", "Upper bound", "Lower bound; Upper bound")
   subjects <- list(2:3, 1:2, 2L)
   for (i in seq_along(ranges)) {
     result <- requireInDateRange(cdm$cohort, ranges[[i]],
-                                reason = reasons[[i]], name = "filtered")
-    expect_equal(attrition(result)$reason, c("Initial qualifying events", reasons[[i]]))
+                                 reason = reasons[[i]], name = "filtered")
+    expect_equal(attrition(result)$reason, c("Initial qualifying events", expected_reasons[[i]]))
     expect_equal(sort(dplyr::pull(result, "subject_id")), subjects[[i]])
   }
   expect_error(requireInDateRange(cdm$cohort, ranges[[1]],
-                                 reason = c("Lower", "Upper"), name = "filtered"),
+                                  reason = c("Lower", "Upper"), name = "filtered"),
                "length 1")
   expect_error(requireInDateRange(cdm$cohort, ranges[[3]],
-                                 reason = "Only one", name = "filtered"),
+                                  reason = "Only one", name = "filtered"),
                "length 2")
   unchanged <- requireInDateRange(cdm$cohort, as.Date(c(NA, NA)),
-                                 reason = character(), name = "unchanged")
+                                  reason = character(), name = "unchanged")
   expect_equal(attrition(unchanged), attrition(cdm$cohort))
   expect_equal(collectCohort(unchanged, 1), collectCohort(cdm$cohort, 1))
   dropCreatedTables(cdm)
@@ -275,7 +274,7 @@ test_that("trim cohort dates", {
     copyCdm()
 
   expect_warning(cdm$cohort1 <- cdm$cohort1 |>
-    trimToDateRange(dateRange = as.Date(c("2001-01-01", "2005-01-01"))))
+                   trimToDateRange(dateRange = as.Date(c("2001-01-01", "2005-01-01"))))
 
   expect_identical(sort(cdm$cohort1 |>
                           dplyr::pull("subject_id")), as.integer(c(1, 1, 1, 1, 1, 1, 2)))
@@ -294,8 +293,12 @@ test_that("trim cohort dates", {
   expect_true(omopgenerics::cohortCount(cdm$cohort3)$number_records[1] == 2)
   expect_identical(sort(cdm$cohort3 |>
                           dplyr::pull("subject_id")), as.integer(c(1, 1, 1, 2, 2, 3)))
-  expect_identical(omopgenerics::attrition(cdm$cohort3)$reason[
-    omopgenerics::attrition(cdm$cohort3)$cohort_definition_id == 1], c("Initial qualifying events", "cohort_start_date trimmed >= 2001-01-01", "cohort_end_date trimmed <= 2005-01-01"))
+  expect_identical(
+    omopgenerics::attrition(cdm$cohort3)$reason[
+      omopgenerics::attrition(cdm$cohort3)$cohort_definition_id == 1
+    ],
+    c("Initial qualifying events", "cohort_start_date trimmed >= 2001-01-01; cohort_end_date trimmed <= 2005-01-01")
+  )
   expect_identical(omopgenerics::attrition(cdm$cohort3)$reason[
     omopgenerics::attrition(cdm$cohort3)$cohort_definition_id == 2], "Initial qualifying events")
 
@@ -423,8 +426,7 @@ test_that("test indexes - postgres, and atFirst", {
       attrition(cdm$my_cohort_2)$reason,
       c('Initial qualifying events',
         'Initial qualifying events',
-        "cohort_start_date after 2008-01-01. Requirement applied to the first entry",
-        "cohort_start_date before 2008-02-01. Requirement applied to the first entry"
+        "cohort_start_date after 2008-01-01. Requirement applied to the first entry; cohort_start_date before 2008-02-01. Requirement applied to the first entry"
       ))
 
     expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
@@ -433,4 +435,3 @@ test_that("test indexes - postgres, and atFirst", {
   }
 
 })
-

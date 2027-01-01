@@ -70,29 +70,24 @@ requireInDateRange <- function(cohort,
     temporality = c("after", "before")[bounded],
     atFirst = atFirstReason
   )
+  reason <- paste(unique(reason), collapse = "; ")
 
-  # Match each supplied bound to its reason.
-  bounds <- which(bounded)
-  for (i in seq_along(bounds)) {
-    bound <- bounds[i]
-    range <- as.Date(c(NA, NA))
-    range[bound] <- dateRange[bound]
-    cohort <- requireInternal(
-      cohort = cohort,
-      cohortId = cohortId,
-      atFirst = atFirst,
-      params = list(
-        add_type = "none",
-        colname = indexDate,
-        remove_column = FALSE,
-        filter_type = "range",
-        range_min = range[1],
-        range_max = range[2]
-      ),
-      reason = reason[i],
-      name = name
-    )
-  }
+  # apply both bounds in a single requireInternal call (single attrition row)
+  cohort <- requireInternal(
+    cohort = cohort,
+    cohortId = cohortId,
+    atFirst = atFirst,
+    params = list(
+      add_type = "none",
+      colname = indexDate,
+      remove_column = FALSE,
+      filter_type = "range",
+      range_min = dateRange[1],
+      range_max = dateRange[2]
+    ),
+    reason = reason,
+    name = name
+  )
 
   return(cohort)
 }
@@ -102,8 +97,8 @@ requireInDateRange <- function(cohort,
 #' @description
 #' `trimToDateRange()` resets the cohort start and end date based on the
 #' specified date range. Records that fall entirely outside the range are
-#' dropped, and cohort attrition is recorded separately for each supplied
-#' bound. Cohorts not listed in `cohortId` remain unchanged.
+#' dropped, and a single cohort attrition row is recorded. Cohorts not listed
+#' in `cohortId` remain unchanged.
 #'
 #' @inheritParams cohortDoc
 #' @inheritParams cohortIdModifyDoc
@@ -111,9 +106,8 @@ requireInDateRange <- function(cohort,
 #' @param dateRange A `Date` vector of length 2 giving the lower and upper
 #'   bounds to which `startDate` and `endDate` are trimmed. Use
 #'   `NA` for either bound to leave that side unbounded.
-#' @param reason Character vector with one reason per supplied date bound, in
-#' lower-then-upper order, or a glue expression producing one reason per bound.
-#' Glue expressions can contain `{startDate}`, `{endDate}`, and `{dateRange}`.
+#' @param reason Character string or glue expression for the attrition reason.
+#'   Glue expressions can contain `{startDate}`, `{endDate}`, and `{dateRange}`.
 #' @param startDate Character string naming the date column in `cohort` with
 #'   the earliest date.
 #' @param endDate Character string naming the date column in `cohort` with the
@@ -122,9 +116,8 @@ requireInDateRange <- function(cohort,
 #'
 #' @return A `cohort_table` object with record timings updated to only be
 #'   within the date range. Any records with all time outside of the
-#'   range are dropped, and cohort attrition is recorded for each
-#'   supplied bound. If no valid `cohortId` is supplied, the entry
-#'   cohort is returned with a warning.
+#'   range are dropped, and a single cohort attrition row is recorded. If no
+#'   valid `cohortId` is supplied, the entry cohort is returned with a warning.
 #'
 #' @export
 #'
@@ -163,17 +156,6 @@ trimToDateRange <- function(cohort,
   cohortId <- omopgenerics::validateCohortIdArgument({{cohortId}}, cohort, validation = "warning")
   dateRange <- validateDateRange(dateRange)
   omopgenerics::assertLogical(.softValidation)
-  bounded <- !isUnbound(dateRange)
-  if (missing(reason)) {
-    reason <- reason[bounded]
-  }
-  reason <- validateReason(
-    reason = reason,
-    len = sum(bounded),
-    startDate = startDate,
-    endDate = endDate,
-    dateRange = dateRange
-  )
 
   if (length(cohortId) == 0) {
     cli::cli_warn("Returning entry cohort as `cohortId` is not valid.")
@@ -186,6 +168,24 @@ trimToDateRange <- function(cohort,
     return(cdm[[name]])
   }
 
+  bounded <- !isUnbound(dateRange)
+  if (all(!bounded)) {
+    cohort <- notModified(cohort, name)
+    return(cohort)
+  }
+
+  if (missing(reason)) {
+    reason <- reason[bounded]
+  }
+  reason <- validateReason(
+    reason = reason,
+    len = sum(bounded),
+    startDate = startDate,
+    endDate = endDate,
+    dateRange = dateRange
+  )
+  reason <- paste(unique(reason), collapse = "; ")
+
   # temp tables
   tablePrefix <- omopgenerics::tmpPrefix()
   tmpNewCohort <- omopgenerics::uniqueTableName(tablePrefix)
@@ -194,41 +194,34 @@ trimToDateRange <- function(cohort,
   newCohort <- cdm[[tmpNewCohort]]
 
   # trim start
-  reasonIndex <- 0L
   if (!is.na(dateRange[1])) {
-    reasonIndex <- reasonIndex + 1L
     newCohort <- newCohort |>
       trimStartDate(
         startDate = startDate,
         endDate = endDate,
         minDate = dateRange[1]
-      ) |>
-      dplyr::compute(
-        name = tmpNewCohort, temporary = FALSE,
-        logPrefix = "CohortConstructor_trimToDateRange_start_"
-      ) |>
-      omopgenerics::recordCohortAttrition(
-        reason = reason[reasonIndex], cohortId = cohortId
       )
   }
 
   # trim end
   if (!is.na(dateRange[2])) {
-    reasonIndex <- reasonIndex + 1L
     newCohort <- newCohort |>
       trimEndDate(
         startDate = startDate,
         endDate = endDate,
         maxDate = dateRange[2]
-      ) |>
-      dplyr::compute(
-        name = tmpNewCohort, temporary = FALSE,
-        logPrefix = "CohortConstructor_trimToDateRange_end_"
-      ) |>
-      omopgenerics::recordCohortAttrition(
-        reason = reason[reasonIndex], cohortId = cohortId
       )
   }
+
+  # compute and record a single attrition row
+  newCohort <- newCohort |>
+    dplyr::compute(
+      name = tmpNewCohort, temporary = FALSE,
+      logPrefix = "CohortConstructor_trimToDateRange_trim_"
+    ) |>
+    omopgenerics::recordCohortAttrition(
+      reason = reason, cohortId = cohortId
+    )
 
   if (isTRUE(needsIdFilter(cohort, cohortId))) {
     newCohort <- newCohort |>
@@ -250,9 +243,9 @@ trimToDateRange <- function(cohort,
   omopgenerics::dropSourceTable(cdm = cdm, name = dplyr::starts_with(tablePrefix))
 
   addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }
@@ -288,26 +281,33 @@ trimEndDate <- function(cohort,
 }
 
 requireDateRangeInternal <- function(newCohort, tmpNewCohort, indexDate, cohortId, dateRange, filt1, filt2, reason1, reason2) {
-  # requirement
+  if (all(is.na(dateRange))) {
+    return(newCohort)
+  }
+
+  reasons <- character()
+
+  # apply both filters before computing and recording a single attrition row
   if (!is.na(dateRange[1])) {
     newCohort <- newCohort |>
-      dplyr::filter(!!!filt1) |>
-      dplyr::compute(
-        name = tmpNewCohort, temporary = FALSE,
-        logPrefix = "CohortConstructor_requireDateRangeInternal_dateRange1_"
-      ) |>
-      omopgenerics::recordCohortAttrition(reason = reason1,
-                                          cohortId = cohortId)
+      dplyr::filter(!!!filt1)
+    reasons <- c(reasons, reason1)
   }
   if (!is.na(dateRange[2])) {
     newCohort <- newCohort |>
-      dplyr::filter(!!!filt2) |>
-      dplyr::compute(
-        name = tmpNewCohort, temporary = FALSE,
-        logPrefix = "CohortConstructor_requireDateRangeInternal_dateRange2_"
-      ) |>
-      omopgenerics::recordCohortAttrition(reason = reason2,
-                                          cohortId = cohortId)
+      dplyr::filter(!!!filt2)
+    reasons <- c(reasons, reason2)
   }
+
+  newCohort <- newCohort |>
+    dplyr::compute(
+      name = tmpNewCohort, temporary = FALSE,
+      logPrefix = "CohortConstructor_requireDateRangeInternal_dateRange_"
+    ) |>
+    omopgenerics::recordCohortAttrition(
+      reason = paste(unique(reasons), collapse = "; "),
+      cohortId = cohortId
+    )
+
   return(newCohort)
 }
