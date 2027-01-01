@@ -135,7 +135,7 @@ customCohort <- function(cdm,
     reason = reason,
     len = nrow(cohortSet),
     cohort_name = cohortSet$cohort_name,
-    table = rep(paste(tableName, collapse = ", "), nrow(cohortSet)),
+    tableName = rep(paste(tableName, collapse = ", "), nrow(cohortSet)),
     field = rep(field, nrow(cohortSet))
   )
 
