@@ -8,7 +8,6 @@ stratifyCohorts(
   cohort,
   strata,
   cohortId = NULL,
-  removeStrata = TRUE,
   name = tableName(cohort),
   .softValidation = TRUE
 )
@@ -26,10 +25,6 @@ no stratification is applied.}
 cohorts are included. Cohorts not included are removed from
 the cohort set, unless retained via arguments such as
 \code{keepOriginalCohorts = TRUE}.}
-
-\item{removeStrata}{\code{TRUE} or \code{FALSE}. If \code{TRUE} strata
-columns will be removed from the final cohort table. If \code{FALSE} they
-will be kept.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 

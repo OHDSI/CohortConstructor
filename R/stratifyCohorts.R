@@ -17,9 +17,6 @@
 #' which is wrapped in a list) naming columns in `cohort` to stratify by.
 #' Each element defines a separate stratification combination; if empty,
 #' no stratification is applied.
-#' @param removeStrata `TRUE` or `FALSE`. If `TRUE` strata
-#'  columns will be removed from the final cohort table. If `FALSE` they
-#'  will be kept.
 #' @inheritParams softValidationDoc
 #'
 #' @return A `cohort_table` object in the CDM containing the stratified
@@ -51,7 +48,6 @@
 stratifyCohorts <- function(cohort,
                             strata,
                             cohortId = NULL,
-                            removeStrata = TRUE,
                             name = tableName(cohort),
                             .softValidation = TRUE) {
   # checks
@@ -62,7 +58,6 @@ stratifyCohorts <- function(cohort,
     {{ cohortId }}, cohort, validation = "warning"
   )
   strata <- omopgenerics::validateStrataArgument(strata, table = cohort)
-  omopgenerics::assertLogical(removeStrata, length = 1)
   omopgenerics::assertLogical(.softValidation, length = 1)
 
   if (length(cohortId) == 0) {
@@ -71,10 +66,7 @@ stratifyCohorts <- function(cohort,
 
   if (length(strata) == 0 ||
       sum(cohortCount(cohort)$number_records) == 0) {
-    if (removeStrata) {
-      cohort <- cohort |>
-        dplyr::select(!dplyr::any_of(unique(unlist(strata))))
-    }
+
     return(
       subsetCohorts(
         cohort = cohort,
@@ -89,7 +81,6 @@ stratifyCohorts <- function(cohort,
     cdm = cdm,
     strata = strata,
     cohortId = cohortId,
-    removeStrata = removeStrata,
     name = name,
     .softValidation = .softValidation
   )
@@ -185,7 +176,6 @@ stratifyBySex <- function(cohort,
     cdm = cdm,
     strata = list(tmpSexCol),
     cohortId = cohortId,
-    removeStrata = TRUE,
     name = name,
     strataNames = stats::setNames("sex", tmpSexCol),
     expectedLevels = list("sex" = c("Female", "Male")),
@@ -339,7 +329,6 @@ stratifyByAgeGroup <- function(cohort,
     cdm = cdm,
     strata = list(tmpAgeGroupCol),
     cohortId = cohortId,
-    removeStrata = TRUE,
     name = name,
     strataNames = stats::setNames("age_group", tmpAgeGroupCol),
     expectedLevels = list("age_group" = ageGroupLabels),
@@ -399,7 +388,6 @@ stratifyCohortsInternal <- function(cohort,
                                     cdm,
                                     strata,
                                     cohortId,
-                                    removeStrata,
                                     name,
                                     strataNames = NULL,
                                     expectedLevels = NULL,
@@ -492,7 +480,7 @@ stratifyCohortsInternal <- function(cohort,
   newCodelist <- remapCohortCodelist(idMap = idMap, codelist = origCodelist)
 
   newCohort <- purrr::reduce(newCohort, dplyr::union_all) |>
-    dplyr::select(!dplyr::any_of(c("target_cohort_id", "id", dbStrataCols[removeStrata]))) |>
+    dplyr::select(!dplyr::any_of(c("target_cohort_id", "id", names(strataNames)))) |>
     dplyr::relocate(dplyr::all_of(omopgenerics::cohortColumns("cohort"))) |>
     dplyr::compute(
       name = name,

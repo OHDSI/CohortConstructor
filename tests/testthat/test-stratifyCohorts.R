@@ -49,7 +49,6 @@ test_that("simple stratification", {
     cdm$new_cohort <- cdm$cohort1 |>
       stratifyCohorts(
         strata = list(c("blood_type", "age_group"), "sex"),
-        removeStrata = TRUE,
         name = "new_cohort"
       )
   )
@@ -57,8 +56,9 @@ test_that("simple stratification", {
   expect_true(cdm$new_cohort |> settings() |> nrow() == 24)
   expect_true(
     all(colnames(cdm$new_cohort) %in% c(
-      'cohort_definition_id', 'subject_id', 'cohort_start_date', 'cohort_end_date', 'extra_column'
-    ))
+      'cohort_definition_id', 'subject_id', 'cohort_start_date', 'cohort_end_date', 'extra_column',
+      'blood_type', 'sex', 'age_group'
+      ))
   )
   cdi <- settings(cdm$new_cohort) |>
     dplyr::filter(.data$blood_type == "A" & .data$age_group == "adult")
@@ -83,7 +83,6 @@ test_that("simple stratification", {
       stratifyCohorts(
         cohortId = "cohort_1",
         strata = list(c("blood_type", "age_group"), "sex"),
-        removeStrata = FALSE,
         name = "new_cohort_1"
       )
   )
@@ -119,7 +118,9 @@ test_that("simple stratification", {
         name = "new_cohort2"
       )
   )
-  expect_identical(colnames(cdm$new_cohort2), c('cohort_definition_id', 'subject_id', 'cohort_start_date', 'cohort_end_date', 'extra_column'))
+  expect_identical(colnames(cdm$new_cohort2),
+                   c('cohort_definition_id', 'subject_id', 'cohort_start_date', 'cohort_end_date', 'extra_column',
+                     'blood_type', 'sex', 'age_group'))
 
   cdm$new_cohort3 <- cdm$new_cohort |>
     stratifyCohorts(
