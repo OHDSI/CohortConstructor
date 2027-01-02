@@ -3,7 +3,7 @@ test_that("entry at first date", {
   cdm <- omock::mockCdmFromTables(tables = list(
     "cohort" = dplyr::tibble(
       cohort_definition_id = 1L,
-      subject_id = c(1, 2, 3, 4, 4)  |> as.integer(),
+      subject_id = c(1, 2, 3, 4, 4) |> as.integer(),
       cohort_start_date = as.Date(c("2000-06-03", "2000-01-01", "2015-01-15", "1989-12-09", "2000-12-09")),
       cohort_end_date = as.Date(c("2001-09-01", "2001-01-12", "2015-02-15", "1990-12-09", "2002-12-09")),
       other_date_1 = as.Date(c("2001-08-01", "2001-01-01", "2015-01-15", NA, "2002-12-09")),
@@ -13,12 +13,10 @@ test_that("entry at first date", {
     copyCdm()
 
   # works
-
   cdm$cohort1 <- cdm$cohort |>
     entryAtFirstDate(
       dateColumns = c("cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = TRUE,
-      keepDateColumns = FALSE,
       name = "cohort1"
     )
   expect_true(all(
@@ -32,30 +30,18 @@ test_that("entry at first date", {
   expect_true(all(grepl("cohort_start_date", cdm$cohort1 |> dplyr::pull("entry_reason"))))
   expect_true(!all(grepl("other_date_1", cdm$cohort1 |> dplyr::pull("entry_reason"))))
   expect_true(all(colnames(cdm$cohort1) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "entry_reason")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2", "entry_reason")))
 
-  # test keep dates
+  # returnReason = FALSE
   cdm$cohort2 <- cdm$cohort |>
     entryAtFirstDate(
       dateColumns = c("cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2"),
-      returnReason = TRUE,
-      name = "cohort2",
-      keepDateColumns = TRUE
-    )
-  expect_equal(colnames(cdm$cohort1), cdm$cohort2 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2", "entry_reason") %in% colnames(cdm$cohort2)))
-  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
-
-  cdm$cohort3 <- cdm$cohort |>
-    entryAtFirstDate(
-      dateColumns = c("cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = FALSE,
-      name = "cohort3",
-      keepDateColumns = TRUE
+      name = "cohort2"
     )
-  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"entry_reason")), cdm$cohort3 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort3)))
-  expect_equal(collectCohort(cdm$cohort3, 1), collectCohort(cdm$cohort1, 1))
+  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"entry_reason")), colnames(cdm$cohort2))
+  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort2)))
+  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
 
   # same name
   cdm$cohort_new <- cdm$cohort |>
@@ -67,8 +53,7 @@ test_that("entry at first date", {
     cdm$cohort_new <- cdm$cohort_new |>
       entryAtFirstDate(
         dateColumns = c("cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2"),
-        returnReason = TRUE,
-        keepDateColumns = TRUE
+        returnReason = TRUE
       )
   )
   expect_true(all(c("other_date_1", "other_date_2", "entry_reason") %in% colnames(cdm$cohort_new)))
@@ -79,7 +64,6 @@ test_that("entry at first date", {
     cdm$cohort <- cdm$cohort |>
       entryAtFirstDate(
         dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-        keepDateColumns = FALSE,
         returnReason = FALSE
       )
   )
@@ -92,7 +76,7 @@ test_that("entry at first date", {
       c("1990-12-09", "2001-01-12", "2001-09-01", "2002-12-09", "2015-02-15")
   ))
   expect_true(all(colnames(cdm$cohort) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2")))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 
@@ -118,7 +102,6 @@ test_that("entry at last date", {
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = TRUE,
       cohortId = dplyr::ends_with("_1"),
-      keepDateColumns = FALSE,
       name = "cohort1"
     )
   expect_true(all(
@@ -130,34 +113,22 @@ test_that("entry at last date", {
       c("1990-12-09", "2001-04-15", "2001-10-01", "2002-12-09", "2015-02-15")
   ))
   expect_true(all(colnames(cdm$cohort1) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "entry_reason")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2", "entry_reason")))
   expect_true(all(
     cdm$cohort1 |> dplyr::pull("entry_reason") |> sort() ==
       c("cohort_end_date", "cohort_end_date", "cohort_start_date", "cohort_start_date", "cohort_start_date")
   ))
 
-  # test keep dates
+  # returnReason = FALSE
   cdm$cohort2 <- cdm$cohort |>
     entryAtLastDate(
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-      returnReason = TRUE,
-      name = "cohort2",
-      keepDateColumns = TRUE
-    )
-  expect_equal(colnames(cdm$cohort1), cdm$cohort2 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2", "entry_reason") %in% colnames(cdm$cohort2)))
-  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
-
-  cdm$cohort3 <- cdm$cohort |>
-    entryAtLastDate(
-      dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = FALSE,
-      name = "cohort3",
-      keepDateColumns = TRUE
+      name = "cohort2"
     )
-  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"entry_reason")), cdm$cohort3 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort3)))
-  expect_equal(collectCohort(cdm$cohort3, 1), collectCohort(cdm$cohort1, 1))
+  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"entry_reason")), colnames(cdm$cohort2))
+  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort2)))
+  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
 
   # same name
   cdm$cohort_new <- cdm$cohort |>
@@ -169,8 +140,7 @@ test_that("entry at last date", {
     cdm$cohort_new <- cdm$cohort_new |>
       entryAtLastDate(
         dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-        returnReason = TRUE,
-        keepDateColumns = TRUE
+        returnReason = TRUE
       )
   )
   expect_true(all(c("other_date_1", "other_date_2", "entry_reason") %in% colnames(cdm$cohort_new)))
@@ -183,7 +153,6 @@ test_that("entry at last date", {
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = TRUE,
       cohortId = c("cohort_2"),
-      keepDateColumns = FALSE,
       name = "cohort1"
     )
   expect_true(all(
@@ -200,7 +169,6 @@ test_that("entry at last date", {
     cdm$cohort <- cdm$cohort |>
       entryAtLastDate(
         dateColumns = c("other_date_1", "other_date_2"),
-        keepDateColumns = FALSE,
         returnReason = FALSE
       )
   )
@@ -213,7 +181,7 @@ test_that("entry at last date", {
       c("1990-12-09", "2001-04-15", "2001-10-01", "2002-12-09", "2015-02-15")
   ))
   expect_true(all(colnames(cdm$cohort) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2")))
 
   expect_true(sum(grepl("og", omopgenerics::listSourceTables(cdm))) == 0)
 

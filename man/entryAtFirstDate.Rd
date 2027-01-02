@@ -10,7 +10,6 @@ entryAtFirstDate(
   cohortId = NULL,
   returnReason = FALSE,
   multipleReasons = FALSE,
-  keepDateColumns = TRUE,
   name = tableName(cohort),
   .softValidation = FALSE
 )
@@ -32,9 +31,6 @@ rest will remain unchanged.}
 \item{multipleReasons}{If TRUE multiple reasons can be returned (reasons will
 appear in the order of \code{dateColumns} separated by \verb{; }), if FALSE only the
 first reason based on the order of \code{dateColumns} will be returned.}
-
-\item{keepDateColumns}{If TRUE the returned cohort will keep columns in
-\code{dateColumns}.}
 
 \item{name}{Name of the new cohort table created in the cdm object.}
 
