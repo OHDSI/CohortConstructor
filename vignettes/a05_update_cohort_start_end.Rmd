@@ -120,13 +120,11 @@ The `entryAtLastDate()` function works similarly to `entryAtFirstDate()`, howeve
 cdm$cohort_entry_last <- cdm$cohort_dates |>
   entryAtLastDate(
     dateColumns = c("diclofenac", "acetaminophen", "cohort_end_date"), 
-    keepDateColumns = FALSE,
     name = "cohort_entry_last"
   )
 
 cdm$cohort_entry_last
 ```
-In this example, we set `keepDateColumns` to FALSE, which drops columns in `dateColumns`. 
 
 ### `exitAtFirstDate()`
 
@@ -138,8 +136,7 @@ For instance, next we want the exit to be observation end, except if there is a 
 cdm$cohort_exit_first <- cdm$cohort_dates |>
   addFutureObservation(futureObservationType = "date", name = "cohort_exit_first") |>
   exitAtFirstDate(
-    dateColumns = c("future_observation", "acetaminophen", "diclofenac"),
-    keepDateColumns = FALSE
+    dateColumns = c("future_observation", "acetaminophen", "diclofenac")
   )
 
 cdm$cohort_exit_first 
@@ -154,13 +151,12 @@ cdm$cohort_exit_last <- cdm$cohort_dates |>
   exitAtLastDate(
     dateColumns = c("cohort_end_date", "acetaminophen", "diclofenac"),
     returnReason = FALSE,
-    keepDateColumns = FALSE,
     name = "cohort_exit_last"
   )
 cdm$cohort_exit_last
 ```
 
-In this last example, the return cohort doesn't have the specified date columns, neither the "reason" column indicating which date was used for entry/exit. These was set with the `keepDateColumns` and `returnReason` arguments, common throughout the functions in this category.
+In this last example, the return cohort doesn't have the "reason" column indicating which date was used for entry/exit (as `returnReason` was set to `FALSE`.
 
 ## Trim Dates Functions
 

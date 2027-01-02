@@ -59,7 +59,6 @@ test_that("exit at first date", {
     exitAtFirstDate(
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = TRUE,
-      keepDateColumns = FALSE,
       name = "cohort1"
     )
 
@@ -78,30 +77,18 @@ test_that("exit at first date", {
   #       'other_date_2; cohort_end_date; other_date_1', 'other_date_2; other_date_1')
   # ))
   expect_true(all(colnames(cdm$cohort1) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "exit_reason")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2", "exit_reason")))
 
-  # test keep dates
+  # returnReason = FALSE
   cdm$cohort2 <- cdm$cohort_1 |>
     exitAtFirstDate(
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-      returnReason = TRUE,
-      name = "cohort2",
-      keepDateColumns = TRUE
-    )
-  expect_equal(colnames(cdm$cohort1), cdm$cohort2 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2", "exit_reason") %in% colnames(cdm$cohort2)))
-  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
-
-  cdm$cohort3 <- cdm$cohort_1 |>
-    exitAtFirstDate(
-      dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = FALSE,
-      name = "cohort3",
-      keepDateColumns = TRUE
+      name = "cohort2"
     )
-  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"exit_reason")), cdm$cohort3 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort3)))
-  expect_equal(collectCohort(cdm$cohort3, 1), collectCohort(cdm$cohort1, 1))
+  expect_equal(colnames(cdm$cohort1 |> dplyr::select(!"exit_reason")), colnames(cdm$cohort2))
+  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort2)))
+  expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
 
   # same name
   cdm$cohort_new <- cdm$cohort_1 |>
@@ -112,8 +99,7 @@ test_that("exit at first date", {
     cdm$cohort_new <- cdm$cohort_new |>
       exitAtFirstDate(
         dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-        returnReason = TRUE,
-        keepDateColumns = TRUE
+        returnReason = TRUE
       )
   )
   expect_true(all(c("other_date_1", "other_date_2", "exit_reason") %in% colnames(cdm$cohort_new)))
@@ -124,7 +110,6 @@ test_that("exit at first date", {
     cdm$cohort_1 <- cdm$cohort_1 |>
       exitAtFirstDate(
         dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-        keepDateColumns = FALSE,
         returnReason = FALSE
       )
   )
@@ -137,7 +122,7 @@ test_that("exit at first date", {
       c("1990-12-09", "2001-01-01", "2001-08-01", "2002-12-09", "2015-01-15")
   ))
   expect_true(all(colnames(cdm$cohort_1) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2")))
 
   # Indexes ----
   if (dbToTest == "postgres CDMConnector" & testIndexes) {
@@ -154,7 +139,6 @@ test_that("exit at first date", {
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = FALSE,
       cohortId = 1,
-      keepDateColumns = FALSE,
       name = "cohort1"
     )
   expect_true(all(
@@ -166,7 +150,7 @@ test_that("exit at first date", {
       c("1990-12-09", "2001-01-12", "2001-09-02", "2002-12-09", "2015-02-15")
   ))
   expect_true(all(colnames(cdm$cohort1) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2")))
 
   # test cohort id working
   cdm$cohort11 <- cdm$cohort_2 |>
@@ -174,33 +158,20 @@ test_that("exit at first date", {
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = FALSE,
       cohortId = c("cohort_1"),
-      keepDateColumns = FALSE,
       name = "cohort11"
     )
   expect_identical(collectCohort(cdm$cohort1, 1), collectCohort(cdm$cohort11, 1))
 
-  # test keep dates
+  # returnReason = TRUE
   cdm$cohort2 <- cdm$cohort_2 |>
     exitAtLastDate(
       dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
       returnReason = TRUE,
-      name = "cohort2",
-      keepDateColumns = TRUE
+      name = "cohort2"
     )
-  expect_equal(colnames(cdm$cohort1), cdm$cohort2 |> dplyr::select(-c("other_date_1", "other_date_2", "exit_reason")) |> colnames())
+  expect_equal(colnames(cdm$cohort1), cdm$cohort2 |> dplyr::select(-"exit_reason") |> colnames())
   expect_true(all(c("other_date_1", "other_date_2", "exit_reason") %in% colnames(cdm$cohort2)))
   expect_equal(collectCohort(cdm$cohort2, 1), collectCohort(cdm$cohort1, 1))
-
-  cdm$cohort3 <- cdm$cohort_2 |>
-    exitAtLastDate(
-      dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-      returnReason = FALSE,
-      name = "cohort3",
-      keepDateColumns = TRUE
-    )
-  expect_equal(colnames(cdm$cohort1), cdm$cohort3 |> dplyr::select(-c("other_date_1", "other_date_2")) |> colnames())
-  expect_true(all(c("other_date_1", "other_date_2") %in% colnames(cdm$cohort3)))
-  expect_equal(collectCohort(cdm$cohort3, 1), collectCohort(cdm$cohort1, 1))
 
   # same name
   cdm$cohort_new <- cdm$cohort_2 |>
@@ -211,8 +182,7 @@ test_that("exit at first date", {
     cdm$cohort_new <- cdm$cohort_new |>
       exitAtLastDate(
         dateColumns = c("cohort_end_date", "other_date_1", "other_date_2"),
-        returnReason = TRUE,
-        keepDateColumns = TRUE
+        returnReason = TRUE
       )
   )
   expect_true(all(c("other_date_1", "other_date_2", "exit_reason") %in% colnames(cdm$cohort_new)))
@@ -223,7 +193,6 @@ test_that("exit at first date", {
     cdm$cohort_2 <- cdm$cohort_2 |>
       exitAtLastDate(
         dateColumns = c("other_date_1", "other_date_2"),
-        keepDateColumns = FALSE,
         returnReason = TRUE
       )
   )
@@ -236,7 +205,7 @@ test_that("exit at first date", {
       c("2000-11-09", "2001-01-01", "2001-09-02", "2002-12-10", "2015-04-15")
   ))
   expect_true(all(colnames(cdm$cohort_2) ==
-                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "exit_reason")))
+                    c("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date", "other_date_1", "other_date_2", "exit_reason")))
   expect_true(all(cdm$cohort_2 |> dplyr::pull("exit_reason") %in% c("other_date_1", "other_date_2")))
 
   # Indexes ----
@@ -570,7 +539,7 @@ test_that("multiple reasons - joint (multipleReasons = TRUE)", {
   match_exprs <- lapply(date_cols, function(col) {
     rlang::expr(dplyr::if_else(!!rlang::sym(col) == earliest_date, !!col, ""))
   })
- exit_reasons <- cdm$onlyfirst |>
+  exit_reasons <- cdm$onlyfirst |>
     dplyr::mutate(
       earliest_date = pmin(!!!rlang::syms(date_cols), na.rm = TRUE)
     ) |>
@@ -593,13 +562,13 @@ test_that("multiple reasons - joint (multipleReasons = TRUE)", {
 
   expect_no_error(
     cdm$multiple <- cdm$onlyfirst |>
-    exitAtFirstDate(
-      dateColumns = c("next_cohort2", "future_observation"),
-      cohortId = NULL,
-      returnReason = TRUE,
-      multipleReasons = TRUE,
-      name = "multiple"
-    )
+      exitAtFirstDate(
+        dateColumns = c("next_cohort2", "future_observation"),
+        cohortId = NULL,
+        returnReason = TRUE,
+        multipleReasons = TRUE,
+        name = "multiple"
+      )
   )
 
   expect_identical(

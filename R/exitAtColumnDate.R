@@ -33,7 +33,6 @@ exitAtFirstDate <- function(cohort,
                             cohortId = NULL,
                             returnReason = FALSE,
                             multipleReasons = FALSE,
-                            keepDateColumns = TRUE,
                             name = tableName(cohort),
                             .softValidation = FALSE) {
   exitAtColumnDate(
@@ -46,7 +45,6 @@ exitAtFirstDate <- function(cohort,
     name = name,
     order = "first",
     exit = TRUE,
-    keepDateColumns = keepDateColumns,
     .softValidation = .softValidation
   )
 }
@@ -87,7 +85,6 @@ exitAtLastDate <- function(cohort,
                            cohortId = NULL,
                            returnReason = FALSE,
                            multipleReasons = FALSE,
-                           keepDateColumns = TRUE,
                            name = tableName(cohort),
                            .softValidation = FALSE) {
   exitAtColumnDate(
@@ -100,7 +97,6 @@ exitAtLastDate <- function(cohort,
     name = name,
     order = "last",
     exit = TRUE,
-    keepDateColumns = keepDateColumns,
     .softValidation = .softValidation
   )
 }
@@ -114,7 +110,6 @@ exitAtColumnDate <- function(cohort,
                              missingName,
                              name,
                              exit,
-                             keepDateColumns,
                              .softValidation,
                              call = parent.frame()) {
   # checks
@@ -185,18 +180,18 @@ exitAtColumnDate <- function(cohort,
     newCohort <- newCohort |>
       dplyr::select(!dplyr::any_of(reason))
     if(isFALSE(multipleReasons)){
-    q <- paste0(
-      "dplyr::case_when(",
-      paste0(
-        ".data[['", dateColumns, "']] == .data[[id]] ~ '", dateColumns, "'",
-        collapse = ", "
-      ),
-      ")"
-    ) |>
-      rlang::parse_exprs() |>
-      rlang::set_names(reason)
-    newCohort <- newCohort |>
-      dplyr::mutate(!!!q)
+      q <- paste0(
+        "dplyr::case_when(",
+        paste0(
+          ".data[['", dateColumns, "']] == .data[[id]] ~ '", dateColumns, "'",
+          collapse = ", "
+        ),
+        ")"
+      ) |>
+        rlang::parse_exprs() |>
+        rlang::set_names(reason)
+      newCohort <- newCohort |>
+        dplyr::mutate(!!!q)
     } else {
       match_exprs <- lapply(dateColumns, function(col) {
         rlang::expr(dplyr::if_else(!!rlang::sym(col) == .data[[id]], !!col, ""))
@@ -242,12 +237,6 @@ exitAtColumnDate <- function(cohort,
 
   cohortCols <- omopgenerics::cohortColumns("cohort")
 
-  if (!keepDateColumns) {
-    dateColumns <- dateColumns[!dateColumns %in% cohortCols]
-    newCohort <- newCohort |>
-      dplyr::select(!dplyr::all_of(dateColumns))
-  }
-
   newCohort <- newCohort |>
     dplyr::relocate(dplyr::all_of(cohortCols)) |>
     dplyr::compute(
@@ -264,9 +253,9 @@ exitAtColumnDate <- function(cohort,
   }
 
   addIndex(
-      cohort = newCohort,
-      cols = c("subject_id", "cohort_start_date")
-    )
+    cohort = newCohort,
+    cols = c("subject_id", "cohort_start_date")
+  )
 
   return(newCohort)
 }

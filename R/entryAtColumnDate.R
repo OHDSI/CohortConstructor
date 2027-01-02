@@ -38,7 +38,6 @@ entryAtFirstDate <- function(cohort,
                              cohortId = NULL,
                              returnReason = FALSE,
                              multipleReasons = FALSE,
-                             keepDateColumns = TRUE,
                              name = tableName(cohort),
                              .softValidation = FALSE) {
   exitAtColumnDate(
@@ -51,7 +50,6 @@ entryAtFirstDate <- function(cohort,
     name = name,
     order = "first",
     exit = FALSE,
-    keepDateColumns = keepDateColumns,
     .softValidation = .softValidation
   )
 }
@@ -98,7 +96,6 @@ entryAtLastDate <- function(cohort,
                             cohortId = NULL,
                             returnReason = FALSE,
                             multipleReasons = FALSE,
-                            keepDateColumns = TRUE,
                             name = tableName(cohort),
                             .softValidation = FALSE) {
   exitAtColumnDate(
@@ -111,7 +108,6 @@ entryAtLastDate <- function(cohort,
     name = name,
     order = "last",
     exit = FALSE,
-    keepDateColumns = keepDateColumns,
     .softValidation = .softValidation
   )
 }
